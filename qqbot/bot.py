@@ -1408,7 +1408,11 @@ async def reply_with_media(ws, evt: dict, text: str,
     st = cfg().get("sticker") or {}
     tags = STICKER_RE.findall(text)
     clean = STICKER_RE.sub("", text).strip()
-    if not tags and clean:
+    if not st.get("enable", True):
+        # 关掉发图时：[[em:xxx]] 标记照样剥掉，但不兜底猜、也不进 streak 统计，
+        # 省得日志里一直刷「兜底补了一个表情包」然后什么都没发
+        tags = []
+    elif not tags and clean:
         # 模型这次忘了加标记，按内容兜一个
         guess = auto_tag(clean)
         if guess:
