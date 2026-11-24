@@ -1264,5 +1264,4457 @@
       "抬杠",
       "互损"
     ]
+  },
+  {
+    "scene": "吐槽",
+    "prompt": "对面打得挺好的，可惜遇上运气爆棚的对手",
+    "answer": "打得再好也顶不住对面开挂啊",
+    "source": "https://www.bilibili.com/video/BV1JV411L7Bd",
+    "keywords": [
+      "运气",
+      "可惜",
+      "对手",
+      "开挂"
+    ]
+  },
+  {
+    "scene": "互损",
+    "prompt": "看到别人靠运气赢，自己只能干瞪眼",
+    "answer": "这牌我奶奶来都赢了",
+    "source": "https://www.bilibili.com/video/BV1JV411L7Bd",
+    "keywords": [
+      "奶奶",
+      "运气",
+      "干瞪眼"
+    ]
+  },
+  {
+    "scene": "战报",
+    "prompt": "对面坚持很久最后还是被翻盘了",
+    "answer": "对面人麻了，这还打个锤子",
+    "source": "https://www.bilibili.com/video/BV1JV411L7Bd",
+    "keywords": [
+      "翻盘",
+      "坚持",
+      "麻了",
+      "锤子"
+    ]
+  },
+  {
+    "scene": "吐槽",
+    "prompt": "有人操作失误还嘴硬找借口",
+    "answer": "还好意思说，换我早闭嘴了",
+    "source": "https://www.bilibili.com/video/BV1JV411L7Bd",
+    "keywords": [
+      "失误",
+      "嘴硬",
+      "借口",
+      "闭嘴"
+    ]
+  },
+  {
+    "scene": "闲聊",
+    "prompt": "讨论某人运气好到离谱",
+    "answer": "发牌员是他家亲戚吧",
+    "source": "https://www.bilibili.com/video/BV1JV411L7Bd",
+    "keywords": [
+      "运气",
+      "发牌员",
+      "亲戚",
+      "离谱"
+    ]
+  },
+  {
+    "scene": "互损",
+    "prompt": "朋友打出一波烂操作还自夸",
+    "answer": "这操作我闭着眼都打不出来",
+    "source": "https://www.bilibili.com/video/BV1JV411L7Bd",
+    "keywords": [
+      "操作",
+      "自夸",
+      "闭眼"
+    ]
+  },
+  {
+    "scene": "吐槽",
+    "prompt": "队友一顿操作猛如虎，结果一看输出零点五",
+    "answer": "一顿操作下来，经济还没对面嘲讽值钱",
+    "source": "https://www.bilibili.com/video/BV1VDi1BkECs",
+    "keywords": [
+      "操作",
+      "输出",
+      "白给",
+      "团战"
+    ]
+  },
+  {
+    "scene": "互损",
+    "prompt": "有人非要选个冷门套路还自信满满",
+    "answer": "是我了，所以我从来不选",
+    "source": "https://www.bilibili.com/video/BV1VDi1BkECs",
+    "keywords": [
+      "冷门",
+      "自信",
+      "套路",
+      "选人"
+    ]
+  },
+  {
+    "scene": "吐槽",
+    "prompt": "对面要什么你给什么，跟许愿池似的",
+    "answer": "他要你就给？你是他许愿池啊",
+    "source": "https://www.bilibili.com/video/BV1VDi1BkECs",
+    "keywords": [
+      "给牌",
+      "许愿",
+      "对面",
+      "配合"
+    ]
+  },
+  {
+    "scene": "战报",
+    "prompt": "稳赢的局非要搞个花活差点翻车",
+    "answer": "稳赢的局非要整活，差点给自己送走",
+    "source": "https://www.bilibili.com/video/BV1VDi1BkECs",
+    "keywords": [
+      "稳赢",
+      "整活",
+      "翻车",
+      "花活"
+    ]
+  },
+  {
+    "scene": "吐槽",
+    "prompt": "打尸体还搁那认真运营，纯属无效操作",
+    "answer": "打尸体还运营啥啊，直接贪就完事了",
+    "source": "https://www.bilibili.com/video/BV1VDi1BkECs",
+    "keywords": [
+      "打尸体",
+      "运营",
+      "无效"
+    ]
+  },
+  {
+    "scene": "互损",
+    "prompt": "有人一顿瞎D居然还碾压了对手",
+    "answer": "一顿瞎D都碾压，这游戏到底谁在输",
+    "source": "https://www.bilibili.com/video/BV1VDi1BkECs",
+    "keywords": [
+      "瞎D",
+      "碾压",
+      "运气",
+      "对手"
+    ]
+  },
+  {
+    "scene": "吐槽",
+    "prompt": "有人吹某个套路很强，但实际玩起来根本不行",
+    "answer": "你玩十把看看什么时候能成型，笑死",
+    "source": "https://www.bilibili.com/video/BV1oXnrzSEZf",
+    "keywords": [
+      "吹套路",
+      "实战",
+      "打脸",
+      "十把"
+    ]
+  },
+  {
+    "scene": "互损",
+    "prompt": "群友说某个操作很简单，六七块钱就能做完",
+    "answer": "做好个锤子，双倍速的难度",
+    "source": "https://www.bilibili.com/video/BV1oXnrzSEZf",
+    "keywords": [
+      "简单",
+      "锤子",
+      "难度",
+      "嘴硬"
+    ]
+  },
+  {
+    "scene": "战报",
+    "prompt": "开局英雄选得差，感觉已经烂完了",
+    "answer": "选英雄直接烂完，一点补强都没有",
+    "source": "https://www.bilibili.com/video/BV1oXnrzSEZf",
+    "keywords": [
+      "选英雄",
+      "烂完",
+      "补强",
+      "开局"
+    ]
+  },
+  {
+    "scene": "吐槽",
+    "prompt": "新版本改动让弱势角色更弱了",
+    "answer": "开局就三六九等分好，弱势还一点补强都没有",
+    "source": "https://www.bilibili.com/video/BV1oXnrzSEZf",
+    "keywords": [
+      "新版本",
+      "弱势",
+      "三六九等",
+      "补强"
+    ]
+  },
+  {
+    "scene": "闲聊",
+    "prompt": "有人问某个新机制有没有用",
+    "answer": "有多有用？我咋没看出来",
+    "source": "https://www.bilibili.com/video/BV1oXnrzSEZf",
+    "keywords": [
+      "有用",
+      "机制",
+      "质疑",
+      "没看出来"
+    ]
+  },
+  {
+    "scene": "战报",
+    "prompt": "发现某个组合能养出巨大身材的怪",
+    "answer": "海盗养巡航舰，巨大巡航舰",
+    "source": "https://www.bilibili.com/video/BV1oXnrzSEZf",
+    "keywords": [
+      "海盗",
+      "巡航舰",
+      "养怪",
+      "巨大"
+    ]
+  },
+  {
+    "scene": "吐槽",
+    "prompt": "看视频看到一半突然出现鬼畜片段，群友说这UP主开始整活了",
+    "answer": "这是要进军鬼畜区了是吧",
+    "source": "https://www.bilibili.com/video/BV1Bs411y7NP",
+    "keywords": [
+      "鬼畜",
+      "整活",
+      "UP主",
+      "视频"
+    ]
+  },
+  {
+    "scene": "闲聊",
+    "prompt": "群友说某个片段太魔性了，已经看了好几遍出不去了",
+    "answer": "救命 我无法自拔了",
+    "source": "https://www.bilibili.com/video/BV1Bs411y7NP",
+    "keywords": [
+      "魔性",
+      "循环",
+      "出不去",
+      "片段"
+    ]
+  },
+  {
+    "scene": "互损",
+    "prompt": "群友操作失误还嘴硬说对面运气好",
+    "answer": "打脸早赢了 还搁这怪运气",
+    "source": "https://www.bilibili.com/video/BV1Bs411y7NP",
+    "keywords": [
+      "嘴硬",
+      "失误",
+      "运气",
+      "打脸"
+    ]
+  },
+  {
+    "scene": "战报",
+    "prompt": "群友抽卡抽到两张橙卡但都是没用的，还在那纠结",
+    "answer": "橙卡不亏 好歹是橙",
+    "source": "https://www.bilibili.com/video/BV1Bs411y7NP",
+    "keywords": [
+      "抽卡",
+      "橙卡",
+      "不亏",
+      "纠结"
+    ]
+  },
+  {
+    "scene": "吐槽",
+    "prompt": "群友说某个主播技术一般，只能打打娱乐局",
+    "answer": "确实一般 结算只能打个前十",
+    "source": "https://www.bilibili.com/video/BV1Bs411y7NP",
+    "keywords": [
+      "技术",
+      "一般",
+      "结算",
+      "娱乐"
+    ]
+  },
+  {
+    "scene": "互损",
+    "prompt": "群友在别人擅长的领域里瞎秀操作，结果翻车了",
+    "answer": "你胆敢在乱斗之王面前乱斗",
+    "source": "https://www.bilibili.com/video/BV1Bs411y7NP",
+    "keywords": [
+      "翻车",
+      "瞎秀",
+      "领域",
+      "乱斗"
+    ]
+  },
+  {
+    "scene": "吐槽",
+    "prompt": "打游戏认识的对象跟别人跑了，问你要游戏还是要对象",
+    "answer": "那必须选游戏啊，对象能有游戏好玩？",
+    "source": "https://www.bilibili.com/video/BV1Es411y7Cc",
+    "keywords": [
+      "游戏",
+      "对象",
+      "跑了",
+      "选择"
+    ]
+  },
+  {
+    "scene": "互损",
+    "prompt": "朋友操作失误，自己把自己坑死了",
+    "answer": "好家伙，花式自杀是吧",
+    "source": "https://www.bilibili.com/video/BV1Es411y7Cc",
+    "keywords": [
+      "操作失误",
+      "自杀",
+      "坑自己",
+      "下饭"
+    ]
+  },
+  {
+    "scene": "战报",
+    "prompt": "队友一顿操作猛如虎，结果被对面反杀",
+    "answer": "一顿操作猛如虎，一看战绩零杠五",
+    "source": "https://www.bilibili.com/video/BV1Es411y7Cc",
+    "keywords": [
+      "操作",
+      "反杀",
+      "战绩",
+      "白给"
+    ]
+  },
+  {
+    "scene": "闲聊",
+    "prompt": "群里有人突然放出一段熟悉的BGM",
+    "answer": "这BGM一响，我DNA动了",
+    "source": "https://www.bilibili.com/video/BV1Es411y7Cc",
+    "keywords": [
+      "BGM",
+      "熟悉",
+      "DNA",
+      "炸出来"
+    ]
+  },
+  {
+    "scene": "吐槽",
+    "prompt": "队友疯狂指挥但自己操作稀烂",
+    "answer": "你先把嘴闭上，操作好了再指挥",
+    "source": "https://www.bilibili.com/video/BV1Es411y7Cc",
+    "keywords": [
+      "指挥",
+      "操作",
+      "稀烂"
+    ]
+  },
+  {
+    "scene": "互损",
+    "prompt": "朋友抽卡或开箱出了个没用的东西",
+    "answer": "谢谢你，陌生人，让我心里平衡了",
+    "source": "https://www.bilibili.com/video/BV1Es411y7Cc",
+    "keywords": [
+      "抽卡",
+      "开箱",
+      "没用",
+      "平衡"
+    ]
+  },
+  {
+    "scene": "闲聊",
+    "prompt": "群里有人发了个老视频，大家纷纷冒泡",
+    "answer": "来了来了，合影留念",
+    "source": "https://www.bilibili.com/video/BV1Et411r7K6",
+    "keywords": [
+      "老视频",
+      "合影",
+      "冒泡"
+    ]
+  },
+  {
+    "scene": "吐槽",
+    "prompt": "有人打游戏操作太慢，队友都急了",
+    "answer": "这反射弧也太长了",
+    "source": "https://www.bilibili.com/video/BV1Et411r7K6",
+    "keywords": [
+      "反射弧",
+      "操作慢",
+      "急人"
+    ]
+  },
+  {
+    "scene": "互损",
+    "prompt": "群友吹自己操作牛逼，结果下一秒翻车",
+    "answer": "好玩你倒是玩啊",
+    "source": "https://www.bilibili.com/video/BV1Et411r7K6",
+    "keywords": [
+      "吹牛",
+      "翻车",
+      "嘴硬"
+    ]
+  },
+  {
+    "scene": "战报",
+    "prompt": "有人打出神仙操作，群里刷屏",
+    "answer": "教科书般的操作，全体起立",
+    "source": "https://www.bilibili.com/video/BV1Et411r7K6",
+    "keywords": [
+      "神仙操作",
+      "刷屏",
+      "全体起立"
+    ]
+  },
+  {
+    "scene": "闲聊",
+    "prompt": "群友问某个老梗的出处，大家开始考古",
+    "answer": "考古队来了，这都几年前的了",
+    "source": "https://www.bilibili.com/video/BV1Et411r7K6",
+    "keywords": [
+      "考古",
+      "老梗",
+      "出处"
+    ]
+  },
+  {
+    "scene": "闲聊",
+    "prompt": "群里有人要退坑/暂别游戏，发了一段感慨",
+    "answer": "老臣告退，江湖再见",
+    "source": "https://www.bilibili.com/video/BV1yt411f7wN",
+    "keywords": [
+      "退坑",
+      "告别",
+      "再见",
+      "暂别"
+    ]
+  },
+  {
+    "scene": "吐槽",
+    "prompt": "某人操作失误还嘴硬怪机制/运气",
+    "answer": "自己算错还怪发牌员，老传统了",
+    "source": "https://www.bilibili.com/video/BV1yt411f7wN",
+    "keywords": [
+      "嘴硬",
+      "甩锅",
+      "失误",
+      "运气"
+    ]
+  },
+  {
+    "scene": "战报",
+    "prompt": "有人打出一波极限翻盘操作，群里刷屏",
+    "answer": "这波元气弹砸得对面一脸懵",
+    "source": "https://www.bilibili.com/video/BV1yt411f7wN",
+    "keywords": [
+      "翻盘",
+      "极限",
+      "操作",
+      "元气弹"
+    ]
+  },
+  {
+    "scene": "互损",
+    "prompt": "群友吹自己某个绝活无人能敌",
+    "answer": "行行行，尖沙咀你说了算",
+    "source": "https://www.bilibili.com/video/BV1yt411f7wN",
+    "keywords": [
+      "吹牛",
+      "绝活",
+      "说了算",
+      "互损"
+    ]
+  },
+  {
+    "scene": "闲聊",
+    "prompt": "群友发伤感告别小作文，气氛突然煽情",
+    "answer": "别哭了，再哭全国都跟着哭了",
+    "source": "https://www.bilibili.com/video/BV1yt411f7wN",
+    "keywords": [
+      "煽情",
+      "告别",
+      "哭了",
+      "气氛"
+    ]
+  },
+  {
+    "scene": "吐槽",
+    "prompt": "对面一顿操作猛如虎，结果把自己人全送没了",
+    "answer": "对面人傻掉了",
+    "source": "https://www.bilibili.com/video/BV1eN411R7gp",
+    "keywords": [
+      "操作",
+      "送没",
+      "傻掉",
+      "对面"
+    ]
+  },
+  {
+    "scene": "战报",
+    "prompt": "打牌时自己算错斩杀，输了还在怪发牌员针对",
+    "answer": "运气游戏，别赖发牌员",
+    "source": "https://www.bilibili.com/video/BV1eN411R7gp",
+    "keywords": [
+      "斩杀",
+      "算错",
+      "发牌员",
+      "运气"
+    ]
+  },
+  {
+    "scene": "互损",
+    "prompt": "朋友一顿花里胡哨的操作，最后把自己玩死了",
+    "answer": "人在装壁的时候是没有脑子的",
+    "source": "https://www.bilibili.com/video/BV1eN411R7gp",
+    "keywords": [
+      "装壁",
+      "操作",
+      "玩死",
+      "花里胡哨"
+    ]
+  },
+  {
+    "scene": "闲聊",
+    "prompt": "有人提起某个经典老梗的起源",
+    "answer": "梦开始的地方",
+    "source": "https://www.bilibili.com/video/BV1eN411R7gp",
+    "keywords": [
+      "经典",
+      "起源",
+      "老梗",
+      "梦开始"
+    ]
+  },
+  {
+    "scene": "战报",
+    "prompt": "队友一波完美团战直接翻盘",
+    "answer": "胜利的方程式已经书写出来了",
+    "source": "https://www.bilibili.com/video/BV1eN411R7gp",
+    "keywords": [
+      "团战",
+      "翻盘",
+      "完美",
+      "胜利"
+    ]
+  },
+  {
+    "scene": "吐槽",
+    "prompt": "看到别人打出极其离谱的运气操作",
+    "answer": "高情商：大概率发生小概率事件",
+    "source": "https://www.bilibili.com/video/BV1eN411R7gp",
+    "keywords": [
+      "离谱",
+      "运气",
+      "操作",
+      "小概率"
+    ]
+  },
+  {
+    "scene": "闲聊",
+    "prompt": "群友发了个自己没玩过但看得津津有味的游戏视频",
+    "answer": "不玩但看，白嫖最爽",
+    "source": "https://www.bilibili.com/video/BV1b4411t7Lq",
+    "keywords": [
+      "不玩但看",
+      "白嫖",
+      "云玩家"
+    ]
+  },
+  {
+    "scene": "吐槽",
+    "prompt": "群友说某个操作太离谱了，完全看不懂",
+    "answer": "这波啊，这波是防对面防到把自己防死",
+    "source": "https://www.bilibili.com/video/BV1b4411t7Lq",
+    "keywords": [
+      "离谱操作",
+      "防这防那",
+      "看不懂"
+    ]
+  },
+  {
+    "scene": "互损",
+    "prompt": "群友一直催你干正事，你只想摸鱼",
+    "answer": "不仅不干，还要白看",
+    "source": "https://www.bilibili.com/video/BV1b4411t7Lq",
+    "keywords": [
+      "摸鱼",
+      "催干活",
+      "白看"
+    ]
+  },
+  {
+    "scene": "战报",
+    "prompt": "群友晒出自己第一张抽到的稀有卡/装备",
+    "answer": "第一橙就这？我酸了",
+    "source": "https://www.bilibili.com/video/BV1b4411t7Lq",
+    "keywords": [
+      "第一橙",
+      "晒卡",
+      "酸了"
+    ]
+  },
+  {
+    "scene": "闲聊",
+    "prompt": "群友回忆自己刚入坑某游戏的版本",
+    "answer": "入坑合影，虽然退坑了但每期都看",
+    "source": "https://www.bilibili.com/video/BV1b4411t7Lq",
+    "keywords": [
+      "入坑",
+      "退坑",
+      "合影"
+    ]
+  },
+  {
+    "scene": "吐槽",
+    "prompt": "群友打游戏输了开始怪运气怪匹配",
+    "answer": "经典怪发牌员，自己算错斩杀是一句不提",
+    "source": "https://www.bilibili.com/video/BV1b4411t7Lq",
+    "keywords": [
+      "怪运气",
+      "算错斩杀",
+      "经典"
+    ]
+  },
+  {
+    "scene": "吐槽",
+    "prompt": "有人吹自己游戏理解无敌，结果操作稀烂",
+    "answer": "嘴硬这一块你是真没输过",
+    "source": "https://www.bilibili.com/video/BV1bk4y127Ku",
+    "keywords": [
+      "嘴硬",
+      "游戏理解",
+      "操作稀烂"
+    ]
+  },
+  {
+    "scene": "互损",
+    "prompt": "群友干了件蠢事还死不承认",
+    "answer": "有内鬼，终止交易",
+    "source": "https://www.bilibili.com/video/BV1bk4y127Ku",
+    "keywords": [
+      "内鬼",
+      "死不承认",
+      "蠢事"
+    ]
+  },
+  {
+    "scene": "战报",
+    "prompt": "打游戏打出乌龙操作把队友坑了",
+    "answer": "这波啊，这波是乌龙球",
+    "source": "https://www.bilibili.com/video/BV1bk4y127Ku",
+    "keywords": [
+      "乌龙",
+      "坑队友",
+      "操作"
+    ]
+  },
+  {
+    "scene": "闲聊",
+    "prompt": "群友突然宣布脱单或结婚",
+    "answer": "恭喜这个b，酸了酸了",
+    "source": "https://www.bilibili.com/video/BV1bk4y127Ku",
+    "keywords": [
+      "脱单",
+      "结婚",
+      "恭喜"
+    ]
+  },
+  {
+    "scene": "互损",
+    "prompt": "群友吹自己某个操作是神来之笔",
+    "answer": "老十佳进球了属于是",
+    "source": "https://www.bilibili.com/video/BV1bk4y127Ku",
+    "keywords": [
+      "吹操作",
+      "神来之笔",
+      "十佳球"
+    ]
+  },
+  {
+    "scene": "吐槽",
+    "prompt": "有人吹自己多年前的操作多牛，细节记得清清楚楚",
+    "answer": "好家伙，这记性高考怎么没见你使出来",
+    "source": "https://www.bilibili.com/video/BV1b54y1Y7Yr",
+    "keywords": [
+      "当年",
+      "记性",
+      "吹牛",
+      "细节"
+    ]
+  },
+  {
+    "scene": "互损",
+    "prompt": "群友发了一张几年前的照片，现在胖若两人",
+    "answer": "岁月是把杀猪刀，刀刀都往你脸上招呼",
+    "source": "https://www.bilibili.com/video/BV1b54y1Y7Yr",
+    "keywords": [
+      "照片",
+      "胖了",
+      "岁月",
+      "对比"
+    ]
+  },
+  {
+    "scene": "战报",
+    "prompt": "打牌绝境翻盘，激动地喊口号",
+    "answer": "人一定要有梦想，万一对面掉线了呢",
+    "source": "https://www.bilibili.com/video/BV1b54y1Y7Yr",
+    "keywords": [
+      "翻盘",
+      "梦想",
+      "绝境",
+      "口号"
+    ]
+  },
+  {
+    "scene": "吐槽",
+    "prompt": "有人操作失误还嘴硬怪运气",
+    "answer": "手滑就手滑，别赖发牌员针对你",
+    "source": "https://www.bilibili.com/video/BV1b54y1Y7Yr",
+    "keywords": [
+      "失误",
+      "嘴硬",
+      "运气",
+      "手滑"
+    ]
+  },
+  {
+    "scene": "闲聊",
+    "prompt": "群友突然开始回忆当年勇，滔滔不绝",
+    "answer": "好了好了，知道你那会儿厉害了",
+    "source": "https://www.bilibili.com/video/BV1b54y1Y7Yr",
+    "keywords": [
+      "回忆",
+      "当年",
+      "吹牛",
+      "打断"
+    ]
+  },
+  {
+    "scene": "互损",
+    "prompt": "有人发自己以前的帅照，现在完全长残了",
+    "answer": "帅哥你谁？把当年那个还回来",
+    "source": "https://www.bilibili.com/video/BV1b54y1Y7Yr",
+    "keywords": [
+      "帅照",
+      "长残",
+      "对比",
+      "还回来"
+    ]
+  },
+  {
+    "scene": "吐槽",
+    "prompt": "有人晒出连续倒数第一的战绩还嘴硬说运气不好",
+    "answer": "运气最多两连八，三连八纯靠实力",
+    "source": "https://www.bilibili.com/video/BV1zf4y1E7RK",
+    "keywords": [
+      "连八",
+      "战绩",
+      "嘴硬",
+      "运气"
+    ]
+  },
+  {
+    "scene": "互损",
+    "prompt": "群友吹自己操作拉满结果下一把就速八出局",
+    "answer": "前中期行云流水，后期思路清晰速八",
+    "source": "https://www.bilibili.com/video/BV1zf4y1E7RK",
+    "keywords": [
+      "运营",
+      "速八",
+      "吹牛",
+      "下饭"
+    ]
+  },
+  {
+    "scene": "吐槽",
+    "prompt": "有人问为什么总匹配到神仙对手",
+    "answer": "发牌员错误理解，以为你在打比赛",
+    "source": "https://www.bilibili.com/video/BV1zf4y1E7RK",
+    "keywords": [
+      "发牌员",
+      "匹配",
+      "针对",
+      "运气"
+    ]
+  },
+  {
+    "scene": "闲聊",
+    "prompt": "群友发了个特别大但根本用不出去的东西",
+    "answer": "你就说大不大吧，大到你永远打不出去",
+    "source": "https://www.bilibili.com/video/BV1zf4y1E7RK",
+    "keywords": [
+      "超大",
+      "用不出",
+      "费高",
+      "卡手"
+    ]
+  },
+  {
+    "scene": "互损",
+    "prompt": "有人刚说完自己稳了下一秒就被翻盘",
+    "answer": "好的麻哥，全体坐下",
+    "source": "https://www.bilibili.com/video/BV1zf4y1E7RK",
+    "keywords": [
+      "稳了",
+      "翻盘",
+      "坐下",
+      "打脸"
+    ]
+  },
+  {
+    "scene": "战报",
+    "prompt": "群友晒出反向吃鸡的离谱战绩",
+    "answer": "反向吃鸡也是吃，懒得提",
+    "source": "https://www.bilibili.com/video/BV1zf4y1E7RK",
+    "keywords": [
+      "反向",
+      "吃鸡",
+      "战绩",
+      "懒得提"
+    ]
+  },
+  {
+    "scene": "吐槽",
+    "prompt": "开包又黑了，全是蓝天白云",
+    "answer": "脸黑就别自己开了，找个欧皇代驾吧",
+    "source": "https://www.bilibili.com/video/BV1Qd4y1T7uV",
+    "keywords": [
+      "开包",
+      "脸黑",
+      "代驾",
+      "欧皇"
+    ]
+  },
+  {
+    "scene": "互损",
+    "prompt": "某人自信满满操作结果翻车",
+    "answer": "自作聪明，下不去咯",
+    "source": "https://www.bilibili.com/video/BV1Qd4y1T7uV",
+    "keywords": [
+      "翻车",
+      "自作聪明",
+      "下不去"
+    ]
+  },
+  {
+    "scene": "战报",
+    "prompt": "对面一顿操作猛如虎，结果把自己玩死了",
+    "answer": "大概率发生小概率事件，老maybe了",
+    "source": "https://www.bilibili.com/video/BV1Qd4y1T7uV",
+    "keywords": [
+      "小概率",
+      "maybe",
+      "翻车"
+    ]
+  },
+  {
+    "scene": "闲聊",
+    "prompt": "有人抱怨自己运气差到离谱",
+    "answer": "三天三夜睡不着，被子里全是山羊",
+    "source": "https://www.bilibili.com/video/BV1Qd4y1T7uV",
+    "keywords": [
+      "运气差",
+      "睡不着",
+      "山羊"
+    ]
+  },
+  {
+    "scene": "吐槽",
+    "prompt": "看到别人开包出了金橙，自己全是普通橙",
+    "answer": "全金包也是很欧了，你确实上逗鱼时刻了",
+    "source": "https://www.bilibili.com/video/BV1Qd4y1T7uV",
+    "keywords": [
+      "金橙",
+      "开包"
+    ]
+  },
+  {
+    "scene": "互损",
+    "prompt": "朋友操作失误后嘴硬找理由",
+    "answer": "发挥稳定，触目惊心",
+    "source": "https://www.bilibili.com/video/BV1Qd4y1T7uV",
+    "keywords": [
+      "嘴硬",
+      "失误",
+      "稳定"
+    ]
+  },
+  {
+    "scene": "吐槽",
+    "prompt": "有人发了个特别离谱的操作视频，大家还在愣神",
+    "answer": "这反射弧能绕地球一圈了",
+    "source": "https://www.bilibili.com/video/BV1a7411q7LR",
+    "keywords": [
+      "反射弧",
+      "离谱",
+      "操作"
+    ]
+  },
+  {
+    "scene": "互损",
+    "prompt": "群友吹牛说自己某件事稳了，结果翻车",
+    "answer": "胜利的天平已经向他倾斜了",
+    "source": "https://www.bilibili.com/video/BV1a7411q7LR",
+    "keywords": [
+      "吹牛",
+      "翻车",
+      "稳了"
+    ]
+  },
+  {
+    "scene": "闲聊",
+    "prompt": "有人问某个东西好不好用，值不值得搞",
+    "answer": "好处都有啥，谁说对了就给他整一个",
+    "source": "https://www.bilibili.com/video/BV1a7411q7LR",
+    "keywords": [
+      "好不好",
+      "值不值",
+      "推荐"
+    ]
+  },
+  {
+    "scene": "战报",
+    "prompt": "群友打牌/打游戏自己算错，输了怪运气",
+    "answer": "不出那手也赢不了，别赖发牌员",
+    "source": "https://www.bilibili.com/video/BV1a7411q7LR",
+    "keywords": [
+      "算错",
+      "怪运气",
+      "输了"
+    ]
+  },
+  {
+    "scene": "吐槽",
+    "prompt": "有人发了个特别搞笑的失误集锦",
+    "answer": "这操作我看一遍笑一遍",
+    "source": "https://www.bilibili.com/video/BV1a7411q7LR",
+    "keywords": [
+      "失误",
+      "搞笑",
+      "集锦"
+    ]
+  },
+  {
+    "scene": "互损",
+    "prompt": "群友说他要认真了，大家表示不信",
+    "answer": "你认真起来的样子真让人害怕",
+    "source": "https://www.bilibili.com/video/BV1a7411q7LR",
+    "keywords": [
+      "认真",
+      "不信",
+      "害怕"
+    ]
+  },
+  {
+    "scene": "闲聊",
+    "prompt": "游戏关服/停更，大家发合影留念",
+    "answer": "合影合影 这波是真·最后一舞了",
+    "source": "https://www.bilibili.com/video/BV1P24y1Y75B",
+    "keywords": [
+      "关服",
+      "合影",
+      "留念",
+      "最后一舞"
+    ]
+  },
+  {
+    "scene": "吐槽",
+    "prompt": "有人感慨青春结束了",
+    "answer": "爷青结 但日子还得过",
+    "source": "https://www.bilibili.com/video/BV1P24y1Y75B",
+    "keywords": [
+      "爷青结",
+      "青春",
+      "结束"
+    ]
+  },
+  {
+    "scene": "互损",
+    "prompt": "朋友说这游戏是我家",
+    "answer": "你真把这当家啊 家都被偷了",
+    "source": "https://www.bilibili.com/video/BV1P24y1Y75B",
+    "keywords": [
+      "当家",
+      "偷家",
+      "游戏"
+    ]
+  },
+  {
+    "scene": "战报",
+    "prompt": "打牌自己算错斩杀，输了还在怪发牌员针对",
+    "answer": "经典怪发牌员 自己算错不认",
+    "source": "https://www.bilibili.com/video/BV1P24y1Y75B",
+    "keywords": [
+      "斩杀",
+      "发牌员",
+      "算错"
+    ]
+  },
+  {
+    "scene": "闲聊",
+    "prompt": "群友说以后可能不玩了",
+    "answer": "江湖再见 有缘再排到",
+    "source": "https://www.bilibili.com/video/BV1P24y1Y75B",
+    "keywords": [
+      "不玩",
+      "再见",
+      "有缘"
+    ]
+  },
+  {
+    "scene": "吐槽",
+    "prompt": "看到某个主播/选手操作失误后强行解释",
+    "answer": "你在教我打游戏？",
+    "source": "https://www.bilibili.com/video/BV1ob4y1S7rZ",
+    "keywords": [
+      "操作失误",
+      "强行解释",
+      "嘴硬"
+    ]
+  },
+  {
+    "scene": "互损",
+    "prompt": "朋友吹自己游戏理解高，结果实战拉胯",
+    "answer": "在绝对的力量面前，可爱有什么用",
+    "source": "https://www.bilibili.com/video/BV1ob4y1S7rZ",
+    "keywords": [
+      "吹牛",
+      "拉胯",
+      "力量"
+    ]
+  },
+  {
+    "scene": "闲聊",
+    "prompt": "大家聊起以前一起玩的老游戏，感叹时间过得快",
+    "answer": "回来了，都回来了",
+    "source": "https://www.bilibili.com/video/BV1ob4y1S7rZ",
+    "keywords": [
+      "怀旧",
+      "老游戏",
+      "青春"
+    ]
+  },
+  {
+    "scene": "吐槽",
+    "prompt": "某人一直抱怨自己运气差，实际是自己菜",
+    "answer": "这还得熬多久",
+    "source": "https://www.bilibili.com/video/BV1ob4y1S7rZ",
+    "keywords": [
+      "运气差",
+      "抱怨"
+    ]
+  },
+  {
+    "scene": "战报",
+    "prompt": "群里有人晒出逆天翻盘或神抽时刻",
+    "answer": "炉石传说真尼玛好玩",
+    "source": "https://www.bilibili.com/video/BV1ob4y1S7rZ",
+    "keywords": [
+      "翻盘",
+      "神抽",
+      "好玩"
+    ]
+  },
+  {
+    "scene": "互损",
+    "prompt": "群友发了一张很搞笑的截图或表情包",
+    "answer": "针都笑歪了",
+    "source": "https://www.bilibili.com/video/BV1ob4y1S7rZ",
+    "keywords": [
+      "搞笑",
+      "截图",
+      "笑死"
+    ]
+  },
+  {
+    "scene": "吐槽",
+    "prompt": "排队半小时终于进去了，结果游戏时间零分钟",
+    "answer": "排队半小时，游戏零分钟，这波是花钱买站票",
+    "source": "https://www.bilibili.com/video/BV139sBemEJX",
+    "keywords": [
+      "排队",
+      "开服",
+      "游戏时间",
+      "站票"
+    ]
+  },
+  {
+    "scene": "吐槽",
+    "prompt": "开服宣传半年，预热一周，跳票一小时",
+    "answer": "宣传半年跳票一小时，这预热比游戏本体还长",
+    "source": "https://www.bilibili.com/video/BV139sBemEJX",
+    "keywords": [
+      "开服",
+      "跳票",
+      "预热",
+      "宣传"
+    ]
+  },
+  {
+    "scene": "互损",
+    "prompt": "找对象一定要找玩这游戏的，他什么都能原谅",
+    "answer": "找对象就找玩这游戏的，连服务器崩了都能原谅",
+    "source": "https://www.bilibili.com/video/BV139sBemEJX",
+    "keywords": [
+      "找对象",
+      "原谅",
+      "服务器",
+      "玩梗"
+    ]
+  },
+  {
+    "scene": "闲聊",
+    "prompt": "看片头发现大多数人都不认识了",
+    "answer": "片头一放，满屏都是陌生面孔，青春真结束了",
+    "source": "https://www.bilibili.com/video/BV139sBemEJX",
+    "keywords": [
+      "片头",
+      "陌生",
+      "青春",
+      "结束"
+    ]
+  },
+  {
+    "scene": "战报",
+    "prompt": "终于轮到我发入坑版本了",
+    "answer": "终于轮到我发入坑版本了，排队排到我了",
+    "source": "https://www.bilibili.com/video/BV139sBemEJX",
+    "keywords": [
+      "入坑",
+      "版本",
+      "排队",
+      "轮到"
+    ]
+  },
+  {
+    "scene": "吐槽",
+    "prompt": "只有身份证不是自己的所以登录不了",
+    "answer": "身份证不是自己的登不上，这波是实名制劝退",
+    "source": "https://www.bilibili.com/video/BV139sBemEJX",
+    "keywords": [
+      "身份证",
+      "登录",
+      "实名",
+      "劝退"
+    ]
+  },
+  {
+    "scene": "吐槽",
+    "prompt": "有人吹自己操作无敌，结果下一秒就翻车",
+    "answer": "吹得越狠摔得越惨",
+    "source": "https://www.bilibili.com/video/BV1oW411A7hx",
+    "keywords": [
+      "吹牛",
+      "翻车",
+      "打脸"
+    ]
+  },
+  {
+    "scene": "互损",
+    "prompt": "群友说这波操作有手就行，结果自己上手就炸",
+    "answer": "有手就行，可惜你没手",
+    "source": "https://www.bilibili.com/video/BV1oW411A7hx",
+    "keywords": [
+      "有手就行",
+      "操作",
+      "嘴硬"
+    ]
+  },
+  {
+    "scene": "战报",
+    "prompt": "打牌自己算错斩杀，输了还在怪发牌员针对",
+    "answer": "输了怪发牌，赢了吹技术",
+    "source": "https://www.bilibili.com/video/BV1oW411A7hx",
+    "keywords": [
+      "斩杀",
+      "发牌员",
+      "甩锅"
+    ]
+  },
+  {
+    "scene": "闲聊",
+    "prompt": "有人问考试前该干嘛，群里开始出馊主意",
+    "answer": "别复习了，直接工地见",
+    "source": "https://www.bilibili.com/video/BV1oW411A7hx",
+    "keywords": [
+      "考试",
+      "复习",
+      "工地"
+    ]
+  },
+  {
+    "scene": "吐槽",
+    "prompt": "视频里主播强行解释一波失误，弹幕都在刷圆不回来",
+    "answer": "这都能圆，嘴比操作硬",
+    "source": "https://www.bilibili.com/video/BV1oW411A7hx",
+    "keywords": [
+      "强行解释",
+      "圆场",
+      "嘴硬"
+    ]
+  },
+  {
+    "scene": "互损",
+    "prompt": "群友立下flag说这局稳了，然后光速打脸",
+    "answer": "flag立得飞起，脸打得啪啪响",
+    "source": "https://www.bilibili.com/video/BV1oW411A7hx",
+    "keywords": [
+      "flag",
+      "打脸",
+      "稳了"
+    ]
+  },
+  {
+    "scene": "吐槽",
+    "prompt": "打牌自己算错斩杀，输了还在怪发牌员针对",
+    "answer": "发牌员：这锅我不背，你自个儿算错数",
+    "source": "https://www.bilibili.com/video/BV19L411c73v",
+    "keywords": [
+      "算错",
+      "发牌员",
+      "甩锅",
+      "斩杀"
+    ]
+  },
+  {
+    "scene": "战报",
+    "prompt": "叠了上千甲以为无敌，结果被对面指数级成长一波带走",
+    "answer": "甲再厚也怕数学课代表",
+    "source": "https://www.bilibili.com/video/BV19L411c73v",
+    "keywords": [
+      "叠甲",
+      "指数",
+      "翻车",
+      "千甲"
+    ]
+  },
+  {
+    "scene": "互损",
+    "prompt": "某人刚吹完自己稳赢，下一秒就被翻盘",
+    "answer": "嘴开过光是吧，下次你押谁我反着买",
+    "source": "https://www.bilibili.com/video/BV19L411c73v",
+    "keywords": [
+      "毒奶",
+      "翻盘",
+      "吹牛",
+      "打脸"
+    ]
+  },
+  {
+    "scene": "闲聊",
+    "prompt": "群里有人晒出离谱的连胜战绩，其他人开始质疑",
+    "answer": "这战绩放我身上得折寿十年",
+    "source": "https://www.bilibili.com/video/BV19L411c73v",
+    "keywords": [
+      "连胜",
+      "战绩",
+      "离谱",
+      "质疑"
+    ]
+  },
+  {
+    "scene": "吐槽",
+    "prompt": "看别人领奖发表感言，底下人起哄说黑幕",
+    "answer": "感言比比赛还精彩，建议单独出个获奖合集",
+    "source": "https://www.bilibili.com/video/BV19L411c73v",
+    "keywords": [
+      "领奖",
+      "感言",
+      "起哄",
+      "黑幕"
+    ]
+  },
+  {
+    "scene": "互损",
+    "prompt": "朋友在群里疯狂立flag，说输了就倒立洗头",
+    "answer": "截图了，到时候别装死",
+    "source": "https://www.bilibili.com/video/BV19L411c73v",
+    "keywords": [
+      "立flag",
+      "截图",
+      "倒立",
+      "装死"
+    ]
+  },
+  {
+    "scene": "吐槽",
+    "prompt": "有人吹自己打游戏全靠脑子，结果操作稀烂",
+    "answer": "脑子是个好东西，可惜你光有脑子不用",
+    "source": "https://www.bilibili.com/video/BV1Ub411Y7UV",
+    "keywords": [
+      "用脑子",
+      "操作",
+      "吹牛"
+    ]
+  },
+  {
+    "scene": "互损",
+    "prompt": "群友说这游戏要用脑子玩，结果自己伏笔了",
+    "answer": "确实要用脑子，但你得先有",
+    "source": "https://www.bilibili.com/video/BV1Ub411Y7UV",
+    "keywords": [
+      "脑子",
+      "伏笔",
+      "嘴硬"
+    ]
+  },
+  {
+    "scene": "战报",
+    "prompt": "对面明明能赢却开始调戏你，最后被你翻了",
+    "answer": "让你浪，翻了吧",
+    "source": "https://www.bilibili.com/video/BV1Ub411Y7UV",
+    "keywords": [
+      "调戏",
+      "翻盘"
+    ]
+  },
+  {
+    "scene": "吐槽",
+    "prompt": "有人打牌不看记牌器，结果被对面一张牌打崩",
+    "answer": "记牌器不是万能的，但没有记牌器是万万不能的",
+    "source": "https://www.bilibili.com/video/BV1Ub411Y7UV",
+    "keywords": [
+      "记牌器",
+      "打崩",
+      "伏笔"
+    ]
+  },
+  {
+    "scene": "互损",
+    "prompt": "群友操作失误后开始怪游戏结算机制",
+    "answer": "打不过就怪机制，机制不背这锅",
+    "source": "https://www.bilibili.com/video/BV1Ub411Y7UV",
+    "keywords": [
+      "机制",
+      "甩锅",
+      "结算"
+    ]
+  },
+  {
+    "scene": "闲聊",
+    "prompt": "有人问为什么自己总是输，明明操作没问题",
+    "answer": "操作没问题，那就是脑子有问题",
+    "source": "https://www.bilibili.com/video/BV1Ub411Y7UV",
+    "keywords": [
+      "操作",
+      "脑子"
+    ]
+  },
+  {
+    "scene": "吐槽",
+    "prompt": "群友反复改口，一会儿说对一会儿说不对，把大家绕晕了",
+    "answer": "你搁这左右脑互搏呢，到底对还是不对给个准话",
+    "source": "https://www.bilibili.com/video/BV1Vh411r7wt",
+    "keywords": [
+      "改口",
+      "反复",
+      "对不对",
+      "绕晕",
+      "互搏"
+    ]
+  },
+  {
+    "scene": "互损",
+    "prompt": "群友问一个自己完全不懂的问题，还指望你给答案",
+    "answer": "你问我？我青铜你问我？",
+    "source": "https://www.bilibili.com/video/BV1Vh411r7wt",
+    "keywords": [
+      "问我",
+      "不懂",
+      "青铜",
+      "指望",
+      "答案"
+    ]
+  },
+  {
+    "scene": "吐槽",
+    "prompt": "群友发了一长串自我否定的话，最后也没结论",
+    "answer": "听君一席话，如听一席话，对了个寂寞",
+    "source": "https://www.bilibili.com/video/BV1Vh411r7wt",
+    "keywords": [
+      "自我否定",
+      "长串",
+      "没结论",
+      "寂寞",
+      "废话"
+    ]
+  },
+  {
+    "scene": "闲聊",
+    "prompt": "群友纠结一件小事半天，反复横跳",
+    "answer": "你这脑内小剧场都演三集了，还没大结局呢",
+    "source": "https://www.bilibili.com/video/BV1Vh411r7wt",
+    "keywords": [
+      "纠结",
+      "反复",
+      "小剧场",
+      "大结局",
+      "半天"
+    ]
+  },
+  {
+    "scene": "战报",
+    "prompt": "群友操作失误后开始疯狂找理由解释",
+    "answer": "输了就输了，搁这开自我批评大会呢",
+    "source": "https://www.bilibili.com/video/BV1Vh411r7wt",
+    "keywords": [
+      "失误",
+      "找理由",
+      "解释",
+      "批评",
+      "输了"
+    ]
+  },
+  {
+    "scene": "吐槽",
+    "prompt": "群友一句话里同时说了对和不对，逻辑自相矛盾",
+    "answer": "对，对吗？如对，薛定谔的对",
+    "source": "https://www.bilibili.com/video/BV1Vh411r7wt",
+    "keywords": [
+      "矛盾",
+      "对错",
+      "薛定谔",
+      "如对",
+      "逻辑"
+    ]
+  },
+  {
+    "scene": "闲聊",
+    "prompt": "群友发了个搞笑视频，大家刷“来了来了”",
+    "answer": "火钳刘明，先占个前排",
+    "source": "https://www.bilibili.com/video/BV1RE411K7Vr",
+    "keywords": [
+      "前排",
+      "占楼",
+      "火钳刘明",
+      "围观"
+    ]
+  },
+  {
+    "scene": "吐槽",
+    "prompt": "群友操作失误还嘴硬找借口",
+    "answer": "菜就菜，别怪网卡",
+    "source": "https://www.bilibili.com/video/BV1RE411K7Vr",
+    "keywords": [
+      "嘴硬",
+      "找借口",
+      "操作"
+    ]
+  },
+  {
+    "scene": "互损",
+    "prompt": "群友自称高手结果被反杀",
+    "answer": "原来这不是梗是真的",
+    "source": "https://www.bilibili.com/video/BV1RE411K7Vr",
+    "keywords": [
+      "高手",
+      "反杀",
+      "真的",
+      "打脸"
+    ]
+  },
+  {
+    "scene": "战报",
+    "prompt": "群友打出离谱操作还赢了",
+    "answer": "这都能赢，对面怕不是自己人",
+    "source": "https://www.bilibili.com/video/BV1RE411K7Vr",
+    "keywords": [
+      "离谱",
+      "赢了",
+      "对面",
+      "自己人"
+    ]
+  },
+  {
+    "scene": "闲聊",
+    "prompt": "群友分享自己做的鬼畜或填词作品",
+    "answer": "好活当赏，币先欠着",
+    "source": "https://www.bilibili.com/video/BV1RE411K7Vr",
+    "keywords": [
+      "好活",
+      "填词",
+      "鬼畜"
+    ]
+  },
+  {
+    "scene": "吐槽",
+    "prompt": "群友发了个冷门但质量高的内容",
+    "answer": "好看不火系列，我先三连了",
+    "source": "https://www.bilibili.com/video/BV1RE411K7Vr",
+    "keywords": [
+      "冷门",
+      "质量高",
+      "不火",
+      "三连"
+    ]
+  },
+  {
+    "scene": "吐槽",
+    "prompt": "某人自己天天爆粗口，转头说别人素质低",
+    "answer": "自己嘴里跑火车，还嫌别人喇叭响",
+    "source": "https://www.bilibili.com/video/BV1bf4B6hE6v",
+    "keywords": [
+      "双标",
+      "素质",
+      "爆粗",
+      "嫌弃"
+    ]
+  },
+  {
+    "scene": "互损",
+    "prompt": "朋友被调侃后越想越气，开始翻旧账",
+    "answer": "退一步越想越亏，忍一时越想越气",
+    "source": "https://www.bilibili.com/video/BV1bf4B6hE6v",
+    "keywords": [
+      "越想越气",
+      "翻旧账",
+      "破防",
+      "急眼"
+    ]
+  },
+  {
+    "scene": "吐槽",
+    "prompt": "有人嘴上说不在意，身体却很诚实开始红温",
+    "answer": "嘴硬归嘴硬，脸已经红到脖子根了",
+    "source": "https://www.bilibili.com/video/BV1bf4B6hE6v",
+    "keywords": [
+      "嘴硬",
+      "红温",
+      "破防",
+      "上头"
+    ]
+  },
+  {
+    "scene": "闲聊",
+    "prompt": "群友说别人可以，轮到自己就急",
+    "answer": "别人喊是玩梗，自己挨喊就变人身攻击了",
+    "source": "https://www.bilibili.com/video/BV1bf4B6hE6v",
+    "keywords": [
+      "玩梗",
+      "急眼",
+      "双标",
+      "挨骂"
+    ]
+  },
+  {
+    "scene": "战报",
+    "prompt": "打牌输了怪发牌员，自己算错斩杀不认",
+    "answer": "输了怪天怪地，就是不怪自己手抖",
+    "source": "https://www.bilibili.com/video/BV1bf4B6hE6v",
+    "keywords": [
+      "甩锅",
+      "发牌员",
+      "算错",
+      "输了"
+    ]
+  },
+  {
+    "scene": "互损",
+    "prompt": "有人放狠话让串子线下当面喊",
+    "answer": "线上重拳出击，线下秒变礼貌标兵",
+    "source": "https://www.bilibili.com/video/BV1bf4B6hE6v",
+    "keywords": [
+      "线下",
+      "狠话",
+      "串子",
+      "怂了"
+    ]
+  },
+  {
+    "scene": "吐槽",
+    "prompt": "游戏要停服了，主播还在那分析局势",
+    "answer": "别分析了，赶紧找下家吧",
+    "source": "https://www.bilibili.com/video/BV1tW4y1x7ML",
+    "keywords": [
+      "停服",
+      "分析",
+      "下家"
+    ]
+  },
+  {
+    "scene": "互损",
+    "prompt": "有人说这游戏凉了主播正好可以休息",
+    "answer": "失业就失业，说得跟能退休似的",
+    "source": "https://www.bilibili.com/video/BV1tW4y1x7ML",
+    "keywords": [
+      "凉了",
+      "休息",
+      "失业"
+    ]
+  },
+  {
+    "scene": "闲聊",
+    "prompt": "讨论换代理要重新申请版号，等好久",
+    "answer": "等版号下来，孩子都会打酱油了",
+    "source": "https://www.bilibili.com/video/BV1tW4y1x7ML",
+    "keywords": [
+      "版号",
+      "代理"
+    ]
+  },
+  {
+    "scene": "吐槽",
+    "prompt": "主播说自己晕3D玩不了某些游戏",
+    "answer": "晕3D就多晕几次，晕着晕着就习惯了",
+    "source": "https://www.bilibili.com/video/BV1tW4y1x7ML",
+    "keywords": [
+      "晕3D",
+      "习惯",
+      "游戏"
+    ]
+  },
+  {
+    "scene": "战报",
+    "prompt": "有人建议主播转去玩别的卡牌游戏",
+    "answer": "换游戏不如换脑子，先治治晕3D",
+    "source": "https://www.bilibili.com/video/BV1tW4y1x7ML",
+    "keywords": [
+      "转游戏",
+      "卡牌",
+      "晕3D"
+    ]
+  },
+  {
+    "scene": "互损",
+    "prompt": "主播说自己有脑子，弹幕不信",
+    "answer": "你有脑子？那猪都会上树了",
+    "source": "https://www.bilibili.com/video/BV1tW4y1x7ML",
+    "keywords": [
+      "脑子",
+      "不信",
+      "互损"
+    ]
+  },
+  {
+    "scene": "吐槽",
+    "prompt": "游戏停服了，主播还在那开包",
+    "answer": "游戏都没了还搁这开包呢",
+    "source": "https://www.bilibili.com/video/BV1QD4y1n7yB",
+    "keywords": [
+      "停服",
+      "开包",
+      "游戏没了"
+    ]
+  },
+  {
+    "scene": "吐槽",
+    "prompt": "主播操作失误输了，怪发牌员针对",
+    "answer": "自己算错斩杀还怪发牌员",
+    "source": "https://www.bilibili.com/video/BV1QD4y1n7yB",
+    "keywords": [
+      "算错",
+      "斩杀",
+      "怪发牌员"
+    ]
+  },
+  {
+    "scene": "互损",
+    "prompt": "朋友玩个游戏磨磨唧唧，最后啥也没干成",
+    "answer": "你搁这磨叽半天就整这出啊",
+    "source": "https://www.bilibili.com/video/BV1QD4y1n7yB",
+    "keywords": [
+      "磨叽",
+      "啥也没干",
+      "整这出"
+    ]
+  },
+  {
+    "scene": "闲聊",
+    "prompt": "大家聊起某个游戏关服，气氛有点伤感",
+    "answer": "别说了，再说真绷不住了",
+    "source": "https://www.bilibili.com/video/BV1QD4y1n7yB",
+    "keywords": [
+      "关服",
+      "伤感",
+      "绷不住"
+    ]
+  },
+  {
+    "scene": "战报",
+    "prompt": "队友最后一秒还在坚持操作，结果还是输了",
+    "answer": "坚持到最后一秒，然后寄了",
+    "source": "https://www.bilibili.com/video/BV1QD4y1n7yB",
+    "keywords": [
+      "最后一秒",
+      "坚持",
+      "寄了"
+    ]
+  },
+  {
+    "scene": "吐槽",
+    "prompt": "主播情绪激动开始挠头不说话",
+    "answer": "肉眼可见的不知所措",
+    "source": "https://www.bilibili.com/video/BV1QD4y1n7yB",
+    "keywords": [
+      "挠头",
+      "沉默",
+      "不知所措"
+    ]
+  },
+  {
+    "scene": "吐槽",
+    "prompt": "有人抱怨某个新机制就是旧机制换个皮，还不如原来",
+    "answer": "这不就是把旧东西拆出来单卖，还卖得贵",
+    "source": "https://www.bilibili.com/video/BV1ZwsU6aEQi",
+    "keywords": [
+      "换皮",
+      "新机制",
+      "旧机制",
+      "拆出来"
+    ]
+  },
+  {
+    "scene": "互损",
+    "prompt": "群友操作失误后强行找理由怪运气",
+    "answer": "准啥啊，吃谁身上不行，吃谁身上都这么准",
+    "source": "https://www.bilibili.com/video/BV1ZwsU6aEQi",
+    "keywords": [
+      "操作失误",
+      "怪运气",
+      "找理由",
+      "准啥"
+    ]
+  },
+  {
+    "scene": "战报",
+    "prompt": "群友晒出离谱的刷新次数或资源量",
+    "answer": "多少？这刷新次数够我用到下个版本",
+    "source": "https://www.bilibili.com/video/BV1ZwsU6aEQi",
+    "keywords": [
+      "刷新次数",
+      "资源量",
+      "离谱",
+      "下个版本"
+    ]
+  },
+  {
+    "scene": "闲聊",
+    "prompt": "看别人玩得爽，自己也想上手",
+    "answer": "好了接下来该我玩了",
+    "source": "https://www.bilibili.com/video/BV1ZwsU6aEQi",
+    "keywords": [
+      "看别人玩",
+      "上手",
+      "该我玩了",
+      "眼馋"
+    ]
+  },
+  {
+    "scene": "吐槽",
+    "prompt": "群友抱怨环境没变化没新鲜感",
+    "answer": "环境不变没新鲜感了呗，换汤不换药",
+    "source": "https://www.bilibili.com/video/BV1ZwsU6aEQi",
+    "keywords": [
+      "环境不变",
+      "新鲜感",
+      "换汤不换药",
+      "无聊"
+    ]
+  },
+  {
+    "scene": "互损",
+    "prompt": "群友犹豫要不要用某个关键道具",
+    "answer": "这么果断吗？要我就舍不得用",
+    "source": "https://www.bilibili.com/video/BV1ZwsU6aEQi",
+    "keywords": [
+      "犹豫",
+      "关键道具",
+      "舍不得",
+      "果断"
+    ]
+  },
+  {
+    "scene": "吐槽",
+    "prompt": "群友发了个自己都看不懂的迷之操作截图",
+    "answer": "你在赣神魔？",
+    "source": "https://www.bilibili.com/video/BV1Y94y1r7dG",
+    "keywords": [
+      "迷之操作",
+      "看不懂",
+      "截图"
+    ]
+  },
+  {
+    "scene": "互损",
+    "prompt": "群友打牌时把关键牌卖了留了个没用的",
+    "answer": "卖加血留双足飞龙触发战吼是吧",
+    "source": "https://www.bilibili.com/video/BV1Y94y1r7dG",
+    "keywords": [
+      "卖牌",
+      "留怪",
+      "战吼"
+    ]
+  },
+  {
+    "scene": "吐槽",
+    "prompt": "群友操作稀烂但最后靠运气赢了",
+    "answer": "全是伏笔 全靠狗运",
+    "source": "https://www.bilibili.com/video/BV1Y94y1r7dG",
+    "keywords": [
+      "伏笔",
+      "狗运",
+      "赢了"
+    ]
+  },
+  {
+    "scene": "战报",
+    "prompt": "群友晒自己新赛季第一把就吃鸡",
+    "answer": "你怎么知道我新赛季第一把就吃鸡了",
+    "source": "https://www.bilibili.com/video/BV1Y94y1r7dG",
+    "keywords": [
+      "新赛季",
+      "吃鸡",
+      "第一把"
+    ]
+  },
+  {
+    "scene": "互损",
+    "prompt": "群友打团操作突然很秀，大家怀疑是不是本人",
+    "answer": "哥们儿这打团是你自己上场操控的？",
+    "source": "https://www.bilibili.com/video/BV1Y94y1r7dG",
+    "keywords": [
+      "打团",
+      "走位",
+      "本人"
+    ]
+  },
+  {
+    "scene": "吐槽",
+    "prompt": "群友抱怨自己玩的阵容被对面天克",
+    "answer": "没猿神对面玩个蛋",
+    "source": "https://www.bilibili.com/video/BV1Y94y1r7dG",
+    "keywords": [
+      "阵容",
+      "天克",
+      "对面"
+    ]
+  },
+  {
+    "scene": "吐槽",
+    "prompt": "有人吹某个英雄/套路特别强，但你知道实际很吃运气",
+    "answer": "非酋玩这个就是给自己找罪受",
+    "source": "https://www.bilibili.com/video/BV1Dp4y1H7SD",
+    "keywords": [
+      "非酋",
+      "吃运气",
+      "强度",
+      "英雄"
+    ]
+  },
+  {
+    "scene": "互损",
+    "prompt": "群友说某个操作很简单，你觉得他根本不会玩",
+    "answer": "你行你上，别光嘴上操作",
+    "source": "https://www.bilibili.com/video/BV1Dp4y1H7SD",
+    "keywords": [
+      "简单",
+      "嘴硬",
+      "操作",
+      "你行你上"
+    ]
+  },
+  {
+    "scene": "吐槽",
+    "prompt": "有人推荐一个需要疯狂刷牌的流派，但你知道很容易暴毙",
+    "answer": "刷不到关键牌就是速八的命",
+    "source": "https://www.bilibili.com/video/BV1Dp4y1H7SD",
+    "keywords": [
+      "刷牌",
+      "暴毙",
+      "速八",
+      "流派"
+    ]
+  },
+  {
+    "scene": "战报",
+    "prompt": "群友说这局稳了，结果下一轮直接遇到强力对手",
+    "answer": "经典半场开香槟，然后被尸体抬走",
+    "source": "https://www.bilibili.com/video/BV1Dp4y1H7SD",
+    "keywords": [
+      "稳了",
+      "翻车",
+      "尸体",
+      "抬走"
+    ]
+  },
+  {
+    "scene": "闲聊",
+    "prompt": "有人问某个主播/选手是不是经常更新教学",
+    "answer": "他说的更新，听听就好别当真",
+    "source": "https://www.bilibili.com/video/BV1Dp4y1H7SD",
+    "keywords": [
+      "更新",
+      "教学",
+      "画饼",
+      "当真"
+    ]
+  },
+  {
+    "scene": "吐槽",
+    "prompt": "群友玩一个需要逛街买怪的英雄，结果经济崩了",
+    "answer": "逛街一时爽，经济火葬场",
+    "source": "https://www.bilibili.com/video/BV1Dp4y1H7SD",
+    "keywords": [
+      "逛街",
+      "经济",
+      "崩了",
+      "英雄"
+    ]
+  },
+  {
+    "scene": "吐槽",
+    "prompt": "有人吹某个冷门主播或游戏要火",
+    "answer": "要火早火了，还用等到现在",
+    "source": "https://www.bilibili.com/video/BV17Lx76jEBN",
+    "keywords": [
+      "要火",
+      "冷门",
+      "早火"
+    ]
+  },
+  {
+    "scene": "互损",
+    "prompt": "群友问某个叛徒或内鬼是谁",
+    "answer": "那必须是那个叛徒，没跑",
+    "source": "https://www.bilibili.com/video/BV17Lx76jEBN",
+    "keywords": [
+      "叛徒",
+      "内鬼",
+      "是谁"
+    ]
+  },
+  {
+    "scene": "闲聊",
+    "prompt": "有人神神秘秘说有大消息要宣布",
+    "answer": "最新消息，都来听啊",
+    "source": "https://www.bilibili.com/video/BV17Lx76jEBN",
+    "keywords": [
+      "消息",
+      "宣布"
+    ]
+  },
+  {
+    "scene": "吐槽",
+    "prompt": "群友编了个离谱的谣言还说得跟真的一样",
+    "answer": "没来源，纯靠编是吧",
+    "source": "https://www.bilibili.com/video/BV17Lx76jEBN",
+    "keywords": [
+      "谣言",
+      "编的",
+      "来源"
+    ]
+  },
+  {
+    "scene": "吐槽",
+    "prompt": "有人把几个角色的台词剪在一起，听起来像同一个人说的",
+    "answer": "这拼得比原版还像原版",
+    "source": "https://www.bilibili.com/video/BV1rgJd6kE6L",
+    "keywords": [
+      "拼装",
+      "台词",
+      "剪辑",
+      "缝合"
+    ]
+  },
+  {
+    "scene": "互损",
+    "prompt": "群友刚放完狠话，下一秒就被打脸",
+    "answer": "狠话放完就挨揍，节目效果拉满",
+    "source": "https://www.bilibili.com/video/BV1rgJd6kE6L",
+    "keywords": [
+      "狠话",
+      "打脸",
+      "节目效果"
+    ]
+  },
+  {
+    "scene": "战报",
+    "prompt": "打牌输了怪发牌员针对自己",
+    "answer": "输了就怪发牌员，赢了就是技术好",
+    "source": "https://www.bilibili.com/video/BV1rgJd6kE6L",
+    "keywords": [
+      "发牌员",
+      "针对",
+      "输了",
+      "技术"
+    ]
+  },
+  {
+    "scene": "闲聊",
+    "prompt": "有人问某个经典场面什么时候出现",
+    "answer": "就等这一句呢，来了就舒服了",
+    "source": "https://www.bilibili.com/video/BV1rgJd6kE6L",
+    "keywords": [
+      "等一句",
+      "经典",
+      "舒服了"
+    ]
+  },
+  {
+    "scene": "吐槽",
+    "prompt": "视频里反复放同一段语音好几遍",
+    "answer": "放三遍是吧，细节拉满",
+    "source": "https://www.bilibili.com/video/BV1rgJd6kE6L",
+    "keywords": [
+      "放三遍",
+      "细节",
+      "重复"
+    ]
+  },
+  {
+    "scene": "互损",
+    "prompt": "群友吹自己操作无敌，结果下一把就翻车",
+    "answer": "吹得越狠摔得越惨，老传统了",
+    "source": "https://www.bilibili.com/video/BV1rgJd6kE6L",
+    "keywords": [
+      "吹牛",
+      "翻车",
+      "传统"
+    ]
+  },
+  {
+    "scene": "吐槽",
+    "prompt": "有人问某两人是不是有矛盾，对方含糊其辞说没有大矛盾",
+    "answer": "没有大矛盾，那就是小矛盾不断呗",
+    "source": "https://www.bilibili.com/video/BV1QJ4b6KE1v",
+    "keywords": [
+      "矛盾",
+      "含糊",
+      "细品",
+      "没有大"
+    ]
+  },
+  {
+    "scene": "互损",
+    "prompt": "群友说话阴阳怪气，暗示某个人但不明说",
+    "answer": "懂你意思，有些人是谁我不说",
+    "source": "https://www.bilibili.com/video/BV1QJ4b6KE1v",
+    "keywords": [
+      "阴阳",
+      "暗示",
+      "有些人",
+      "懂你"
+    ]
+  },
+  {
+    "scene": "吐槽",
+    "prompt": "某人嘴上说没事，但明显在记仇",
+    "answer": "嘴上说和解，心里画地为牢了",
+    "source": "https://www.bilibili.com/video/BV1QJ4b6KE1v",
+    "keywords": [
+      "和解",
+      "记仇",
+      "嘴硬",
+      "画地"
+    ]
+  },
+  {
+    "scene": "闲聊",
+    "prompt": "群友突然开始翻旧账，提起以前的事",
+    "answer": "人老实话不多，开始翻旧账了",
+    "source": "https://www.bilibili.com/video/BV1QJ4b6KE1v",
+    "keywords": [
+      "翻旧账",
+      "旧事",
+      "人老",
+      "实话"
+    ]
+  },
+  {
+    "scene": "互损",
+    "prompt": "有人假装大度说都是朋友，其实在阴阳",
+    "answer": "都是恩人，恩人太多了",
+    "source": "https://www.bilibili.com/video/BV1QJ4b6KE1v",
+    "keywords": [
+      "恩人",
+      "大度",
+      "阴阳",
+      "朋友"
+    ]
+  },
+  {
+    "scene": "战报",
+    "prompt": "打牌输了怪发牌员针对自己",
+    "answer": "自己算错斩杀，输了就怪发牌员",
+    "source": "https://www.bilibili.com/video/BV1QJ4b6KE1v",
+    "keywords": [
+      "斩杀",
+      "发牌",
+      "输了"
+    ]
+  },
+  {
+    "scene": "吐槽",
+    "prompt": "有人打牌时疯狂收集同一种低费随从，场面很滑稽",
+    "answer": "你这是要开动物园还是咋的",
+    "source": "https://www.bilibili.com/video/BV1tkyjz9E3p",
+    "keywords": [
+      "收集",
+      "低费随从",
+      "动物园",
+      "滑稽"
+    ]
+  },
+  {
+    "scene": "互损",
+    "prompt": "群友操作失误后强行解释，越描越黑",
+    "answer": "懂了，都是发牌员的锅",
+    "source": "https://www.bilibili.com/video/BV1tkyjz9E3p",
+    "keywords": [
+      "操作失误",
+      "解释",
+      "发牌员",
+      "甩锅"
+    ]
+  },
+  {
+    "scene": "战报",
+    "prompt": "有人晒出一套看似很贪但意外能赢的卡组",
+    "answer": "这卡组能赢全靠对面配合",
+    "source": "https://www.bilibili.com/video/BV1tkyjz9E3p",
+    "keywords": [
+      "卡组",
+      "对面配合"
+    ]
+  },
+  {
+    "scene": "闲聊",
+    "prompt": "深夜有人发游戏内容说助眠",
+    "answer": "睡前看这个，越看越精神",
+    "source": "https://www.bilibili.com/video/BV1tkyjz9E3p",
+    "keywords": [
+      "深夜",
+      "助眠",
+      "游戏",
+      "精神"
+    ]
+  },
+  {
+    "scene": "吐槽",
+    "prompt": "群友反复强调某个细节但明显想多了",
+    "answer": "别暗示了，再暗示就成真的了",
+    "source": "https://www.bilibili.com/video/BV1tkyjz9E3p",
+    "keywords": [
+      "暗示",
+      "细节",
+      "想多",
+      "成真"
+    ]
+  },
+  {
+    "scene": "吐槽",
+    "prompt": "有人问为什么不用某张明显很蠢的牌",
+    "answer": "你猜他为什么叫蠢牌",
+    "source": "https://www.bilibili.com/video/BV1zUyYz9EQy",
+    "keywords": [
+      "为什么不用",
+      "蠢牌",
+      "明显"
+    ]
+  },
+  {
+    "scene": "互损",
+    "prompt": "群友操作失误后强行解释，越描越黑",
+    "answer": "行了行了，再说就成教学局了",
+    "source": "https://www.bilibili.com/video/BV1zUyYz9EQy",
+    "keywords": [
+      "解释",
+      "失误",
+      "教学"
+    ]
+  },
+  {
+    "scene": "吐槽",
+    "prompt": "有人云玩家发言被当场拆穿",
+    "answer": "云得我脚趾抠出三室一厅",
+    "source": "https://www.bilibili.com/video/BV1zUyYz9EQy",
+    "keywords": [
+      "云玩家",
+      "拆穿",
+      "尴尬"
+    ]
+  },
+  {
+    "scene": "战报",
+    "prompt": "打牌吭哧瘪肚憋了半天，结果被对面一波带走",
+    "answer": "憋了一整局，最后拉了一裤兜",
+    "source": "https://www.bilibili.com/video/BV1zUyYz9EQy",
+    "keywords": [
+      "憋屈",
+      "被带走",
+      "白给"
+    ]
+  },
+  {
+    "scene": "闲聊",
+    "prompt": "群友发了个阴间音乐/视频，大家表示欣赏不来",
+    "answer": "这玩意儿也能叫歌？我耳朵报警了",
+    "source": "https://www.bilibili.com/video/BV1zUyYz9EQy",
+    "keywords": [
+      "阴间",
+      "音乐",
+      "欣赏不来"
+    ]
+  },
+  {
+    "scene": "吐槽",
+    "prompt": "打牌开局又是后手，队友开始抱怨运气差",
+    "answer": "来了来了，经典后手怨妇环节",
+    "source": "https://www.bilibili.com/video/BV1d14466EWB",
+    "keywords": [
+      "后手",
+      "开局",
+      "抱怨",
+      "运气"
+    ]
+  },
+  {
+    "scene": "吐槽",
+    "prompt": "对手连续神抽加撕牌，自己这边完全没法玩",
+    "answer": "这换谁来都得红，真不怪你",
+    "source": "https://www.bilibili.com/video/BV1d14466EWB",
+    "keywords": [
+      "神抽",
+      "撕牌",
+      "破防",
+      "没法玩"
+    ]
+  },
+  {
+    "scene": "互损",
+    "prompt": "群友输了开始怪发牌员针对自己",
+    "answer": "就是会有的呀，别叫了",
+    "source": "https://www.bilibili.com/video/BV1d14466EWB",
+    "keywords": [
+      "发牌员",
+      "针对",
+      "输了"
+    ]
+  },
+  {
+    "scene": "战报",
+    "prompt": "对面一顿操作猛如虎，结果自己还是赢了",
+    "answer": "对面一看你半天没操作，估计都笑了",
+    "source": "https://www.bilibili.com/video/BV1d14466EWB",
+    "keywords": [
+      "操作",
+      "赢了",
+      "对面",
+      "搞笑"
+    ]
+  },
+  {
+    "scene": "吐槽",
+    "prompt": "队友被系统局搞崩心态，还在坚持打",
+    "answer": "这都不跑，留着吃晚饭呐",
+    "source": "https://www.bilibili.com/video/BV1d14466EWB",
+    "keywords": [
+      "系统局",
+      "心态",
+      "坚持"
+    ]
+  },
+  {
+    "scene": "闲聊",
+    "prompt": "群友说今天运气太差，打什么都输",
+    "answer": "这才几号啊，后面有的你怨的",
+    "source": "https://www.bilibili.com/video/BV1d14466EWB",
+    "keywords": [
+      "运气",
+      "日子"
+    ]
+  },
+  {
+    "scene": "吐槽",
+    "prompt": "游戏时不时掉线，队友问是不是服务器又崩了",
+    "answer": "掉线说明你玩的是正版，没掉才是私服",
+    "source": "https://www.bilibili.com/video/BV1HUnz6vEG9",
+    "keywords": [
+      "掉线",
+      "正版",
+      "服务器",
+      "私服"
+    ]
+  },
+  {
+    "scene": "吐槽",
+    "prompt": "有人推荐了一套看起来很美好但实战一直输的卡组",
+    "answer": "这套牌强就强在能让你输得明明白白",
+    "source": "https://www.bilibili.com/video/BV1HUnz6vEG9",
+    "keywords": [
+      "卡组",
+      "推荐",
+      "实战"
+    ]
+  },
+  {
+    "scene": "互损",
+    "prompt": "群友吹自己选的套路特别好玩，结果战绩一塌糊涂",
+    "answer": "好玩是好玩，就是赢不了",
+    "source": "https://www.bilibili.com/video/BV1HUnz6vEG9",
+    "keywords": [
+      "好玩",
+      "战绩",
+      "赢不了",
+      "套路"
+    ]
+  },
+  {
+    "scene": "吐槽",
+    "prompt": "新手问为什么卡组里有些卡看起来完全没用",
+    "answer": "别问，问就是羁绊不到位",
+    "source": "https://www.bilibili.com/video/BV1HUnz6vEG9",
+    "keywords": [
+      "新手",
+      "卡组",
+      "没用",
+      "羁绊"
+    ]
+  },
+  {
+    "scene": "战报",
+    "prompt": "有人晒出一套缺关键卡的卡组还硬说能打",
+    "answer": "连核心卡都没有，这卡组是来搞笑的吧",
+    "source": "https://www.bilibili.com/video/BV1HUnz6vEG9",
+    "keywords": [
+      "核心卡",
+      "卡组",
+      "搞笑",
+      "缺卡"
+    ]
+  },
+  {
+    "scene": "闲聊",
+    "prompt": "群友纠结选哪个职业或套路，问大家意见",
+    "answer": "听我的，无脑选那套，输了算我的",
+    "source": "https://www.bilibili.com/video/BV1HUnz6vEG9",
+    "keywords": [
+      "选择",
+      "职业",
+      "套路",
+      "无脑"
+    ]
+  },
+  {
+    "scene": "吐槽",
+    "prompt": "玩了几把，核心牌一张都没来",
+    "answer": "鱼都没有，钓了个寂寞",
+    "source": "https://www.bilibili.com/video/BV1LsWE6GEzH",
+    "keywords": [
+      "核心牌",
+      "没来",
+      "钓鱼",
+      "寂寞"
+    ]
+  },
+  {
+    "scene": "战报",
+    "prompt": "胜率不高但专抓某个卡组，值不值",
+    "answer": "赢不赢无所谓，抓一把爽一天",
+    "source": "https://www.bilibili.com/video/BV1LsWE6GEzH",
+    "keywords": [
+      "胜率",
+      "抓卡组"
+    ]
+  },
+  {
+    "scene": "闲聊",
+    "prompt": "三费天胡这种局多不多",
+    "answer": "十把能碰三把，全在对面",
+    "source": "https://www.bilibili.com/video/BV1LsWE6GEzH",
+    "keywords": [
+      "三费",
+      "天胡",
+      "概率",
+      "对面"
+    ]
+  },
+  {
+    "scene": "吐槽",
+    "prompt": "起手胡了但后面牌跟不上",
+    "answer": "胡了开局，然后就没有然后了",
+    "source": "https://www.bilibili.com/video/BV1LsWE6GEzH",
+    "keywords": [
+      "起手",
+      "胡了",
+      "后续",
+      "跟不上"
+    ]
+  },
+  {
+    "scene": "吐槽",
+    "prompt": "群里有人一直刷同一个烂梗，还觉得自己很幽默",
+    "answer": "刷一遍是梗，刷十遍是复读机成精",
+    "source": "https://www.bilibili.com/video/BV191H56WESS",
+    "keywords": [
+      "刷屏",
+      "烂梗",
+      "复读机",
+      "幽默"
+    ]
+  },
+  {
+    "scene": "吐槽",
+    "prompt": "有人用毫无意义的跟风梗阴阳怪气，你讲道理他还词穷",
+    "answer": "说那咋了的时候就已经知道自己没理了",
+    "source": "https://www.bilibili.com/video/BV191H56WESS",
+    "keywords": [
+      "阴阳怪气",
+      "词穷",
+      "跟风",
+      "讲理"
+    ]
+  },
+  {
+    "scene": "互损",
+    "prompt": "群友把好端端的可爱图P成恶心表情包发出来",
+    "answer": "你这图发出来猫都想连夜搬家",
+    "source": "https://www.bilibili.com/video/BV191H56WESS",
+    "keywords": [
+      "表情包",
+      "恶心",
+      "P图"
+    ]
+  },
+  {
+    "scene": "闲聊",
+    "prompt": "讨论某个梗到底啥意思，结果发现根本没含义",
+    "answer": "啥含义没有那叫口癖，不叫梗",
+    "source": "https://www.bilibili.com/video/BV191H56WESS",
+    "keywords": [
+      "含义",
+      "口癖",
+      "跟风"
+    ]
+  },
+  {
+    "scene": "吐槽",
+    "prompt": "有人把一切正常发言都往低俗方向解读",
+    "answer": "脑子里装啥看啥都是那玩意",
+    "source": "https://www.bilibili.com/video/BV191H56WESS",
+    "keywords": [
+      "低俗",
+      "解读",
+      "恶心",
+      "脑补"
+    ]
+  },
+  {
+    "scene": "互损",
+    "prompt": "群友跟风刷数字梗刷得飞起，你一脸无语",
+    "answer": "别人发啥你发啥，羊群都没你整齐",
+    "source": "https://www.bilibili.com/video/BV191H56WESS",
+    "keywords": [
+      "跟风",
+      "数字梗",
+      "羊群",
+      "无语"
+    ]
+  },
+  {
+    "scene": "吐槽",
+    "prompt": "群里有人把某个数字谐音当笑话刷屏，其他人一脸懵",
+    "answer": "这数字咋了，我咋一点没get到笑点",
+    "source": "https://www.bilibili.com/video/BV16TTR6rEE8",
+    "keywords": [
+      "数字梗",
+      "谐音",
+      "看不懂",
+      "刷屏"
+    ]
+  },
+  {
+    "scene": "吐槽",
+    "prompt": "有人抱怨现在小孩满嘴烂梗，连正常聊天都费劲",
+    "answer": "说白了就是短视频看多了，话都不会好好说了",
+    "source": "https://www.bilibili.com/video/BV16TTR6rEE8",
+    "keywords": [
+      "烂梗",
+      "短视频",
+      "小孩",
+      "不会说话"
+    ]
+  },
+  {
+    "scene": "互损",
+    "prompt": "群友用烂梗敷衍回复，被其他人围攻",
+    "answer": "你再搁这包的包的，我就要包你头上了",
+    "source": "https://www.bilibili.com/video/BV16TTR6rEE8",
+    "keywords": [
+      "敷衍",
+      "包的",
+      "围攻",
+      "烂梗"
+    ]
+  },
+  {
+    "scene": "闲聊",
+    "prompt": "有人问某个流行词到底啥意思，自己完全没听过",
+    "answer": "我第一反应也是这啥玩意儿，原来不止我一个土狗",
+    "source": "https://www.bilibili.com/video/BV16TTR6rEE8",
+    "keywords": [
+      "没听过",
+      "流行词",
+      "啥意思",
+      "土狗"
+    ]
+  },
+  {
+    "scene": "吐槽",
+    "prompt": "群友说现在连考试分数都能被同学玩成梗嘲笑",
+    "answer": "考个试还得防着数字被玩梗，累不累啊",
+    "source": "https://www.bilibili.com/video/BV16TTR6rEE8",
+    "keywords": [
+      "考试",
+      "分数",
+      "玩梗",
+      "嘲笑"
+    ]
+  },
+  {
+    "scene": "战报",
+    "prompt": "有人发了一张全是烂梗的聊天截图，问怎么评价",
+    "answer": "这素材够我做十期吐槽视频了",
+    "source": "https://www.bilibili.com/video/BV16TTR6rEE8",
+    "keywords": [
+      "截图",
+      "素材",
+      "吐槽",
+      "烂梗"
+    ]
+  },
+  {
+    "scene": "吐槽",
+    "prompt": "有人双标说只有自己玩的梗才是好梗",
+    "answer": "我玩的就是好梗，你玩的就是烂梗，没毛病",
+    "source": "https://www.bilibili.com/video/BV1gz4y1W7FH",
+    "keywords": [
+      "双标",
+      "好梗",
+      "烂梗",
+      "自己玩"
+    ]
+  },
+  {
+    "scene": "吐槽",
+    "prompt": "群里有人刷无关的烂梗刷屏",
+    "answer": "跟当前内容有关系再刷，无关就是烂梗",
+    "source": "https://www.bilibili.com/video/BV1gz4y1W7FH",
+    "keywords": [
+      "刷屏",
+      "无关",
+      "烂梗",
+      "有关系"
+    ]
+  },
+  {
+    "scene": "互损",
+    "prompt": "有人发了个特别抽象但很好笑的梗图",
+    "answer": "又新又好，鉴定为A级梗",
+    "source": "https://www.bilibili.com/video/BV1gz4y1W7FH",
+    "keywords": [
+      "抽象",
+      "梗图",
+      "A级",
+      "又新又好"
+    ]
+  },
+  {
+    "scene": "闲聊",
+    "prompt": "有人问某个老梗现在算好梗还是烂梗",
+    "answer": "梗越好，梗越烂，辩证看待",
+    "source": "https://www.bilibili.com/video/BV1gz4y1W7FH",
+    "keywords": [
+      "老梗",
+      "好梗",
+      "烂梗",
+      "辩证"
+    ]
+  },
+  {
+    "scene": "吐槽",
+    "prompt": "有人对别人玩梗指指点点当梗警察",
+    "answer": "只要不人身攻击，玩啥梗都无所谓，别出警",
+    "source": "https://www.bilibili.com/video/BV1gz4y1W7FH",
+    "keywords": [
+      "梗警察",
+      "出警",
+      "人身攻击",
+      "无所谓"
+    ]
+  },
+  {
+    "scene": "互损",
+    "prompt": "有人玩了个很老的谐音梗还自鸣得意",
+    "answer": "这梗比我网龄都大，还搁这当宝呢",
+    "source": "https://www.bilibili.com/video/BV1gz4y1W7FH",
+    "keywords": [
+      "老梗",
+      "谐音",
+      "自得",
+      "网龄"
+    ]
+  },
+  {
+    "scene": "吐槽",
+    "prompt": "群友晒出离谱的抽卡/开箱结果，大家纷纷表示不信",
+    "answer": "你玩不玩？这游戏是这么玩的吗",
+    "source": "https://www.bilibili.com/video/BV1gdTv6MEWx",
+    "keywords": [
+      "抽卡",
+      "离谱",
+      "不信",
+      "晒卡"
+    ]
+  },
+  {
+    "scene": "互损",
+    "prompt": "群友发了一段特别欧的出货视频，其他人眼红",
+    "answer": "有点不舒服，先走了",
+    "source": "https://www.bilibili.com/video/BV1gdTv6MEWx",
+    "keywords": [
+      "眼红",
+      "出货",
+      "酸了",
+      "不舒服"
+    ]
+  },
+  {
+    "scene": "吐槽",
+    "prompt": "群友描述自己遇到的极小概率事件，大家觉得像编的",
+    "answer": "根本没有这样的抽卡，我怀疑是出bug了",
+    "source": "https://www.bilibili.com/video/BV1gdTv6MEWx",
+    "keywords": [
+      "概率",
+      "编故事",
+      "bug",
+      "不信"
+    ]
+  },
+  {
+    "scene": "闲聊",
+    "prompt": "群友在群里疯狂炫耀自己的好运，求大家夸",
+    "answer": "吸成干尸了，再吸就没了",
+    "source": "https://www.bilibili.com/video/BV1gdTv6MEWx",
+    "keywords": [
+      "炫耀",
+      "好运",
+      "吸欧气",
+      "干尸"
+    ]
+  },
+  {
+    "scene": "战报",
+    "prompt": "群友晒出自己抽卡/强化连续成功的截图",
+    "answer": "命运从未公平，而你，我的朋友，你是真正的欧皇",
+    "source": "https://www.bilibili.com/video/BV1gdTv6MEWx",
+    "keywords": [
+      "连续成功",
+      "欧皇",
+      "命运",
+      "公平"
+    ]
+  },
+  {
+    "scene": "互损",
+    "prompt": "群友发完离谱好运后，其他人表示要吸光他的运气",
+    "answer": "不吸不吸，这运气有毒",
+    "source": "https://www.bilibili.com/video/BV1gdTv6MEWx",
+    "keywords": [
+      "吸运气",
+      "有毒",
+      "拒绝",
+      "好运"
+    ]
+  },
+  {
+    "scene": "吐槽",
+    "prompt": "有人晒出离谱的抽卡结果，群友表示无法接受",
+    "answer": "我不能接受，这合理吗",
+    "source": "https://www.bilibili.com/video/BV1Lf4y1V76C",
+    "keywords": [
+      "抽卡",
+      "出货",
+      "离谱",
+      "不能接受"
+    ]
+  },
+  {
+    "scene": "吐槽",
+    "prompt": "群友分享了一个玄学方法，结果有人试了没出",
+    "answer": "学会了，快删掉，别让官方看到",
+    "source": "https://www.bilibili.com/video/BV1Lf4y1V76C",
+    "keywords": [
+      "玄学",
+      "方法",
+      "官方",
+      "删掉"
+    ]
+  },
+  {
+    "scene": "互损",
+    "prompt": "有人自称发现了规律并试图教别人",
+    "answer": "欧皇发现了规律并试图告诉非酋",
+    "source": "https://www.bilibili.com/video/BV1Lf4y1V76C",
+    "keywords": [
+      "欧皇",
+      "非酋",
+      "规律"
+    ]
+  },
+  {
+    "scene": "闲聊",
+    "prompt": "群友晒出自己抽卡很欧，别人眼红",
+    "answer": "rnm陌生人，我吸干你的欧气",
+    "source": "https://www.bilibili.com/video/BV1Lf4y1V76C",
+    "keywords": [
+      "欧气",
+      "眼红",
+      "陌生人"
+    ]
+  },
+  {
+    "scene": "战报",
+    "prompt": "有人用某个方法抽卡出货了，回来报喜",
+    "answer": "已出，前来还愿，这方法真行",
+    "source": "https://www.bilibili.com/video/BV1Lf4y1V76C",
+    "keywords": [
+      "还愿",
+      "出货",
+      "方法",
+      "报喜"
+    ]
+  },
+  {
+    "scene": "吐槽",
+    "prompt": "群友一本正经地胡说八道，结果还真出货了",
+    "answer": "感觉一本正经地胡说八道，然后贼欧",
+    "source": "https://www.bilibili.com/video/BV1Lf4y1V76C",
+    "keywords": [
+      "胡说八道",
+      "出货",
+      "一本正经",
+      "贼欧"
+    ]
+  },
+  {
+    "scene": "吐槽",
+    "prompt": "抽卡连续歪了，抱怨自己运气差",
+    "answer": "连歪三次，系统都看不下去了",
+    "source": "https://www.bilibili.com/video/BV13XBiYZErT",
+    "keywords": [
+      "连歪",
+      "抽卡",
+      "运气",
+      "保底"
+    ]
+  },
+  {
+    "scene": "吐槽",
+    "prompt": "看到别人触发保底机制，自己却从没遇到过",
+    "answer": "这机制是给别人设计的吧",
+    "source": "https://www.bilibili.com/video/BV13XBiYZErT",
+    "keywords": [
+      "保底",
+      "机制",
+      "触发",
+      "非酋"
+    ]
+  },
+  {
+    "scene": "互损",
+    "prompt": "朋友炫耀自己抽卡运气好",
+    "answer": "你这不是运气，是系统可怜你",
+    "source": "https://www.bilibili.com/video/BV13XBiYZErT",
+    "keywords": [
+      "炫耀",
+      "运气",
+      "抽卡",
+      "系统"
+    ]
+  },
+  {
+    "scene": "闲聊",
+    "prompt": "讨论游戏机制太复杂看不懂",
+    "answer": "说人话就是：非酋有救了",
+    "source": "https://www.bilibili.com/video/BV13XBiYZErT",
+    "keywords": [
+      "机制",
+      "复杂",
+      "看不懂",
+      "非酋"
+    ]
+  },
+  {
+    "scene": "战报",
+    "prompt": "分享自己抽卡结果，歪了但触发了保底",
+    "answer": "歪是歪了，但没完全歪",
+    "source": "https://www.bilibili.com/video/BV13XBiYZErT",
+    "keywords": [
+      "抽卡",
+      "歪了",
+      "保底",
+      "触发"
+    ]
+  },
+  {
+    "scene": "吐槽",
+    "prompt": "抱怨自己总是吃大保底",
+    "answer": "大保底专业户，说的就是你",
+    "source": "https://www.bilibili.com/video/BV13XBiYZErT",
+    "keywords": [
+      "大保底",
+      "抱怨",
+      "抽卡",
+      "非酋"
+    ]
+  },
+  {
+    "scene": "吐槽",
+    "prompt": "有人吹一个明显不行的角色是版本答案",
+    "answer": "再吹下去他自己都信了",
+    "source": "https://www.bilibili.com/video/BV1f8EjzrE6v",
+    "keywords": [
+      "吹角色",
+      "版本答案",
+      "硬吹"
+    ]
+  },
+  {
+    "scene": "互损",
+    "prompt": "群友说某个老角色现在还能打",
+    "answer": "能打是能打，就是打不过",
+    "source": "https://www.bilibili.com/video/BV1f8EjzrE6v",
+    "keywords": [
+      "老角色",
+      "还能打",
+      "退环境"
+    ]
+  },
+  {
+    "scene": "吐槽",
+    "prompt": "有人问一个特别冷门的梗出处",
+    "answer": "这梗比群主年龄都大",
+    "source": "https://www.bilibili.com/video/BV1f8EjzrE6v",
+    "keywords": [
+      "冷门梗",
+      "出处",
+      "老梗"
+    ]
+  },
+  {
+    "scene": "闲聊",
+    "prompt": "群友说某个操作是本地特色",
+    "answer": "本地不本地不知道，反正挺抽象的",
+    "source": "https://www.bilibili.com/video/BV1f8EjzrE6v",
+    "keywords": [
+      "本地梗",
+      "抽象",
+      "特色"
+    ]
+  },
+  {
+    "scene": "战报",
+    "prompt": "有人晒自己抽卡沉船了",
+    "answer": "没事，下次一定，下次也不一定",
+    "source": "https://www.bilibili.com/video/BV1f8EjzrE6v",
+    "keywords": [
+      "抽卡",
+      "沉船",
+      "下次一定"
+    ]
+  },
+  {
+    "scene": "互损",
+    "prompt": "群友自称开服玩家但不知道某个基础梗",
+    "answer": "开服玩家？开服就退坑那种吧",
+    "source": "https://www.bilibili.com/video/BV1f8EjzrE6v",
+    "keywords": [
+      "开服玩家",
+      "不知道",
+      "退坑"
+    ]
+  },
+  {
+    "scene": "吐槽",
+    "prompt": "某人刚出场就疯狂吃瘪，被大家调侃",
+    "answer": "出场三分钟，人设直接崩成败犬",
+    "source": "https://www.bilibili.com/video/BV1YUsG6sE9a",
+    "keywords": [
+      "出场",
+      "吃瘪",
+      "败犬",
+      "人设"
+    ]
+  },
+  {
+    "scene": "互损",
+    "prompt": "朋友一直强调自己没输只是没赢",
+    "answer": "没希望，赢不了，下次一定",
+    "source": "https://www.bilibili.com/video/BV1YUsG6sE9a",
+    "keywords": [
+      "没希望",
+      "赢不了",
+      "下次一定"
+    ]
+  },
+  {
+    "scene": "闲聊",
+    "prompt": "聊到某个角色感情线特别复杂",
+    "answer": "这关系乱得能凑一桌麻将了",
+    "source": "https://www.bilibili.com/video/BV1YUsG6sE9a",
+    "keywords": [
+      "感情线",
+      "复杂",
+      "关系"
+    ]
+  },
+  {
+    "scene": "吐槽",
+    "prompt": "有人发了一句特别矫情的话",
+    "answer": "手机突然变重了，重力系发言",
+    "source": "https://www.bilibili.com/video/BV1YUsG6sE9a",
+    "keywords": [
+      "矫情",
+      "重力",
+      "发言",
+      "手机"
+    ]
+  },
+  {
+    "scene": "互损",
+    "prompt": "队友操作稀烂还怪别人",
+    "answer": "对不七，佩不上，下次努力",
+    "source": "https://www.bilibili.com/video/BV1YUsG6sE9a",
+    "keywords": [
+      "对不七",
+      "佩不上",
+      "努力"
+    ]
+  },
+  {
+    "scene": "吐槽",
+    "prompt": "刚回归游戏，发现跟不上版本了",
+    "answer": "下回来感觉可以卸载了",
+    "source": "https://www.bilibili.com/video/BV1Q8xb6vE3x",
+    "keywords": [
+      "回归",
+      "版本",
+      "卸载"
+    ]
+  },
+  {
+    "scene": "吐槽",
+    "prompt": "为了强度抽角色，永远追不上",
+    "answer": "膨胀神游，追强度永远追不到头",
+    "source": "https://www.bilibili.com/video/BV1Q8xb6vE3x",
+    "keywords": [
+      "强度",
+      "膨胀",
+      "抽卡"
+    ]
+  },
+  {
+    "scene": "互损",
+    "prompt": "有人说某个配置是低金",
+    "answer": "原来这叫低金，吓哭了",
+    "source": "https://www.bilibili.com/video/BV1Q8xb6vE3x",
+    "keywords": [
+      "低金",
+      "配置",
+      "吓哭"
+    ]
+  },
+  {
+    "scene": "吐槽",
+    "prompt": "每次都说这是最后一班车，结果后面还有",
+    "answer": "每次都说最后一班，结果车一直开",
+    "source": "https://www.bilibili.com/video/BV1Q8xb6vE3x",
+    "keywords": [
+      "最后一班",
+      "复刻",
+      "抽卡"
+    ]
+  },
+  {
+    "scene": "闲聊",
+    "prompt": "讨论抽卡规划，有人说要严密规划",
+    "answer": "不严密规划根本不成体系，没强度",
+    "source": "https://www.bilibili.com/video/BV1Q8xb6vE3x",
+    "keywords": [
+      "规划",
+      "体系",
+      "强度"
+    ]
+  },
+  {
+    "scene": "战报",
+    "prompt": "炫耀自己的队伍配置能打满",
+    "answer": "0狼就能打满了，不用那么复杂",
+    "source": "https://www.bilibili.com/video/BV1Q8xb6vE3x",
+    "keywords": [
+      "打满",
+      "配置",
+      "队伍"
+    ]
+  },
+  {
+    "scene": "吐槽",
+    "prompt": "群友发了一段让人完全无法理解的离谱发言截图",
+    "answer": "每个字我都认识，连起来我咋看不懂了",
+    "source": "https://www.bilibili.com/video/BV1uMsM6TEa5",
+    "keywords": [
+      "离谱发言",
+      "看不懂",
+      "人话",
+      "迷惑行为"
+    ]
+  },
+  {
+    "scene": "互损",
+    "prompt": "群友干了件蠢事还嘴硬找理由",
+    "answer": "我找茬都说不出你这种话",
+    "source": "https://www.bilibili.com/video/BV1uMsM6TEa5",
+    "keywords": [
+      "嘴硬",
+      "找理由",
+      "蠢事",
+      "离谱"
+    ]
+  },
+  {
+    "scene": "吐槽",
+    "prompt": "群友分享了一个明显是摆拍博眼球的视频",
+    "answer": "起号失败，脸已打码，还有机会",
+    "source": "https://www.bilibili.com/video/BV1uMsM6TEa5",
+    "keywords": [
+      "摆拍",
+      "起号",
+      "博眼球",
+      "打码"
+    ]
+  },
+  {
+    "scene": "闲聊",
+    "prompt": "群友描述了一个极其离谱但结局大快人心的新闻",
+    "answer": "好结局，舒服了",
+    "source": "https://www.bilibili.com/video/BV1uMsM6TEa5",
+    "keywords": [
+      "好结局",
+      "舒服了",
+      "大快人心",
+      "新闻"
+    ]
+  },
+  {
+    "scene": "吐槽",
+    "prompt": "群友发了个让人无语的抽象操作视频",
+    "answer": "这明显脑子有问题，这面相",
+    "source": "https://www.bilibili.com/video/BV1uMsM6TEa5",
+    "keywords": [
+      "抽象",
+      "无语",
+      "操作",
+      "面相"
+    ]
+  },
+  {
+    "scene": "互损",
+    "prompt": "群友吹牛说自己干了件很猛的事",
+    "answer": "bro找妹妹呢这是",
+    "source": "https://www.bilibili.com/video/BV1uMsM6TEa5",
+    "keywords": [
+      "吹牛",
+      "找妹妹",
+      "猛事",
+      "bro"
+    ]
+  },
+  {
+    "scene": "吐槽",
+    "prompt": "群里有人发了个离谱到像游戏里才会出现的现实新闻",
+    "answer": "好家伙，现实版GTA又更新了",
+    "source": "https://www.bilibili.com/video/BV1bQWi62EGk",
+    "keywords": [
+      "离谱新闻",
+      "现实版",
+      "GTA",
+      "抽象"
+    ]
+  },
+  {
+    "scene": "互损",
+    "prompt": "群友干了件又菜又爱玩的事，还理直气壮",
+    "answer": "你这属于先天跑刀圣体，拦不住",
+    "source": "https://www.bilibili.com/video/BV1bQWi62EGk",
+    "keywords": [
+      "又菜又爱玩",
+      "跑刀",
+      "理直气壮",
+      "圣体"
+    ]
+  },
+  {
+    "scene": "吐槽",
+    "prompt": "群友分享一个让人无语的极端行为，大家表示无法理解",
+    "answer": "这脑回路，建议直接进黑屋冷静一下",
+    "source": "https://www.bilibili.com/video/BV1bQWi62EGk",
+    "keywords": [
+      "极端行为",
+      "脑回路",
+      "黑屋",
+      "无语"
+    ]
+  },
+  {
+    "scene": "闲聊",
+    "prompt": "群友发了个视频，弹幕突然全变绿色，大家开始起哄",
+    "answer": "弹幕怎么绿了，我是不是错过了什么",
+    "source": "https://www.bilibili.com/video/BV1bQWi62EGk",
+    "keywords": [
+      "弹幕变绿",
+      "起哄",
+      "错过",
+      "绿色"
+    ]
+  },
+  {
+    "scene": "互损",
+    "prompt": "群友感情上吃了亏，大家一边安慰一边损",
+    "answer": "及时止损，这波是好事啊兄弟",
+    "source": "https://www.bilibili.com/video/BV1bQWi62EGk",
+    "keywords": [
+      "感情吃亏",
+      "及时止损",
+      "好事",
+      "安慰"
+    ]
+  },
+  {
+    "scene": "吐槽",
+    "prompt": "有人晒出自己炒股亏钱的截图",
+    "answer": "绿油油一片，跟我账户一个色",
+    "source": "https://www.bilibili.com/video/BV1etyDzwEdg",
+    "keywords": [
+      "炒股",
+      "亏钱",
+      "绿油油",
+      "账户"
+    ]
+  },
+  {
+    "scene": "互损",
+    "prompt": "群友问某人投资赚了还是亏了，对方支支吾吾",
+    "answer": "你问他亏了赚了，他说悟了",
+    "source": "https://www.bilibili.com/video/BV1etyDzwEdg",
+    "keywords": [
+      "投资",
+      "赚亏",
+      "悟了",
+      "支吾"
+    ]
+  },
+  {
+    "scene": "吐槽",
+    "prompt": "有人发来一段离谱到不像中文的聊天记录",
+    "answer": "这tm还是中文吗，这网是不能再上了",
+    "source": "https://www.bilibili.com/video/BV1etyDzwEdg",
+    "keywords": [
+      "离谱",
+      "聊天记录",
+      "中文",
+      "上网"
+    ]
+  },
+  {
+    "scene": "吐槽",
+    "prompt": "群友分享了一个自称很正常的逆天内容",
+    "answer": "正常在哪，我咋没看出来",
+    "source": "https://www.bilibili.com/video/BV1etyDzwEdg",
+    "keywords": [
+      "正常",
+      "逆天",
+      "看不出来",
+      "分享"
+    ]
+  },
+  {
+    "scene": "战报",
+    "prompt": "有人晒出自己完全没碰某高风险领域所以没亏",
+    "answer": "我不碰这玩意，直接战胜95%的人",
+    "source": "https://www.bilibili.com/video/BV1etyDzwEdg",
+    "keywords": [
+      "没碰",
+      "没亏",
+      "战胜",
+      "高风险"
+    ]
+  },
+  {
+    "scene": "闲聊",
+    "prompt": "群友说老实上班赚钱太无聊了",
+    "answer": "老实挣钱太枯燥了，但亏钱更麻",
+    "source": "https://www.bilibili.com/video/BV1etyDzwEdg",
+    "keywords": [
+      "上班",
+      "赚钱",
+      "枯燥",
+      "亏钱"
+    ]
+  },
+  {
+    "scene": "吐槽",
+    "prompt": "有人把游戏角色当真人一样投入感情，还指责别人不懂",
+    "answer": "纸片人而已，别把自己演进去了",
+    "source": "https://www.bilibili.com/video/BV1yuyuBVEqC",
+    "keywords": [
+      "纸片人",
+      "代入",
+      "虚拟角色",
+      "入戏"
+    ]
+  },
+  {
+    "scene": "互损",
+    "prompt": "群友长篇大论分析游戏剧情，最后上升到哲学高度",
+    "answer": "玩个游戏给你整出存在主义了",
+    "source": "https://www.bilibili.com/video/BV1yuyuBVEqC",
+    "keywords": [
+      "哲学",
+      "上升",
+      "长篇大论",
+      "分析"
+    ]
+  },
+  {
+    "scene": "吐槽",
+    "prompt": "有人抱怨游戏角色不够媚自己，说这样才是好游戏",
+    "answer": "你这是找对象还是玩游戏啊",
+    "source": "https://www.bilibili.com/video/BV1yuyuBVEqC",
+    "keywords": [
+      "媚宅",
+      "角色",
+      "找对象",
+      "倒贴"
+    ]
+  },
+  {
+    "scene": "战报",
+    "prompt": "群友说某个游戏社区氛围特别好，大家都很和谐",
+    "answer": "和谐到只剩一种声音了是吧",
+    "source": "https://www.bilibili.com/video/BV1yuyuBVEqC",
+    "keywords": [
+      "社区",
+      "和谐",
+      "氛围",
+      "同温层"
+    ]
+  },
+  {
+    "scene": "互损",
+    "prompt": "有人拿现实人物举例来论证游戏角色该怎么塑造",
+    "answer": "爱因斯坦也玩二次元是吧",
+    "source": "https://www.bilibili.com/video/BV1yuyuBVEqC",
+    "keywords": [
+      "举例",
+      "现实",
+      "论证",
+      "角色"
+    ]
+  },
+  {
+    "scene": "闲聊",
+    "prompt": "群友说游戏公司不赚钱就做不出好内容，所以要支持流水",
+    "answer": "你替厂商操心，厂商替你操心了吗",
+    "source": "https://www.bilibili.com/video/BV1yuyuBVEqC",
+    "keywords": [
+      "流水",
+      "厂商",
+      "赚钱",
+      "操心"
+    ]
+  },
+  {
+    "scene": "吐槽",
+    "prompt": "有人晒自己开箱出了好东西，但数量少得可怜",
+    "answer": "你怎么知道我500个箱子开出五个碎片",
+    "source": "https://www.bilibili.com/video/BV1Ta9tYPENd",
+    "keywords": [
+      "开箱",
+      "碎片",
+      "晒卡",
+      "运气"
+    ]
+  },
+  {
+    "scene": "互损",
+    "prompt": "群友抱怨游戏太难，打不过去",
+    "answer": "爱玩玩不玩滚，愿赌服输",
+    "source": "https://www.bilibili.com/video/BV1Ta9tYPENd",
+    "keywords": [
+      "太难",
+      "打不过",
+      "退游",
+      "抱怨"
+    ]
+  },
+  {
+    "scene": "吐槽",
+    "prompt": "讨论游戏数值膨胀，老角色没法用",
+    "answer": "数值崩坏，老角色直接入土",
+    "source": "https://www.bilibili.com/video/BV1Ta9tYPENd",
+    "keywords": [
+      "数值",
+      "膨胀",
+      "老角色",
+      "淘汰"
+    ]
+  },
+  {
+    "scene": "闲聊",
+    "prompt": "有人问为什么非要追求极限通关，普通通关不就行了",
+    "answer": "打满不就行了，为什么追求0T，月卡党还想0T？",
+    "source": "https://www.bilibili.com/video/BV1Ta9tYPENd",
+    "keywords": [
+      "0T",
+      "打满",
+      "月卡",
+      "极限"
+    ]
+  },
+  {
+    "scene": "吐槽",
+    "prompt": "群友说游戏剧情没问题，但别人都在骂",
+    "answer": "剧情没问题？那你去把3.0原版剧情再看十遍",
+    "source": "https://www.bilibili.com/video/BV1Ta9tYPENd",
+    "keywords": [
+      "剧情",
+      "没问题",
+      "争议",
+      "3.0"
+    ]
+  },
+  {
+    "scene": "互损",
+    "prompt": "有人吹某个游戏良心，别人反驳",
+    "answer": "良心？不肝不氪做梦呢",
+    "source": "https://www.bilibili.com/video/BV1Ta9tYPENd",
+    "keywords": [
+      "良心",
+      "不肝不氪",
+      "做梦",
+      "反驳"
+    ]
+  },
+  {
+    "scene": "吐槽",
+    "prompt": "官方认错道歉后，粉丝还在硬洗说这是策略",
+    "answer": "道歉是应该的，但别夸成美德啊",
+    "source": "https://www.bilibili.com/video/BV1aXxveyE8X",
+    "keywords": [
+      "道歉",
+      "硬洗",
+      "官方"
+    ]
+  },
+  {
+    "scene": "互损",
+    "prompt": "两边粉丝吵得不可开交，路人看戏",
+    "answer": "狗咬狗，我搬个板凳",
+    "source": "https://www.bilibili.com/video/BV1aXxveyE8X",
+    "keywords": [
+      "粉丝",
+      "吵架",
+      "看戏"
+    ]
+  },
+  {
+    "scene": "吐槽",
+    "prompt": "有人吹一个明显不靠谱的项目，价格还死贵",
+    "answer": "这价够买好几份大作，它得香成啥样",
+    "source": "https://www.bilibili.com/video/BV1aXxveyE8X",
+    "keywords": [
+      "价格",
+      "吹牛",
+      "项目"
+    ]
+  },
+  {
+    "scene": "战报",
+    "prompt": "某游戏官方滑跪道歉，粉丝还在前线战斗",
+    "answer": "前线火拼，回头一看官方投了",
+    "source": "https://www.bilibili.com/video/BV1aXxveyE8X",
+    "keywords": [
+      "滑跪",
+      "官方",
+      "粉丝"
+    ]
+  },
+  {
+    "scene": "闲聊",
+    "prompt": "有人发现某个离谱操作来自特定地区，大家恍然",
+    "answer": "那就不奇怪了",
+    "source": "https://www.bilibili.com/video/BV1aXxveyE8X",
+    "keywords": [
+      "地区",
+      "离谱",
+      "恍然"
+    ]
+  },
+  {
+    "scene": "吐槽",
+    "prompt": "有人为了黑而黑，连官方设定都不看",
+    "answer": "云得理直气壮，官设都不翻",
+    "source": "https://www.bilibili.com/video/BV1aXxveyE8X",
+    "keywords": [
+      "硬黑",
+      "云玩家",
+      "设定"
+    ]
+  },
+  {
+    "scene": "吐槽",
+    "prompt": "有人还在用老掉牙的梗刷屏",
+    "answer": "哥们你这网速是2G吗，版本该更新了",
+    "source": "https://www.bilibili.com/video/BV1Zz421v7Vh",
+    "keywords": [
+      "老梗",
+      "网速",
+      "版本"
+    ]
+  },
+  {
+    "scene": "互损",
+    "prompt": "群友吹自己游戏战力多强",
+    "answer": "你也就窝里横，出去打两把就现原形了",
+    "source": "https://www.bilibili.com/video/BV1Zz421v7Vh",
+    "keywords": [
+      "战力",
+      "吹牛",
+      "窝里横"
+    ]
+  },
+  {
+    "scene": "吐槽",
+    "prompt": "有人把游戏里的破事上升到玩家群体",
+    "answer": "玩个游戏而已，别给自己加戏了",
+    "source": "https://www.bilibili.com/video/BV1Zz421v7Vh",
+    "keywords": [
+      "加戏",
+      "玩家",
+      "破事"
+    ]
+  },
+  {
+    "scene": "闲聊",
+    "prompt": "群友说某个角色配音不行",
+    "answer": "配音是配音，角色是角色，别混为一谈",
+    "source": "https://www.bilibili.com/video/BV1Zz421v7Vh",
+    "keywords": [
+      "配音",
+      "角色",
+      "混为一谈"
+    ]
+  },
+  {
+    "scene": "战报",
+    "prompt": "有人宣布要联合别的群一起搞事",
+    "answer": "好家伙，赛博联军是吧，带我一个",
+    "source": "https://www.bilibili.com/video/BV1Zz421v7Vh",
+    "keywords": [
+      "联合",
+      "搞事",
+      "联军"
+    ]
+  },
+  {
+    "scene": "吐槽",
+    "prompt": "群友抱怨游戏太肝剧情太长",
+    "answer": "又肝又长，玩着跟上班似的，谁顶得住",
+    "source": "https://www.bilibili.com/video/BV1Zz421v7Vh",
+    "keywords": [
+      "太肝",
+      "剧情",
+      "上班"
+    ]
+  },
+  {
+    "scene": "吐槽",
+    "prompt": "群友发了个视频，发布时间明显是故意卡点整活",
+    "answer": "连发布时间都在玩梗，这人没救了",
+    "source": "https://www.bilibili.com/video/BV1GkosY6EGp",
+    "keywords": [
+      "发布时间",
+      "卡点",
+      "整活",
+      "细节"
+    ]
+  },
+  {
+    "scene": "互损",
+    "prompt": "群友操作失误后强行解释是紧张",
+    "answer": "别紧张了，就是菜",
+    "source": "https://www.bilibili.com/video/BV1GkosY6EGp",
+    "keywords": [
+      "紧张",
+      "失误",
+      "解释"
+    ]
+  },
+  {
+    "scene": "吐槽",
+    "prompt": "群友晒出惨不忍睹的战绩，还嘴硬说比某人强",
+    "answer": "没事，比上不足比下有余，还能更惨",
+    "source": "https://www.bilibili.com/video/BV1GkosY6EGp",
+    "keywords": [
+      "战绩",
+      "嘴硬",
+      "比烂",
+      "更惨"
+    ]
+  },
+  {
+    "scene": "闲聊",
+    "prompt": "群友突然发现生活中某个数字和梗对上了",
+    "answer": "善于发现生活中的325",
+    "source": "https://www.bilibili.com/video/BV1GkosY6EGp",
+    "keywords": [
+      "数字",
+      "巧合",
+      "生活",
+      "发现"
+    ]
+  },
+  {
+    "scene": "战报",
+    "prompt": "群友在比赛里早早出局，大家安慰他",
+    "answer": "事已至此，先拿个宝箱吧",
+    "source": "https://www.bilibili.com/video/BV1GkosY6EGp",
+    "keywords": [
+      "出局",
+      "安慰",
+      "宝箱",
+      "比赛"
+    ]
+  },
+  {
+    "scene": "互损",
+    "prompt": "群友吹自己操作没问题，结果下一秒就翻车",
+    "answer": "并非意外，纯属实力",
+    "source": "https://www.bilibili.com/video/BV1GkosY6EGp",
+    "keywords": [
+      "翻车",
+      "嘴硬",
+      "实力",
+      "意外"
+    ]
+  },
+  {
+    "scene": "吐槽",
+    "prompt": "群里有人发了个特别离谱的烂梗，还觉得自己很幽默",
+    "answer": "一个逼兜就老实了",
+    "source": "https://www.bilibili.com/video/BV1Eesd69E7W",
+    "keywords": [
+      "烂梗",
+      "离谱",
+      "幽默",
+      "逼兜"
+    ]
+  },
+  {
+    "scene": "吐槽",
+    "prompt": "有人把网络烂梗当口头禅，天天在群里刷",
+    "answer": "烂梗玩多了真怕你学歪",
+    "source": "https://www.bilibili.com/video/BV1Eesd69E7W",
+    "keywords": [
+      "烂梗",
+      "口头禅",
+      "学歪",
+      "天天刷"
+    ]
+  },
+  {
+    "scene": "互损",
+    "prompt": "群友吹自己胆子大，结果连个小事都不敢做",
+    "answer": "你胆子真是肥嘟嘟的，我都不敢",
+    "source": "https://www.bilibili.com/video/BV1Eesd69E7W",
+    "keywords": [
+      "胆子大",
+      "吹牛",
+      "不敢",
+      "肥嘟嘟"
+    ]
+  },
+  {
+    "scene": "吐槽",
+    "prompt": "有人干了件特别勇的事，大家都惊了",
+    "answer": "这小孩真勇啊，我可不敢",
+    "source": "https://www.bilibili.com/video/BV1Eesd69E7W",
+    "keywords": [
+      "真勇",
+      "惊了",
+      "不敢",
+      "勇敢"
+    ]
+  },
+  {
+    "scene": "闲聊",
+    "prompt": "聊到某个名字特别常见，比如子涵梓涵",
+    "answer": "经典子涵，又来了",
+    "source": "https://www.bilibili.com/video/BV1Eesd69E7W",
+    "keywords": [
+      "子涵",
+      "梓涵",
+      "名字",
+      "经典"
+    ]
+  },
+  {
+    "scene": "吐槽",
+    "prompt": "有人玻璃心，被说两句就受不了",
+    "answer": "这么玻璃心，能绷得住的人不是人",
+    "source": "https://www.bilibili.com/video/BV1Eesd69E7W",
+    "keywords": [
+      "玻璃心",
+      "绷不住",
+      "受不了",
+      "说两句"
+    ]
+  },
+  {
+    "scene": "吐槽",
+    "prompt": "有人打高难本自己没看清词条，打完才发现是突袭模式",
+    "answer": "从选关到打完都没发现，那很不小心了",
+    "source": "https://www.bilibili.com/video/BV1pjyuzbE6m",
+    "keywords": [
+      "突袭",
+      "没看清",
+      "不小心",
+      "高难"
+    ]
+  },
+  {
+    "scene": "互损",
+    "prompt": "群友吹自己操作拉满，结果一看打的是普通难度",
+    "answer": "普通都能点成突袭，那你可真是太不小心了",
+    "source": "https://www.bilibili.com/video/BV1pjyuzbE6m",
+    "keywords": [
+      "普通",
+      "突袭",
+      "吹牛",
+      "难度"
+    ]
+  },
+  {
+    "scene": "战报",
+    "prompt": "有人用低配队硬凹过了高难boss，发截图炫耀",
+    "answer": "活着就不算输，能过就是胜利",
+    "source": "https://www.bilibili.com/video/BV1pjyuzbE6m",
+    "keywords": [
+      "低配",
+      "高难",
+      "过关",
+      "炫耀"
+    ]
+  },
+  {
+    "scene": "吐槽",
+    "prompt": "群友打boss伤害差一点，开始怪机制怪数值",
+    "answer": "破甲线不够，设计师你有什么头绪吗",
+    "source": "https://www.bilibili.com/video/BV1pjyuzbE6m",
+    "keywords": [
+      "伤害",
+      "破甲",
+      "机制",
+      "设计师"
+    ]
+  },
+  {
+    "scene": "闲聊",
+    "prompt": "有人问某个干员/角色怎么用，别人回了一堆复杂操作",
+    "answer": "逗逗你的呀，其实一键通关",
+    "source": "https://www.bilibili.com/video/BV1pjyuzbE6m",
+    "keywords": [
+      "干员",
+      "操作",
+      "复杂",
+      "通关"
+    ]
+  },
+  {
+    "scene": "互损",
+    "prompt": "群友发了个很搞笑的翻车操作，大家开始笑",
+    "answer": "本期有些情节相当招笑，谨慎观看",
+    "source": "https://www.bilibili.com/video/BV1pjyuzbE6m",
+    "keywords": [
+      "翻车",
+      "搞笑",
+      "操作",
+      "观看"
+    ]
+  },
+  {
+    "scene": "吐槽",
+    "prompt": "有人吹某个东西是攻防一体的艺术品",
+    "answer": "艺术品？我看是八个方向随机乱评的艺术品",
+    "source": "https://www.bilibili.com/video/BV11mcvzcEzJ",
+    "keywords": [
+      "艺术品",
+      "攻防一体",
+      "乱评"
+    ]
+  },
+  {
+    "scene": "互损",
+    "prompt": "群友吹自己某个操作很完美",
+    "answer": "你这就跟手机电量91度一样，看着满其实虚",
+    "source": "https://www.bilibili.com/video/BV11mcvzcEzJ",
+    "keywords": [
+      "完美",
+      "电量"
+    ]
+  },
+  {
+    "scene": "吐槽",
+    "prompt": "有人给某个争议人物打高分",
+    "answer": "这分谁评的？怕不是闭着眼按的",
+    "source": "https://www.bilibili.com/video/BV11mcvzcEzJ",
+    "keywords": [
+      "高分",
+      "评分",
+      "闭眼"
+    ]
+  },
+  {
+    "scene": "闲聊",
+    "prompt": "群友说某个老视频现在还能用",
+    "answer": "一个视频吃五年，这饭是真香",
+    "source": "https://www.bilibili.com/video/BV11mcvzcEzJ",
+    "keywords": [
+      "老视频",
+      "吃五年",
+      "饭香"
+    ]
+  },
+  {
+    "scene": "互损",
+    "prompt": "群友自称某领域大神但分数不高",
+    "answer": "神才7.7？那这神当得有点憋屈",
+    "source": "https://www.bilibili.com/video/BV11mcvzcEzJ",
+    "keywords": [
+      "大神",
+      "分数",
+      "憋屈"
+    ]
+  },
+  {
+    "scene": "战报",
+    "prompt": "群友说三个人分数一模一样",
+    "answer": "这仨组团控分来了是吧",
+    "source": "https://www.bilibili.com/video/BV11mcvzcEzJ",
+    "keywords": [
+      "分数",
+      "一样",
+      "控分"
+    ]
+  },
+  {
+    "scene": "吐槽",
+    "prompt": "某个常年不冒泡的人突然在群里发消息",
+    "answer": "你是？失踪人口回归了是吧",
+    "source": "https://www.bilibili.com/video/BV1wVHB6eEuR",
+    "keywords": [
+      "失踪人口",
+      "回归",
+      "冒泡",
+      "你是"
+    ]
+  },
+  {
+    "scene": "互损",
+    "prompt": "群友抽卡歪了还在嘴硬说new不亏",
+    "answer": "对的对的对的，你开心就好",
+    "source": "https://www.bilibili.com/video/BV1wVHB6eEuR",
+    "keywords": [
+      "抽卡",
+      "歪了",
+      "new不亏",
+      "嘴硬"
+    ]
+  },
+  {
+    "scene": "吐槽",
+    "prompt": "群友晒出一堆没用的紫卡说运气不错",
+    "answer": "紫气东来，好兆头啊兄弟",
+    "source": "https://www.bilibili.com/video/BV1wVHB6eEuR",
+    "keywords": [
+      "紫卡",
+      "运气",
+      "好兆头",
+      "晒卡"
+    ]
+  },
+  {
+    "scene": "互损",
+    "prompt": "群友明明亏了还强行找理由安慰自己",
+    "answer": "原来你知道啊，我还以为你真觉得赚了",
+    "source": "https://www.bilibili.com/video/BV1wVHB6eEuR",
+    "keywords": [
+      "亏了",
+      "嘴硬",
+      "安慰",
+      "知道"
+    ]
+  },
+  {
+    "scene": "闲聊",
+    "prompt": "群友突然开始胡言乱语说些不着调的话",
+    "answer": "实在不行你喝点酒吧，压抑成啥了",
+    "source": "https://www.bilibili.com/video/BV1wVHB6eEuR",
+    "keywords": [
+      "胡言乱语",
+      "压抑",
+      "喝点酒",
+      "失智"
+    ]
+  },
+  {
+    "scene": "战报",
+    "prompt": "群友抽卡沉船后开始报复性消费买皮肤",
+    "answer": "悲伤所以报复消费是吧，懂的都懂",
+    "source": "https://www.bilibili.com/video/BV1wVHB6eEuR",
+    "keywords": [
+      "沉船",
+      "报复消费",
+      "皮肤",
+      "悲伤"
+    ]
+  },
+  {
+    "scene": "吐槽",
+    "prompt": "有人打牌失误后开始怪发牌员针对自己",
+    "answer": "打错了就认，别赖牌堆，牌堆又不认识你",
+    "source": "https://v.douyu.com/show/mPyq7oYVxwqW1gLY",
+    "keywords": [
+      "失误",
+      "怪牌",
+      "发牌员",
+      "嘴硬"
+    ]
+  },
+  {
+    "scene": "互损",
+    "prompt": "群友操作稀烂还在嘴硬说自己思路没问题",
+    "answer": "思路没问题，手有问题，建议把手换了",
+    "source": "https://v.douyu.com/show/mPyq7oYVxwqW1gLY",
+    "keywords": [
+      "嘴硬",
+      "操作",
+      "稀烂",
+      "换手"
+    ]
+  },
+  {
+    "scene": "闲聊",
+    "prompt": "群里突然开始刷屏同一个表情或同一句话",
+    "answer": "你们刷你们的，我聊我的，各玩各的挺好",
+    "source": "https://v.douyu.com/show/mPyq7oYVxwqW1gLY",
+    "keywords": [
+      "刷屏",
+      "各玩各的",
+      "弹幕",
+      "氛围"
+    ]
+  },
+  {
+    "scene": "吐槽",
+    "prompt": "有人打游戏心乱了开始瞎打",
+    "answer": "心乱了就别打了，再打下去连自己都骗不过去",
+    "source": "https://v.douyu.com/show/mPyq7oYVxwqW1gLY",
+    "keywords": [
+      "心乱",
+      "瞎打",
+      "上头",
+      "状态"
+    ]
+  },
+  {
+    "scene": "互损",
+    "prompt": "群友被指出错误后立刻开始找借口",
+    "answer": "借口比操作还多，你是来打游戏还是来开记者会的",
+    "source": "https://v.douyu.com/show/mPyq7oYVxwqW1gLY",
+    "keywords": [
+      "借口",
+      "找理由",
+      "嘴硬",
+      "记者会"
+    ]
+  },
+  {
+    "scene": "战报",
+    "prompt": "有人极限翻盘后开始疯狂吹自己",
+    "answer": "赢了吹可以，但别把运气说成实力",
+    "source": "https://v.douyu.com/show/mPyq7oYVxwqW1gLY",
+    "keywords": [
+      "翻盘",
+      "吹牛",
+      "运气",
+      "实力"
+    ]
+  },
+  {
+    "scene": "吐槽",
+    "prompt": "有人一直刷屏发同一个烂梗，劝都劝不住",
+    "answer": "你们就继续刷吧，反正最后背锅的又不是我",
+    "source": "https://v.douyu.com/show/6Aw87OgZkEX7YGkg",
+    "keywords": [
+      "刷屏",
+      "烂梗",
+      "劝不住",
+      "背锅"
+    ]
+  },
+  {
+    "scene": "互损",
+    "prompt": "群友明明自己菜还怪队友/发牌员",
+    "answer": "自己算错斩杀还怪发牌员，嘴比操作硬",
+    "source": "https://v.douyu.com/show/6Aw87OgZkEX7YGkg",
+    "keywords": [
+      "算错",
+      "斩杀",
+      "怪发牌员",
+      "嘴硬"
+    ]
+  },
+  {
+    "scene": "闲聊",
+    "prompt": "有人问怎么解决某个毛病，其实是在阴阳怪气",
+    "answer": "有没有那种解决自己菜还捂别人嘴的高手推荐",
+    "source": "https://v.douyu.com/show/6Aw87OgZkEX7YGkg",
+    "keywords": [
+      "解决",
+      "毛病",
+      "阴阳",
+      "推荐"
+    ]
+  },
+  {
+    "scene": "吐槽",
+    "prompt": "群友开始装死不理人，气氛变低",
+    "answer": "别装死了，再装下去大家都要报警了",
+    "source": "https://v.douyu.com/show/6Aw87OgZkEX7YGkg",
+    "keywords": [
+      "装死",
+      "不理人",
+      "低气压",
+      "报警"
+    ]
+  },
+  {
+    "scene": "互损",
+    "prompt": "有人疯狂点鼠标但游戏画面没动",
+    "answer": "鼠标点那么快，游戏里倒是动一下啊",
+    "source": "https://v.douyu.com/show/6Aw87OgZkEX7YGkg",
+    "keywords": [
+      "鼠标",
+      "狂点",
+      "画面没动"
+    ]
+  },
+  {
+    "scene": "战报",
+    "prompt": "群友赢了之后开始疯狂上嘴脸",
+    "answer": "赢一把就上嘴脸，等下输了别装死",
+    "source": "https://v.douyu.com/show/6Aw87OgZkEX7YGkg",
+    "keywords": [
+      "赢了",
+      "上嘴脸",
+      "装死",
+      "别得意"
+    ]
+  },
+  {
+    "scene": "吐槽",
+    "prompt": "有人一直刷同一个烂梗刷屏，看着烦",
+    "answer": "别刷了，再刷他真以为这梗是他发明的",
+    "source": "https://v.douyu.com/show/4xq3WDAQj6jvLGNz",
+    "keywords": [
+      "刷屏",
+      "烂梗",
+      "别刷了"
+    ]
+  },
+  {
+    "scene": "互损",
+    "prompt": "群友装死半天不说话，突然冒出来",
+    "answer": "哟，还知道出来啊，我以为你退群了",
+    "source": "https://v.douyu.com/show/4xq3WDAQj6jvLGNz",
+    "keywords": [
+      "装死",
+      "冒泡",
+      "退群"
+    ]
+  },
+  {
+    "scene": "吐槽",
+    "prompt": "有人打游戏输了开始怪队友怪运气",
+    "answer": "输了就怪发牌员，赢了就是自己技术好是吧",
+    "source": "https://v.douyu.com/show/4xq3WDAQj6jvLGNz",
+    "keywords": [
+      "输了",
+      "怪队友",
+      "运气"
+    ]
+  },
+  {
+    "scene": "闲聊",
+    "prompt": "群友一直咳嗽还硬撑着水群",
+    "answer": "咳成这样了还水群，去买个氧气瓶吸吸吧",
+    "source": "https://v.douyu.com/show/4xq3WDAQj6jvLGNz",
+    "keywords": [
+      "咳嗽",
+      "水群",
+      "氧气瓶"
+    ]
+  },
+  {
+    "scene": "战报",
+    "prompt": "有人刚吹完自己这把稳了，下一秒就翻车",
+    "answer": "刚说完稳了，这波直接原地爆炸",
+    "source": "https://v.douyu.com/show/4xq3WDAQj6jvLGNz",
+    "keywords": [
+      "稳了",
+      "翻车",
+      "爆炸"
+    ]
+  },
+  {
+    "scene": "互损",
+    "prompt": "群友发了一堆二次元表情包开始装可爱",
+    "answer": "平常看不起二次元，一出事就躲进幻想乡是吧",
+    "source": "https://v.douyu.com/show/4xq3WDAQj6jvLGNz",
+    "keywords": [
+      "二次元",
+      "表情包",
+      "装可爱"
+    ]
+  },
+  {
+    "scene": "吐槽",
+    "prompt": "有人输了比赛怪运气不好，说发牌员针对",
+    "answer": "打牌自己算错斩杀，输了还怪发牌员针对",
+    "source": "https://v.douyu.com/show/XqeO74a4qVQMxywG",
+    "keywords": [
+      "算错",
+      "怪发牌",
+      "运气",
+      "输了"
+    ]
+  },
+  {
+    "scene": "互损",
+    "prompt": "群友吹自己操作无敌，结果被反杀",
+    "answer": "操作猛如虎，一看战绩零杠五",
+    "source": "https://v.douyu.com/show/XqeO74a4qVQMxywG",
+    "keywords": [
+      "操作",
+      "反杀",
+      "战绩",
+      "吹牛"
+    ]
+  },
+  {
+    "scene": "战报",
+    "prompt": "有人晒吃鸡截图，但过程很惊险",
+    "answer": "差点翻车，还好对面更下饭",
+    "source": "https://v.douyu.com/show/XqeO74a4qVQMxywG",
+    "keywords": [
+      "吃鸡",
+      "翻车",
+      "下饭",
+      "惊险"
+    ]
+  },
+  {
+    "scene": "闲聊",
+    "prompt": "群友说某选手不说话是在私聊安慰粉丝",
+    "answer": "不说话肯定是在偷偷掉小珍珠",
+    "source": "https://v.douyu.com/show/XqeO74a4qVQMxywG",
+    "keywords": [
+      "不说话",
+      "安慰",
+      "私聊",
+      "掉珍珠"
+    ]
+  },
+  {
+    "scene": "吐槽",
+    "prompt": "有人一直吹某个装备无敌，结果被打脸",
+    "answer": "吹的时候无敌，打起来就拉胯",
+    "source": "https://v.douyu.com/show/XqeO74a4qVQMxywG",
+    "keywords": [
+      "无敌",
+      "打脸",
+      "拉胯"
+    ]
+  },
+  {
+    "scene": "互损",
+    "prompt": "群友说别人理解不如自己，结果自己操作失误",
+    "answer": "理解到位了，手没跟上",
+    "source": "https://v.douyu.com/show/XqeO74a4qVQMxywG",
+    "keywords": [
+      "理解",
+      "操作",
+      "失误",
+      "手残"
+    ]
+  },
+  {
+    "scene": "吐槽",
+    "prompt": "有人连基础软件都不会下载还一直问",
+    "answer": "你这问题问得跟刚通网似的",
+    "source": "https://v.douyu.com/show/ERALvEXlQl1W1Vw0",
+    "keywords": [
+      "下载",
+      "不会",
+      "新手",
+      "云玩家"
+    ]
+  },
+  {
+    "scene": "互损",
+    "prompt": "群友装傻充愣被大家看穿",
+    "answer": "装得挺像，差点就信了",
+    "source": "https://v.douyu.com/show/ERALvEXlQl1W1Vw0",
+    "keywords": [
+      "装傻",
+      "演技",
+      "看穿",
+      "戏精"
+    ]
+  },
+  {
+    "scene": "吐槽",
+    "prompt": "有人一直伸手要东西自己不动手",
+    "answer": "伸手党又来了，自己搞一下呗",
+    "source": "https://v.douyu.com/show/ERALvEXlQl1W1Vw0",
+    "keywords": [
+      "伸手",
+      "要饭",
+      "白嫖",
+      "懒狗"
+    ]
+  },
+  {
+    "scene": "战报",
+    "prompt": "比赛里自己人早早出局对手却笑了",
+    "answer": "嘴角比AK还难压",
+    "source": "https://v.douyu.com/show/ERALvEXlQl1W1Vw0",
+    "keywords": [
+      "出局",
+      "笑嘻",
+      "对手",
+      "速八"
+    ]
+  },
+  {
+    "scene": "互损",
+    "prompt": "群友操作失误还嘴硬找理由",
+    "answer": "菜就多练，别怪这怪那的",
+    "source": "https://v.douyu.com/show/ERALvEXlQl1W1Vw0",
+    "keywords": [
+      "失误",
+      "嘴硬",
+      "找理由"
+    ]
+  },
+  {
+    "scene": "闲聊",
+    "prompt": "有人吹牛说设备不卡结果语音都卡了",
+    "answer": "语音都卡成电音了还说不卡",
+    "source": "https://v.douyu.com/show/ERALvEXlQl1W1Vw0",
+    "keywords": [
+      "卡顿",
+      "吹牛",
+      "设备",
+      "打脸"
+    ]
+  },
+  {
+    "scene": "吐槽",
+    "prompt": "有人输了比赛怪运气不好，说发牌员针对他",
+    "answer": "输了就怪发牌员，发牌员欠你的啊",
+    "source": "https://v.douyu.com/show/ZB5Kv9OoJjjMa93x",
+    "keywords": [
+      "怪运气",
+      "发牌员",
+      "输了",
+      "针对"
+    ]
+  },
+  {
+    "scene": "互损",
+    "prompt": "群友看到别人阵容成型，酸溜溜地说这阵容我也能玩",
+    "answer": "你玩这阵容早第八出门了",
+    "source": "https://v.douyu.com/show/ZB5Kv9OoJjjMa93x",
+    "keywords": [
+      "阵容",
+      "第八",
+      "出门"
+    ]
+  },
+  {
+    "scene": "战报",
+    "prompt": "有人晒出自己吃鸡截图，但明显是靠运气",
+    "answer": "狗运吃鸡也好意思发出来",
+    "source": "https://v.douyu.com/show/ZB5Kv9OoJjjMa93x",
+    "keywords": [
+      "吃鸡",
+      "狗运",
+      "截图",
+      "运气"
+    ]
+  },
+  {
+    "scene": "闲聊",
+    "prompt": "群友突然不说话，疑似破防了",
+    "answer": "怎么不说话了，脸色不太对劲啊",
+    "source": "https://v.douyu.com/show/ZB5Kv9OoJjjMa93x",
+    "keywords": [
+      "不说话",
+      "破防",
+      "脸色",
+      "沉默"
+    ]
+  },
+  {
+    "scene": "吐槽",
+    "prompt": "有人看比赛时给对手出主意，被群友发现",
+    "answer": "你到底是哪边的，怎么给对面当军师",
+    "source": "https://v.douyu.com/show/ZB5Kv9OoJjjMa93x",
+    "keywords": [
+      "出主意",
+      "对手",
+      "军师",
+      "哪边"
+    ]
+  },
+  {
+    "scene": "互损",
+    "prompt": "群友操作失误后强行解释，说这是战术",
+    "answer": "战术个鬼，就是菜还嘴硬",
+    "source": "https://v.douyu.com/show/ZB5Kv9OoJjjMa93x",
+    "keywords": [
+      "战术",
+      "失误",
+      "嘴硬",
+      "解释"
+    ]
+  },
+  {
+    "scene": "吐槽",
+    "prompt": "有人一直不说话，估计是心虚或者不知道怎么接",
+    "answer": "怎么不吱声了，是不是偷偷在底下练呢",
+    "source": "https://v.douyu.com/show/Aox276q5ER2vVz8Z",
+    "keywords": [
+      "不吱声",
+      "心虚",
+      "偷偷练",
+      "沉默"
+    ]
+  },
+  {
+    "scene": "互损",
+    "prompt": "对方疯狂挑刺但自己水平也就那样",
+    "answer": "你俩这么懂怎么不去场上打，搁这解说席指点江山呢",
+    "source": "https://v.douyu.com/show/Aox276q5ER2vVz8Z",
+    "keywords": [
+      "挑刺",
+      "解说席",
+      "指点江山",
+      "上场"
+    ]
+  },
+  {
+    "scene": "吐槽",
+    "prompt": "有人明显不懂装懂被大家看出来了",
+    "answer": "坏了，这是真云啊，连规则都没搞明白就开喷",
+    "source": "https://v.douyu.com/show/Aox276q5ER2vVz8Z",
+    "keywords": [
+      "云玩家",
+      "不懂装懂",
+      "规则",
+      "开喷"
+    ]
+  },
+  {
+    "scene": "互损",
+    "prompt": "对方一直嘴硬找借口，其实大家都懂",
+    "answer": "行了行了，再说下去底裤都要被扒没了",
+    "source": "https://v.douyu.com/show/Aox276q5ER2vVz8Z",
+    "keywords": [
+      "嘴硬",
+      "借口",
+      "底裤"
+    ]
+  },
+  {
+    "scene": "战报",
+    "prompt": "比赛里有人前期血崩后期突然翻盘",
+    "answer": "这都能翻？前面演得跟要投了一样",
+    "source": "https://v.douyu.com/show/Aox276q5ER2vVz8Z",
+    "keywords": [
+      "翻盘",
+      "血崩"
+    ]
+  },
+  {
+    "scene": "闲聊",
+    "prompt": "群里有人吹自己某个操作没问题，结果被反问段位",
+    "answer": "你多少分啊就搁这点评，先报段位再说话",
+    "source": "https://v.douyu.com/show/Aox276q5ER2vVz8Z",
+    "keywords": [
+      "段位",
+      "多少分",
+      "点评",
+      "报分"
+    ]
+  },
+  {
+    "scene": "吐槽",
+    "prompt": "有人把明显的事说成另一个词，还装不懂",
+    "answer": "你这不是揣着明白装糊涂吗",
+    "source": "https://v.douyu.com/show/a2JEMJAgXmD7Nxml",
+    "keywords": [
+      "装不懂",
+      "揣着明白",
+      "硬拗"
+    ]
+  },
+  {
+    "scene": "互损",
+    "prompt": "群友吹自己看人很准，结果之前全看走眼",
+    "answer": "你看人准过吗，上次还夸错人呢",
+    "source": "https://v.douyu.com/show/a2JEMJAgXmD7Nxml",
+    "keywords": [
+      "看人",
+      "走眼",
+      "吹牛"
+    ]
+  },
+  {
+    "scene": "吐槽",
+    "prompt": "有人反复提一个敏感词，还说自己不知道啥意思",
+    "answer": "你提这么多次还说不懂，谁信啊",
+    "source": "https://v.douyu.com/show/a2JEMJAgXmD7Nxml",
+    "keywords": [
+      "反复提",
+      "说不懂",
+      "谁信"
+    ]
+  },
+  {
+    "scene": "闲聊",
+    "prompt": "群友说某人最近运气会很好，结果一直倒霉",
+    "answer": "年初说你要转运，结果霉了一整年",
+    "source": "https://v.douyu.com/show/a2JEMJAgXmD7Nxml",
+    "keywords": [
+      "转运",
+      "倒霉",
+      "一整年"
+    ]
+  },
+  {
+    "scene": "互损",
+    "prompt": "群友放狠话要清算别人，但自己成绩一般",
+    "answer": "你先把自己那摊子事整明白再清算吧",
+    "source": "https://v.douyu.com/show/a2JEMJAgXmD7Nxml",
+    "keywords": [
+      "清算",
+      "狠话",
+      "成绩"
+    ]
+  },
+  {
+    "scene": "战报",
+    "prompt": "打牌劣势翻盘后，群友开始吹自己操作",
+    "answer": "赢了就开始吹，刚才差点埋了的是谁",
+    "source": "https://v.douyu.com/show/a2JEMJAgXmD7Nxml",
+    "keywords": [
+      "翻盘",
+      "吹操作",
+      "差点输"
+    ]
+  },
+  {
+    "scene": "吐槽",
+    "prompt": "有人赛前狂喷某个打法，结果这打法立功了",
+    "answer": "刚才骂得最凶的那个，出来道个歉",
+    "source": "https://v.douyu.com/show/0zZVvP1AB6q7O4E2",
+    "keywords": [
+      "道歉",
+      "打脸",
+      "立功",
+      "赛前"
+    ]
+  },
+  {
+    "scene": "互损",
+    "prompt": "某人支持的队一劣势就装死，一优势就冒泡",
+    "answer": "一看要赢了就出来说话了是吧",
+    "source": "https://v.douyu.com/show/0zZVvP1AB6q7O4E2",
+    "keywords": [
+      "装死",
+      "冒泡",
+      "优势",
+      "说话"
+    ]
+  },
+  {
+    "scene": "吐槽",
+    "prompt": "某人脸色越来越难看，话越来越少",
+    "answer": "脸色不对了，声音都小了",
+    "source": "https://v.douyu.com/show/0zZVvP1AB6q7O4E2",
+    "keywords": [
+      "脸色",
+      "声音",
+      "低迷"
+    ]
+  },
+  {
+    "scene": "战报",
+    "prompt": "一波操作后局势突然稳了，队友开始算账",
+    "answer": "平了就是赢，这波不亏",
+    "source": "https://v.douyu.com/show/0zZVvP1AB6q7O4E2",
+    "keywords": [
+      "平了",
+      "稳了",
+      "不亏",
+      "算账"
+    ]
+  },
+  {
+    "scene": "互损",
+    "prompt": "某人嘴硬到最后一刻还在找赢的办法",
+    "answer": "直到最后一刻都没放弃嘴硬",
+    "source": "https://v.douyu.com/show/0zZVvP1AB6q7O4E2",
+    "keywords": [
+      "嘴硬",
+      "最后一刻",
+      "放弃",
+      "找办法"
+    ]
+  },
+  {
+    "scene": "闲聊",
+    "prompt": "有人被打脸后开始找补，越说越急",
+    "answer": "别找补了，牙都咬碎了",
+    "source": "https://v.douyu.com/show/0zZVvP1AB6q7O4E2",
+    "keywords": [
+      "找补",
+      "打脸",
+      "咬碎"
+    ]
   }
 ]

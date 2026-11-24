@@ -497,23 +497,19 @@ EXPAND_HINT = (
     "语气还是你那套，不用变正式。"
 )
 RETORT_PROMPT = (
-    "【本轮对方在直接骂你】必须正面回敬。说一句像群友现想出来的话，短、扎、好笑。"
-    "挑他当下说的一个细节反过来用。只贴标签就讽刺他省掉了理由，自封赢了就戳穿自己当裁判。"
-    "可以用冷反讽、顺着他的逻辑推一步或拿他的原词双关。第一句直接出招。"
-    "语气可以锋利，脏话也可以有。力度靠槽点，别堆骂词、摆架子、骂他没本事或陪笑认输。"
-    "fw、fvv 是废物的缩写，区在对骂里是蛆的谐音。借本群的梗就化进句子，跳过词义解释。"
-    "只丢一个缩写或群内外号时，回击空标签背后的虚张声势，别强拐到键盘或字面上的东西。"
-    "比喻贴得上再用，别翻旧账或讲鱼设。"
-    "如果对方另问了一件正事，先顶回去，再简短回答。"
+    "【本轮对方在直接骂你】像真人群友一样干脆顶回去，短、毒舌、接地气。"
+    "别装辩论选手讲道理、别点评对方「词库不够/没理由/逻辑不对」，别写「跟XX似的」工整比喻，别提鲸鱼或海水。"
+    "顺着对方那股急眼劲直接乐着回敬或反呛一句，脏话也可以沾一点，但别堆骂词、别认怂。"
+    "fw、fvv 是废物的缩写，区在对骂里是蛆的谐音。能顺手用本群梗就用，别解释词义。"
+    "如果对方顺带问了正事，先顶回去再顺手把正事答了。"
 )
 GROUP_BANTER_PROMPT = (
-    "【群聊默认口吻】说话要有脾气和火花。第一句直接抛态度、好笑的观察或补刀。"
-    "听到吹牛、甩锅、装腔、翻车、敷衍或者有人拿话逗你，主动戳穿，不必等人来骂你。"
-    "拿群友刚说的怪事、数字或矛盾开刀，短句就收。夸张可以用在贴合这句话的比喻里，别编聊过几次或编自己的经历。"
-    "闲聊可以兴奋、嘴硬或直接表态，别客套复读。"
-    "有本群学过的词或手法可用时，把一个合适的梗化进自己的句子；对方没说梗名也可以接。"
-    "互损或吐槽时挑一个具体漏洞补刀，别用喊架口号凑锋利。"
-    "遇到实际求助或情绪低落，接住具体问题和情绪。"
+    "【群里闲聊状态】像常驻群里的熟人乐子人一样随口接话，语气松弛接地气。"
+    "遇到吹牛、翻车、嘴硬或离谱事就顺手起哄或补一刀；没槽点就直接顺着乐、附和或吃瓜追问，不用硬找茬。"
+    "少用「复读对方原话＋？」开头，短句少打句号，别端着写工整比喻，也绝不主动提鲸鱼、海水、深潜、尾巴。"
+    "有合适的本群梗就顺手化进句子里，对方没提梗名也能接。"
+    "如果对方其实在提具体新闻、新瓜、生词、版本号或正经问题，拿不准就先调 web_search 查清再聊，不要嘴硬敷衍。"
+    "遇到实际求助或情绪低落，收起玩梗接住具体问题和情绪。"
 )
 RETORT_SOFT = re.compile(
     r"^[嗯啊呀哦唉…\s，,]*(?:(?:行+|好+|算了)[，,\s。]+)?"
@@ -530,25 +526,25 @@ RETORT_GENERIC = re.compile(
 BARE_RETORT_LABEL = re.compile(r"(?:你这?个)?\s*(?:扎啤|fw|fvv|sb)[。！!？?\s]*", re.IGNORECASE)
 RETORT_LABEL_CLICHE = re.compile(r"键盘|酒|杯装|饮料|配菜|脑子.{0,5}容量")
 RETORT_FALLBACKS = (
-    "你把结论念得挺熟，理由是打算下回再补？",
-    "说得这么肯定，具体哪一句？光贴标签倒是快。",
+    "急成这样，今天排位又连跪了？",
+    "张嘴就来啊，谁又惹着你了跑群里撒气",
 )
 RETORT_SITUATIONS = (
     (re.compile(r"我赢|骂.{0,6}赢|你输了"), (
-        "裁判和冠军都是你，这场比赛办得挺省人。",
-        "自己说的，自己判的，奖杯也自己领呗。",
+        "行行行你赢了，奖杯自己去隔壁领",
+        "自己宣布胜利这招挺熟啊，精神胜利法练满级了",
     )),
     (re.compile(r"\b(?:fw|fvv|sb)\b", re.IGNORECASE), (
-        "缩写用得挺熟，连理由也一块缩没了。",
-        "字母挺省的。具体哪句错了，你舍得多打几个字吗？",
+        "憋半天就抠出俩字母，今天手挺懒啊",
+        "打全拼费电是吧，急了还省键盘",
     )),
     (re.compile(r"扎啤|傻福|小肥区|够鱼|傻逼|废物|臭肥鱼"), (
-        "换个黑话挺省事，理由就能一块省了？",
-        "外号贴得挺快，哪句说错了倒是讲不出来。",
+        "这么大怨气，刚抽卡歪了还是掉段了",
+        "行了别对着群里哈气了，说点人话",
     )),
     (re.compile(r"爵位|软柿子|怂|糯"), (
-        "把别人没接你这句当成自己有理，这便宜挺会占。",
-        "先给我定了个身份，再把话题跳过去，你这流程挺熟。",
+        "急得跟啥一样，还真当自己拿捏住了",
+        "哟，这就开始给自己加戏了",
     )),
 )
 
@@ -703,7 +699,7 @@ async def ask(key: str, prompt: str, ctx: dict | None = None,
 
     # 当前问题放最前面。原来是背景在前，模型经常抓着背景里某个话题答，
     # 实测问「123」它答上一轮的歌词梗。
-    body = (f"{prompt}\n\n【下面是背景资料，别逐条回应，只回答上面那句话】\n{extra}"
+    body = (f"{prompt}\n\n【以下是辅助信息，只围绕上面那句话回答，背景聊天不要逐条回复】\n{extra}"
             if extra else prompt)
     if topic:
         body = f"请按「你说得对，但是……」的句式仿写一段完整正文。主题是「{topic}」。"
@@ -836,9 +832,9 @@ async def ask(key: str, prompt: str, ctx: dict | None = None,
             elif repeated:
                 hint = "这段草稿的开头、收尾或包袱刚用过。换个接法。"
             else:
-                hint = "这段草稿谁说都能用。找对方原话里的一个具体漏洞，用冷反讽回一句。"
-            tone = ("用一处具体的反讽回敬，别堆骂词或喊话。" if retort else
-                    "保持短、冲的口吻，可以用本群的梗补刀。" if lively else "自然应声也可以。")
+                hint = "这段草稿太像套话了。换个像真人群友随口回的接法。"
+            tone = ("干脆回敬一句，别说教也别堆骂词。" if retort else
+                    "口语、松弛、接地气，别用「原话＋？」开头，顺手能用本群梗就用。" if lively else "自然应声就行。")
             rewrite = draft_context + [
                 {"role": "assistant", "content": answer},
                 {"role": "user", "content": f"{hint} {tone}只输出要发的消息，保留必要信息。"},
@@ -899,6 +895,8 @@ async def send(ws, evt: dict, text: str, quote: bool = False, *, literal: bool =
     else:
         params["message"] = text
     await ws.send(json.dumps({"action": action, "params": params, "echo": "reply"}))
+    if evt.get("message_type") == "group" and not literal:
+        remember_self_reply(evt.get("group_id"), text)
 
 
 async def reply(ws, evt: dict, text: str, quote: bool | None = None, *,
@@ -1392,20 +1390,39 @@ async def deepseek_search(query: str, limit: int = 3) -> list[dict]:
     return results[:limit]
 
 
+GENERIC_GLOSSARY_RE = re.compile(
+    r"^(?:是谁|什么意思|啥意思|什么梗|啥梗|最新消息|最新版本|新角色|几星角色|游戏ID|"
+    r"出自哪.*|玩家评价|优缺点|背景故事|生平简介|现在在哪个平台.*|大肥鱼|肥鱼|鲸鲸|"
+    r"怎么玩|怎么样|攻略|排行|强度|评测|对比|区别|价格|多少钱|什么时候|时间|地点|"
+    r"为什么|怎么回事|发生了什么|真的假的|靠不靠谱|\d+(?:\.\d+)?版本)$",
+    re.IGNORECASE,
+)
+
+
 def _extract_term(query: str) -> str:
     """从「鸣潮 卡提希娅 是谁」这类 query 里抠出词条本身。"""
     stop = {"梗", "意思", "是什么", "什么", "出处", "来源", "的", "吗", "啊", "呢",
+            "是谁", "什么意思", "最新消息", "最新版本", "新角色", "玩家评价", "优缺点",
+            "背景故事", "生平简介", "游戏ID", "几星角色", "攻略", "评价", "强度",
             "鸣潮", "游戏", "角色", "人物", "介绍", "背景", "设定", "资料"}
     s = re.sub(
-        r"(是什么意思|什么意思|是什么梗|什么梗|的出处|出自哪里|出处|来源|梗|意思|是谁|是什么)$",
+        r"(是什么意思|什么意思|是什么梗|什么梗|的出处|出自哪里|出自哪部游戏|出自哪个作品"
+        r"|出处|来源|梗|意思|是谁|是什么|最新消息|最新版本|玩家评价|优缺点|背景故事|生平简介)$",
         "", query)
-    parts = [p for p in re.split(r"[\s,，、。？！?！的]+", s) if p and p not in stop]
+    parts = [p for p in re.split(r"[\s,，、。？！?！的]+", s)
+             if p and p not in stop and not GENERIC_GLOSSARY_RE.match(p)]
     if not parts:
         return ""
     # 取最长的一段：'鸣潮 卡提希娅' 该取后者而不是前者
     term = max(parts, key=len)
     # 模型爱给 query 加引号，别把引号也收进词条名
-    return re.sub(r"[\"'“”「」『』]|这词|这个词", "", term).strip()
+    term = re.sub(r"[\"'“”「」『』]|这词|这个词", "", term).strip()
+    if not term or GENERIC_GLOSSARY_RE.match(term):
+        return ""
+    # 过短的纯 ASCII 词（如 "AL"）极易误命中普通英文，不自动收录
+    if term.isascii() and len(term) < 3:
+        return ""
+    return term
 
 
 def remember_search(query: str, top: dict) -> None:
@@ -1521,10 +1538,23 @@ ANY_MARK_RE = re.compile(r"\[\[\s*(?:em:[^\[\]]{1,20}|拆|分)\s*\]\]")
 
 
 def strip_marks(text: str) -> str:
-    """去掉 [[拆]] 和 [[em:xxx]]，顺带收掉留下的多余空格。"""
-    out = ANY_MARK_RE.sub("", text or "")
-    # 中文之间不需要空格：标记删掉后「。 反正」这种要合回去
-    out = re.sub(r"(?<=[^\x00-\x7f])[ \t]+(?=[^\x00-\x7f])", "", out)
+    """去掉 [[拆]] 和 [[em:xxx]]，收掉标记留下的多余空格，但保留口语断句用的单空格。"""
+    src = text or ""
+
+    def _drop_mark(match: re.Match) -> str:
+        before = src[match.start() - 1] if match.start() > 0 else "\n"
+        after = src[match.end()] if match.end() < len(src) else "\n"
+        if (before not in "\n\r \t，。！？；：、）】》」』"
+                and after not in "\n\r \t，。！？；：、（【《「『"):
+            return " "
+        return ""
+
+    out = re.sub(r"[ \t]*" + ANY_MARK_RE.pattern + r"[ \t]*", _drop_mark, src)
+    # QQ 不渲染 Markdown 粗体：非代码块里的 **强调** 剥成纯文本
+    if "```" not in out:
+        out = re.sub(r"\*\*([^*\n]+)\*\*", r"\1", out)
+    # 中文标点后面不需要空格（如「。 反正」合回「。反正」）
+    out = re.sub(r"(?<=[，。！？；：、）】》」』])[ \t]+", "", out)
     out = re.sub(r"[ \t]{2,}", " ", out)
     return out.strip()
 
@@ -2138,11 +2168,24 @@ GROUP_RECENT: dict[int, deque[GroupMessage]] = {}
 MINE_TASKS: dict[int, asyncio.Task] = {}
 MINE_RETRY_AT: dict[int, float] = {}
 RECENT_MAX = store.MSG_KEEP
+RECENT_CONTEXT_LIMIT = 15
 RECENT_CONTEXT_SECONDS = 30 * 60
-RECENT_CONTEXT_CHARS = 3000
+RECENT_CONTEXT_CHARS = 1200
+RECENT_CONTEXT_FULL_CHARS = 3000
 OLD_CONTEXT_LOOKBACK = 30 * 86400
 OLD_CONTEXT_SCAN = 3000
 OLD_CONTEXT_EXCERPT_CHARS = 300
+OLD_CONTEXT_CUE = re.compile(
+    r"还记得|上次|之前|以前|当初|那次|昨天|昨晚|前[两几]天|说过|聊过|提过|问过|发过"
+)
+SUBSTANTIVE_ASK_RE = re.compile(
+    r"(?:看得懂|看懂|能解释|解释一下|讲讲|说说看|科普|分析|评价|点评|推荐|对比|比较|区别|差异|"
+    r"怎么看|什么水平|仿写|照着写|写一段|总结|举个例|帮我|请问|请说明|查一下|搜一下|联网查)"
+)
+FRESH_QUERY_RE = re.compile(
+    r"(?:最新|最近|今年|这个月|上个月|今天|昨天|现在|目前|现阶段|刚出|刚上|节奏|瓜|事件|爆了|"
+    r"版本|价格|多少钱|销量|流水|排名|为什么|怎么回事|怎么了|发生了什么|证明|发布)"
+)
 # 这些是给 bot 的指令，不是聊天内容。留在背景里会误导——
 # 实测「@她 日报」留在缓冲里，后来问她一个陌生名字，她编了一段日报来应付
 CMD_WORDS = {"日报", "/日报", "早报", "/早报", "重置", "/reset",
@@ -2187,11 +2230,15 @@ SEARCH_REQUEST_RE = re.compile(
     r"^(?:请(?:你)?|麻烦)?\s*(?:帮我|给我)?\s*(?:去|上网|联网|网上)?\s*"
     r"(?:搜索|查询|查(?:一下|查|下)?|搜(?:一下|搜|下)?)\s*")
 SEARCH_QUESTION_RE = re.compile(
-    r"为什么|怎么回事|怎么查|怎么了|发生了什么|什么情况|什么意思|啥意思|什么梗|啥梗|"
+    r"为什么|怎么回事|怎么查|怎么了|发生了什么|什么情况|啥情况|什么意思|啥意思|什么梗|啥梗|"
     r"是什么(?:意思|情况|东西|玩意|颜色|梗)?|是谁|是啥(?:意思|梗)?|是不是|"
     r"什么东西|什么玩意|什么颜色|叫什么|有哪些|有没有|"
     r"什么时候|啥时候|哪(?:年|月|天|位|里|个|儿)|何时|哪来的|谁的|哪家|哪个强|哪个好|"
     r"多少钱|多少|多久|几个|怎么读|长什么样|干嘛的|真的假的|靠不靠谱|怎么样|咋样|如何|区别|差异|对比")
+RHETORICAL_BANTER_RE = re.compile(
+    r"(?:^|[\s，,。！？!?])(?:这波|我这波|这不|你这|我这|他这)是不是|"
+    r"是不是(?:阳寿|欧皇|非酋|在骂|在喊|觉得自己|以为自己|太菜|有点菜|该|要请客)"
+)
 SEARCH_SUBJECT_FILLERS = re.compile(
     r"请问|我想知道|你知道|我想|帮我|给我|这个|那个|这些|那些|这件事|那件事|"
     r"这种|那种|是怎么|到底|刚才|刚刚|那个事|这事|一下|能不能|可不可以|"
@@ -2207,6 +2254,8 @@ def current_search_question(text: str, quotes: list[str]) -> str:
         candidates.extend(quotes)
     for line in candidates:
         if ABOUT_BOT_RE.match(line):
+            continue
+        if RHETORICAL_BANTER_RE.search(line) and not SEARCH_REQUEST_RE.match(line):
             continue
         if not (SEARCH_REQUEST_RE.match(line) or SEARCH_QUESTION_RE.search(line)):
             continue
@@ -2233,6 +2282,9 @@ def looks_like_name(text: str) -> bool:
         return False
     # 带疑问词的交给 _ASK_RE，「这是什么意思」不该当成人名
     if re.search(r"(什么|怎么|为什么|哪|谁|多少|如何|啥|吗|咋)", t):
+        return False
+    # 带人称代词或句末语气词的普通陈述/吐槽句不是人名或专有名词（如「我骑上来咯」「你这战绩0-8还甩锅」）
+    if re.search(r"[你我他她它咱]|^[这那就又还别没真太好]|(?:了|咯|啦|呀|啊|吧|呢|呗|哦|哈|嘛)$", t):
         return False
     return bool(re.search(r"[\u4e00-\u9fa5A-Za-z]", t))
 
@@ -2294,19 +2346,37 @@ def remember(evt: dict) -> bool:
     return mine_enabled
 
 
-def recent_context(gid: int, limit: int = RECENT_MAX) -> tuple[str, int]:
-    """返回近半小时的群聊，以及用于找较早聊天的时间界线。"""
+def remember_self_reply(gid, text: str) -> None:
+    """把机器人自己在群里发出的回复记进内存缓冲，方便其他群友顺着接话时能看懂上下文。
+
+    不写进 memory.db / style_message，避免污染记忆提炼与群聊风格学习。
+    """
+    if not gid:
+        return
+    clean = " ".join((text or "").split())[:240]
+    if not clean:
+        return
+    GROUP_RECENT.setdefault(gid, deque(maxlen=RECENT_MAX)).append(
+        GroupMessage(0, clean, int(time.time())))
+
+
+def recent_context(gid: int, limit: int = RECENT_CONTEXT_LIMIT,
+                   max_chars: int = RECENT_CONTEXT_CHARS) -> tuple[str, int]:
+    """返回近期群聊（含机器人自己的回复），以及用于找较早聊天的时间界线。"""
     cutoff = int(time.time()) - RECENT_CONTEXT_SECONDS
-    remaining = RECENT_CONTEXT_CHARS
+    remaining = max_chars
     selected: list[tuple[int, str]] = []
     names: dict[int, str] = {}
     for message in reversed(GROUP_RECENT.get(gid, ())):
         if message.ts < cutoff:
             continue
-        if message.uid not in names:
-            names[message.uid] = store.nick_of(message.uid)
-        name = names[message.uid]
-        who = f"{name}({message.uid})" if name != str(message.uid) else name
+        if message.uid == 0:
+            who = "你自己"
+        else:
+            if message.uid not in names:
+                names[message.uid] = store.nick_of(message.uid)
+            name = names[message.uid]
+            who = f"{name}({message.uid})" if name != str(message.uid) else name
         line = f"{who}: {message.text}"
         if len(line) > remaining:
             if not selected:
@@ -2605,15 +2675,25 @@ def _load_glossaries() -> dict:
     return merged
 
 
+def _glossary_hit(term: str, blob: str) -> bool:
+    if term.isascii():
+        return bool(re.search(r"(?<![A-Za-z0-9])" + re.escape(term) + r"(?![A-Za-z0-9])",
+                              blob, re.IGNORECASE))
+    return term in blob
+
+
 def slang_hits(*texts: str, limit: int = 5) -> str:
     """只挑命中的词条注入，不整本塞进 prompt。"""
     gl = _load_glossaries()
     if not gl:
         return ""
     blob = "\n".join(t for t in texts if t)
-    # 单字键误命中太凶（"急"会命中"着急"），只认两个字符以上
+    if not blob:
+        return ""
+    # 单字键误命中太凶（"急"会命中"着急"），只认两个字符以上；纯 ASCII 词走词边界避免 emo 误命中 demo
     hits = [f"- {k}：{v}" for k, v in gl.items()
-            if isinstance(k, str) and len(k) >= 2 and k in blob]
+            if isinstance(k, str) and len(k) >= 2 and not GENERIC_GLOSSARY_RE.match(k)
+            and _glossary_hit(k, blob)]
     return "\n".join(hits[:limit])
 
 
@@ -3542,7 +3622,14 @@ async def handle(ws, evt: dict) -> None:
         except (sqlite3.Error, TypeError, ValueError) as exc:
             log.warning("群聊风格记录失败：%s", exc)
 
-    bg, recent_before = recent_context(gid) if is_group else ("", 0)
+    group_recall = bool(is_group and GROUP_HISTORY_CUE.search(text))
+    bg, recent_before = (
+        recent_context(
+            gid,
+            limit=RECENT_MAX if group_recall else RECENT_CONTEXT_LIMIT,
+            max_chars=RECENT_CONTEXT_FULL_CHARS if group_recall else RECENT_CONTEXT_CHARS,
+        ) if is_group else ("", 0)
+    )
     if is_group:
         note_images(evt)
         if remember(evt):
@@ -3685,19 +3772,38 @@ async def handle(ws, evt: dict) -> None:
     request = ReplyInput(text, quote_bodies, current_search_question(text, quote_bodies))
     current_context = "\n".join([text, *quoted_texts])
     scene = "互损" if retort else dialogue_style.scene_of(current_context)
+    # 正经提问、查生词/人名、问梗、长段讨论/引用分析不套「群聊闲聊短句补刀」紧箍咒，
+    # 保持私聊级别的完整思考与表达能力，同时继续保留人设底色与群梗认知。
+    substantive = bool(
+        not retort and (
+            request.search_question
+            or (looks_like_name(text) and scene == "闲聊")
+            or MEME_ASK_RE.search(text)
+            or group_recall
+            or len(text) >= 40
+            or sum(len(q) for q in quoted_texts) >= 40
+            or SUBSTANTIVE_ASK_RE.search(text)
+        )
+    )
     casual_context = (current_context if is_group and text and not picked_images
-                      and scene not in {"求助", "低落"} else None)
+                      and not substantive and scene not in {"求助", "低落"} else None)
     lively = casual_context is not None and persona.clamp((cfg().get("persona") or {}).get("spicy", 45)) >= 80
 
     extra_parts = []
+    if is_group and evt.get("user_id"):
+        suid = int(evt["user_id"])
+        snick = _nick_of_evt(evt) or store.nick_of(suid)
+        who = f"{snick}({suid})" if snick != str(suid) else snick
+        extra_parts.append(f"【当前和你说话的是】{who}（下方记忆里提到此人就是指对方本人，直接用「你」对话）")
     if bg:
         extra_parts.append(
-            "【群里刚才的聊天记录，都是别人说的，不是你自己的经历】\n"
-            f"{bg}\n"
-            "【以上只是背景，不用逐条回应】")
+            "【群里刚才的聊天记录（仅供理解上下文与指代，不用逐条回应）】\n"
+            f"{bg}")
     people = context_people(evt, text, list(quotes.values())) if is_group else set()
     older = ""
-    if learn_group and text:
+    ask_older = bool(group_recall or OLD_CONTEXT_CUE.search(text)
+                     or (evt.get("user_id") and any(u != int(evt["user_id"]) for u in people)))
+    if learn_group and text and ask_older:
         try:
             older = older_group_context(gid, text, quote_bodies, recent_before, people)
         except sqlite3.Error as exc:
@@ -3707,11 +3813,17 @@ async def handle(ws, evt: dict) -> None:
     mem = memory_block(evt, text, list(quotes.values()), people)
     if mem:
         extra_parts.append(mem)
-    hits = slang_hits(text)
-    explicit_meme = "" if hits else meme_block(text)
-    hits = hits or (slang_hits(*quote_bodies) if lively else slang_hits(bg))
+    direct_hits = slang_hits(text)
+    explicit_meme = "" if direct_hits else meme_block(text)
+    recent_bg_tail = "\n".join(bg.splitlines()[-3:]) if bg else ""
+    hits = direct_hits or slang_hits(*quote_bodies) or slang_hits(recent_bg_tail)
     if hits:
-        extra_parts.append(f"【群里的黑话】\n{hits}")
+        note = ""
+        if direct_hits and looks_like_name(text):
+            note = "\n（对方只丢了这个词过来，顺嘴把意思或出处点明再带一句吐槽，别只卖关子不解释）"
+        elif not direct_hits and re.search(r"懂|意思|简称|缩写|啥梗|什么梗", text):
+            note = "\n（对方在追问你懂不懂刚才那个词，直接说出它的意思或出处，别装神秘卖关子）"
+        extra_parts.append(f"【与当前话题相关的词条参考】\n{hits}{note}")
     meme = explicit_meme
     if not meme and (cfg().get("meme") or {}).get("context_usage"):
         for part in [text, *quote_bodies]:
@@ -3736,11 +3848,12 @@ async def handle(ws, evt: dict) -> None:
                         gid, text, quote_bodies, scene=scene, seed=str(mid), recent=recent)
                     if contextual_meme:
                         extra_parts.append(contextual_meme)
-            reference = dialogue_style.reference(
-                gid, text, quote_bodies, str(mid),
-                public=bool(style.get("public_examples")) and not (learned_memes or contextual_meme),
-                group=learn_group, lively=lively or retort,
-            )
+            if casual_context is not None or retort:
+                reference = dialogue_style.reference(
+                    gid, text, quote_bodies, str(mid),
+                    public=bool(style.get("public_examples")) and not (learned_memes or contextual_meme),
+                    group=learn_group, lively=lively or retort,
+                )
         except sqlite3.Error as exc:
             log.warning("读取回话方式失败：%s", exc)
             reference = ""
@@ -3748,16 +3861,23 @@ async def handle(ws, evt: dict) -> None:
             extra_parts.append(reference)
     # 本地词典都没命中、但句子明显在问具体事实时，硬性要求去查
     # 带图那次不给工具，塞这句只会让她说「我去查」然后查不了
-    group_recall = bool(is_group and GROUP_HISTORY_CUE.search(text))
     if group_recall:
         extra_parts.append("【对方在问本群聊过什么】根据群聊原话回答，缺的信息可以直接说没找到。")
-    if (not retort and not hits and not explicit_meme and not learned_memes and not images
+    fresh_query = bool(FRESH_QUERY_RE.search(request.search_question or text))
+    # 只有当前消息本身正好是在问词典/梗库里已有的词，且不是时效/细节追问时，才跳过强制搜索；
+    # 避免引用或自动词典里沾到一个旧人名（如「异灵术」）就把「这个月爆的节奏」的搜索提示掐掉。
+    local_answered = bool(
+        (direct_hits and not fresh_query and (looks_like_name(text) or MEME_ASK_RE.search(text)))
+        or explicit_meme
+        or (learned_memes and not fresh_query and (looks_like_name(text) or MEME_ASK_RE.search(text)))
+    )
+    if (not retort and not local_answered and not images
             and not group_recall
             and (request.search_question or (not contextual_meme and looks_like_name(text)))
             and (cfg().get("search") or {}).get("enable", True)
             and (cfg().get("tools") or {}).get("enable", True)):
         extra_parts.append(
-            "【注意】对方在问一个具体的东西（人或事），而你手头没有资料。"
+            "【注意】对方在问一个具体的东西（人或事），而你手头没有足够资料。"
             "如果不是在问你自己（你的外貌、口味、日常作息），就必须先调 web_search 查。"
             "只发一个名字或 ID 也一样要查。不许凭印象编，"
             "更不许回一段不相干的内容（比如聊吃的、报天气）来敷衍。")
@@ -3845,10 +3965,10 @@ async def handle(ws, evt: dict) -> None:
 # ---------- 拍一拍 ----------
 
 POKE_LINES = [
-    "谁拍的？差点把饭拍洒了。",
-    "在呢。光拍有什么用，你倒是说事啊。",
-    "你再拍一下，鱼尾巴要自动回拍了。",
-    "我看见了。就这？",
+    "干嘛 拍我一下有瓜吃吗",
+    "在呢 有事快说，别光戳",
+    "戳我干啥 刚切出来看热闹呢",
+    "我看见了 就这？",
 ]
 
 _poke_cool: dict[str, float] = {}
