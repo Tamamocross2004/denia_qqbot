@@ -165,6 +165,14 @@ CREATE VIEW IF NOT EXISTS group_meme_manual AS
     WHERE m.kind='meme' AND NOT EXISTS(
         SELECT 1 FROM memory_review r WHERE r.memory_id=m.id
     );
+CREATE TABLE IF NOT EXISTS memory_vec(
+    memory_id    INTEGER PRIMARY KEY,
+    model        TEXT NOT NULL,
+    content_hash TEXT NOT NULL,
+    dim          INTEGER NOT NULL,
+    vec          BLOB NOT NULL,
+    updated_at   INTEGER NOT NULL
+);
 """
 
 
@@ -622,13 +630,27 @@ def memories_for(gid: int, uids: list[int] | None = None,
     rows = db.execute(sql, args).fetchall()
     if related_only:
         current_terms, quoted_terms = _memory_terms(hint), _memory_terms(quoted)
+        sem_scores: dict[int, float] = {}
+        try:
+            import semantic
+            if semantic.is_enabled():
+                sem_scores = semantic.score_memories(gid, hint, rows, quoted=quoted)
+        except Exception:
+            sem_scores = {}
         matched = []
         for r in rows:
             terms = _memory_terms(r["content"])
             direct = _memory_match(current_terms, terms)
             reply = _memory_match(quoted_terms, terms)
-            if direct or reply:
-                matched.append((direct, reply, float(r["base"]), r["ts"], r))
+            sem = sem_scores.get(int(r["id"]), 0.0)
+            if direct or reply or sem > 0.0:
+                hybrid = (
+                    sem
+                    + (0.35 + 0.08 * min(direct, 5) if direct else 0.0)
+                    + (0.18 + 0.05 * min(reply, 4) if reply else 0.0)
+                    + 0.05 * float(r["base"])
+                )
+                matched.append((hybrid, direct, sem, float(r["base"]), r["ts"], r))
         matched.sort(key=lambda match: match[:-1], reverse=True)
         rows = [match[-1] for match in matched[:limit]]
     elif hint:

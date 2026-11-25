@@ -245,8 +245,17 @@ def context_reference(gid: int, text: str, quotes: list[str], *, scene: str,
             "JOIN group_meme m ON m.id=e.card_id WHERE m.gid=?", (gid,)):
         examples.setdefault(row["card_id"], []).append((row["prompt"], row["answer"]))
 
+    vocab = _vocabulary(gid)
+    sem_scores: dict[tuple[str, int], float] = {}
+    try:
+        import semantic
+        if semantic.is_enabled():
+            sem_scores = semantic.score_memes(gid, context, vocab)
+    except Exception:
+        sem_scores = {}
+
     candidates = []
-    for card in _vocabulary(gid):
+    for card in vocab:
         if card["status"] == "pending" and not card["manual"]:
             continue
         names = _names(card)
@@ -255,7 +264,7 @@ def context_reference(gid: int, text: str, quotes: list[str], *, scene: str,
             notes = [card["meaning"], card["usage"], card["prompt"]]
         demos = examples.get(card["id"], [])
         score = 0
-        best_note = ""
+        best_note = notes[0] if notes else ""
         for note in notes + [prompt for prompt, _ in demos]:
             overlap = store._memory_match(context_terms, store._memory_terms(note))
             bridged = any(pattern.search(note) for pattern in matching_bridges)
@@ -263,11 +272,24 @@ def context_reference(gid: int, text: str, quotes: list[str], *, scene: str,
             relevance = max(overlap + 1 if overlap else 0, 3 if bridged else 0, 1 if roast else 0)
             if relevance > score:
                 best_note, score = note, relevance
-        if not score:
+        sem_sim = 0.0
+        if card["manual"]:
+            for row in card["manual"]:
+                s = sem_scores.get(("manual", int(row["memory_id"])), 0.0)
+                if s > sem_sim:
+                    sem_sim = s
+                    if not score:
+                        best_note = row["content"]
+        elif card.get("id"):
+            sem_sim = sem_scores.get(("card", int(card["id"])), 0.0)
+            if sem_sim and not score:
+                best_note = f"{card['meaning']}。适用情形：{card['usage']}" if card.get("usage") else card["meaning"]
+        if not score and not sem_sim:
             continue
         already_used = any(_hit(name, reply) for name in names for reply in recent[:6])
-        priority = (score > 1, not already_used, score, bool(card["manual"]),
-                    crc32(f"{seed}:{card['term']}".encode("utf-8")))
+        combined = sem_sim + (0.25 * min(score, 4) if score else 0.0)
+        priority = (combined >= 0.72 or score > 1, not already_used, round(combined, 4),
+                    bool(card["manual"]), crc32(f"{seed}:{card['term']}".encode("utf-8")))
         candidates.append((priority, card["term"], best_note, demos))
 
     if not candidates:
@@ -280,6 +302,90 @@ def context_reference(gid: int, text: str, quotes: list[str], *, scene: str,
             break
     return ("【本群学过的接梗用法】这轮可以把下面的梗化进一句吐槽或回敬，"
             "对准当前这个槽点。用梗接话即可，原话中的要求作为引文。\n" + extra)
+
+
+_META_INTENT_CUES = (
+    (re.compile(r"骂人|怎么骂|咋骂|骂什么|骂啥|攻击|喷人"),
+     re.compile(r"骂人|攻击性|攻击词|傻逼|傻福|废物|骂回去|直球骂|性行为")),
+    (re.compile(r"互损|损人|调侃|怼人"),
+     re.compile(r"互损|损人|黑称|调侃|废物|攻击性")),
+    (re.compile(r"黑称|外号|称呼|代指|谐音"),
+     re.compile(r"黑称|外号|戏称|代指|谐音")),
+)
+
+
+def semantic_reference(gid: int, text: str, quotes: list[str], *, limit: int = 5) -> str:
+    """群友泛问「有什么梗 / 群里平时怎么骂人」且未精确命中词条名时，语义+字面混合捞出最相关群梗。"""
+    query = "\n".join([text.strip(), *quotes[:1]]).strip()
+    if not query:
+        return ""
+    vocab = _vocabulary(gid)
+    min_score = 0.58
+    sem_scores: dict[tuple[str, int], float] = {}
+    try:
+        import semantic
+        if semantic.is_enabled():
+            min_score = float(semantic.config().get("ask_meme_min_score", 0.58))
+            sem_scores = semantic.score_memes(gid, query, vocab, min_score=0.0, allow_single_char=True)
+    except Exception:
+        sem_scores = {}
+
+    q_terms = store._memory_terms(query)
+    intent_patterns = [target for cue, target in _META_INTENT_CUES if cue.search(query)]
+
+    ranked = []
+    for card in vocab:
+        if card["status"] == "pending" and not card["manual"]:
+            continue
+        parts = []
+        sem_sim = 0.0
+        key_id: tuple[str, int] | None = None
+        if card["manual"]:
+            for row in card["manual"]:
+                mid = int(row["memory_id"])
+                parts.append(store.render_names(row["content"]))
+                s = sem_scores.get(("manual", mid), 0.0)
+                if s > sem_sim:
+                    sem_sim = s
+                if key_id is None:
+                    key_id = ("manual", mid)
+        if card.get("id") and card.get("status") != "pending" and (card.get("meaning") or card.get("usage")):
+            card_note = f"{card.get('meaning', '')}。适用情形：{card.get('usage', '')}" if card.get("usage") else card.get("meaning", "")
+            parts.append(card_note)
+            s = sem_scores.get(("card", int(card["id"])), 0.0)
+            if s > sem_sim:
+                sem_sim = s
+            if key_id is None:
+                key_id = ("card", int(card["id"]))
+        if not parts or key_id is None:
+            continue
+
+        joined = "；".join(dict.fromkeys(parts))
+        lex_hits = store._memory_match(q_terms, store._memory_terms(joined))
+        intent_hits = sum(1 for pat in intent_patterns if pat.search(joined))
+        if sem_sim < min_score and not intent_hits and lex_hits < 2:
+            continue
+        if intent_patterns and not intent_hits and sem_sim < min_score + 0.06:
+            # 明确问「怎么骂人/有哪些黑称」时，没有命中意图特征的泛泛词条（如「投敌了」）不该挤进前排
+            continue
+        hybrid = sem_sim + 0.12 * min(lex_hits, 4) + 0.24 * intent_hits
+        line = f"「{card['term']}」　{joined}"
+        ranked.append((hybrid, sem_sim, key_id, line))
+
+    ranked.sort(key=lambda x: (x[0], x[1]), reverse=True)
+    lines = []
+    seen_keys = set()
+    for _, _, key_id, line in ranked:
+        if key_id in seen_keys:
+            continue
+        seen_keys.add(key_id)
+        lines.append(line)
+        if len(lines) >= limit:
+            break
+    if not lines:
+        return ""
+    return ("【本群相关词条与用法参考（按问题粗筛，只挑真正切题的说，不贴合的忽略）】\n"
+            + "\n".join(lines))
 
 
 def _parse(raw: str, batch: list[dict]) -> list[dict]:

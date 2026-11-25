@@ -94,6 +94,13 @@ DIRECT_TAUNT = re.compile(
     r"^(?:你(?:他妈的?|什么爵位|算什么东西|算个什么东西|也配|还要脸吗|"
     r"有没有脑子|怂得要死|骂你大[坝爸]呢|别找操|找操呢|骂人像撒娇)"
     r"|(?:你)?(?:怎么|咋)这么(?:怂|糯)|你妈的我骂你[^。！？!?]*)[啊呀吧呗了]*$")
+ADDRESSED_INSULT = re.compile(
+    r"(?:你妈|操你|草你|日你|干你|去死|滚蛋|滚远点|给我滚|闭嘴|"
+    r"傻[逼福比币杯哔呗蛋子]|啥[逼福]|死肥鱼|臭肥鱼|小肥区|够鱼|够区|"
+    r"扎啤|脑子有病|脑残|弱智|智障|狗东西|贱畜|畜生|\bfvv\b|\bfw\b|\bsb\b)",
+    re.IGNORECASE,
+)
+INSULT_META_ASK = re.compile(r"什么意思|啥意思|什么梗|啥梗|怎么骂|有哪些|有什么|黑话|代指|谐音")
 
 
 def direct_insult(text: str, *, addressed: bool, names: list[str]) -> bool:
@@ -110,6 +117,8 @@ def direct_insult(text: str, *, addressed: bool, names: list[str]) -> bool:
         clause = "".join(clause.split())
         if DIRECT_INSULT.fullmatch(clause) or DIRECT_TAUNT.fullmatch(clause):
             return True
+    if not INSULT_META_ASK.search(text) and ADDRESSED_INSULT.search(text):
+        return True
     return False
 
 

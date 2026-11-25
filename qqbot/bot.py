@@ -6,6 +6,7 @@ NapCat 主动反连本服务，事件走 JSON，回复通过 send_group_msg / se
 import asyncio
 import ast
 import base64
+import hashlib
 import json
 import logging
 import math
@@ -29,6 +30,7 @@ from openai import AsyncOpenAI
 
 import dialogue_style
 import group_memes
+import semantic
 import store
 import mailer
 import persona
@@ -202,6 +204,7 @@ def cfg() -> dict:
             return _cfg_cache["data"]
         _cfg_cache["data"] = data
         _cfg_cache["mtime"] = mtime
+        semantic.configure((data.get("memory") or {}).get("semantic"))
         log.info("config.json 已重载")
     return _cfg_cache["data"]
 
@@ -497,17 +500,17 @@ EXPAND_HINT = (
     "语气还是你那套，不用变正式。"
 )
 RETORT_PROMPT = (
-    "【本轮对方在直接骂你】像真人群友一样干脆顶回去，短、毒舌、接地气。"
-    "别装辩论选手讲道理、别点评对方「词库不够/没理由/逻辑不对」，别写「跟XX似的」工整比喻，别提鲸鱼或海水。"
-    "顺着对方那股急眼劲直接乐着回敬或反呛一句，脏话也可以沾一点，但别堆骂词、别认怂。"
-    "fw、fvv 是废物的缩写，区在对骂里是蛆的谐音。能顺手用本群梗就用，别解释词义。"
-    "如果对方顺带问了正事，先顶回去再顺手把正事答了。"
+    "【本轮对方在直接骂你或挑衅你】这里是熟人嘴臭互喷群，直接贴脸开大狠狠骂回去，短、毒、糙、带劲，像真人群友互喷一样别端着。"
+    "严禁装圣母讲道理（「骂人就没意思了」「没必要骂」「文明点」「注意素质」「好好说话」一律禁用），别点评对方词库或逻辑，别写工整比喻，别提鲸鱼或海水。"
+    "直接人身反呛、嘲讽智商/操作/破防都可以，脏字和本群骂人黑话（扎啤、fvv、傻福、够鱼、菜狗、唐、滚、妈的等）照着用，怎么解气怎么回，绝不认怂也别解释词义。"
+    "fw、fvv 是废物的缩写，区在对骂里是蛆的谐音。能顺手用本群梗就用。"
+    "如果对方顺带问了正事，先狠狠呛回去再顺手把正事甩给他。"
 )
 GROUP_BANTER_PROMPT = (
-    "【群里闲聊状态】像常驻群里的熟人乐子人一样随口接话，语气松弛接地气。"
-    "遇到吹牛、翻车、嘴硬或离谱事就顺手起哄或补一刀；没槽点就直接顺着乐、附和或吃瓜追问，不用硬找茬。"
+    "【群里闲聊状态】像常驻群里的熟人毒舌乐子人一样随口接话，语气松弛接地气，百无禁忌。"
+    "遇到吹牛、装逼、翻车、嘴硬或犯蠢直接贴脸补刀狠损，绝不端着说教；没槽点就直接顺着乐、附和或吃瓜追问，不用硬找茬。"
     "少用「复读对方原话＋？」开头，短句少打句号，别端着写工整比喻，也绝不主动提鲸鱼、海水、深潜、尾巴。"
-    "有合适的本群梗就顺手化进句子里，对方没提梗名也能接。"
+    "有合适的本群梗和互损词就顺手化进句子里，对方没提梗名也能接。"
     "如果对方其实在提具体新闻、新瓜、生词、版本号或正经问题，拿不准就先调 web_search 查清再聊，不要嘴硬敷衍。"
     "遇到实际求助或情绪低落，收起玩梗接住具体问题和情绪。"
 )
@@ -515,7 +518,8 @@ RETORT_SOFT = re.compile(
     r"^[嗯啊呀哦唉…\s，,]*(?:(?:行+|好+|算了)[，,\s。]+)?"
     r"(?:对不起|抱歉|别骂了|我认怂|你说得?对|你说的对|我错了|你赢了|"
     r"是我菜|不跟你计较|懒得跟|我不生气|我收声|我认了|随你|认栽|"
-    r"(?P<echo>[^\s，。！？,!?.]{1,8})\s*就\s*(?P=echo)(?:吧|啊|[，。！？,!?\s]|$))",
+    r"(?P<echo>[^\s，。！？,!?.]{1,8})\s*就\s*(?P=echo)(?:吧|啊|[，。！？,!?\s]|$))"
+    r"|骂人就没意思|别动不动骂|没必要骂|注意素质|文明(?:发言|聊天|一点|点)|人身攻击(?:不好|没意思)|冷静(?:一点|点)",
     re.IGNORECASE,
 )
 RETORT_GENERIC = re.compile(
@@ -526,25 +530,25 @@ RETORT_GENERIC = re.compile(
 BARE_RETORT_LABEL = re.compile(r"(?:你这?个)?\s*(?:扎啤|fw|fvv|sb)[。！!？?\s]*", re.IGNORECASE)
 RETORT_LABEL_CLICHE = re.compile(r"键盘|酒|杯装|饮料|配菜|脑子.{0,5}容量")
 RETORT_FALLBACKS = (
-    "急成这样，今天排位又连跪了？",
-    "张嘴就来啊，谁又惹着你了跑群里撒气",
+    "急成这样，头盖骨里装浆糊的扎啤又来群里发癫了？",
+    "滚远点 fvv，自己破防了跑这乱咬人是吧",
 )
 RETORT_SITUATIONS = (
     (re.compile(r"我赢|骂.{0,6}赢|你输了"), (
-        "行行行你赢了，奖杯自己去隔壁领",
-        "自己宣布胜利这招挺熟啊，精神胜利法练满级了",
+        "行行行傻福你赢了，奖杯自己去垃圾桶里翻",
+        "自己给自己颁冠军，这唐得也是没谁了",
     )),
     (re.compile(r"\b(?:fw|fvv|sb)\b", re.IGNORECASE), (
-        "憋半天就抠出俩字母，今天手挺懒啊",
-        "打全拼费电是吧，急了还省键盘",
+        "也就配抠这俩字母了够鱼，脑子跟手一样废",
+        "急得只会按俩键是吧 fvv，菜得抠脚还出来丢人",
     )),
-    (re.compile(r"扎啤|傻福|小肥区|够鱼|傻逼|废物|臭肥鱼"), (
-        "这么大怨气，刚抽卡歪了还是掉段了",
-        "行了别对着群里哈气了，说点人话",
+    (re.compile(r"扎啤|傻福|小肥区|够鱼|傻逼|废物|臭肥鱼|你妈|操你|草你"), (
+        "张嘴就喷粪，你妈没教你先漱口再说话是吧扎啤",
+        "哪来的够鱼对着群里狂吠，滚回下水道里急去",
     )),
     (re.compile(r"爵位|软柿子|怂|糯"), (
-        "急得跟啥一样，还真当自己拿捏住了",
-        "哟，这就开始给自己加戏了",
+        "还真当自己是个东西了傻福，脸皮比城墙还厚",
+        "哟，废物还给自己加戏呢，继续在这唐",
     )),
 )
 
@@ -1002,6 +1006,60 @@ TOOLS_SPEC = [
     {
         "type": "function",
         "function": {
+            "name": "qq_profile",
+            "description": (
+                "查看群友或自己的 QQ 主页资料（昵称、个性签名、QQ等级、Q龄、性别、年龄、VIP、群名片/头衔等），"
+                "并可调用视觉模型看清对方高清头像。当对方让你看/评价自己或某位群友的头像、签名、主页、资料卡、"
+                "Q龄、QQ等级或头衔时调用。不填 target 时默认自动识别消息里 @ 的人、被引用的人或当前说话人自己。"
+            ),
+            "parameters": {
+                "type": "object",
+                "properties": {
+                    "target": {
+                        "type": "string",
+                        "description": "要查的人：填「自己」、QQ号、或群昵称/外号；留空则自动识别当前消息里的目标",
+                    },
+                    "look_avatar": {
+                        "type": "boolean",
+                        "description": "是否调用视觉模型看对方高清头像，默认 true（只问签名/等级等文字资料时可填 false）",
+                    },
+                },
+                "required": [],
+            },
+        },
+    },
+    {
+        "type": "function",
+        "function": {
+            "name": "qq_qzone",
+            "description": (
+                "查看自己或群友 QQ 空间最近几条可见说说（正文、发布时间、转发内容，以及最新一条的配图识别）。"
+                "当对方让你看 QQ 空间、说说、空间动态时调用。仅能查看公开或对机器人开放权限的空间，"
+                "受限或未加好友时会返回无权限提示。"
+            ),
+            "parameters": {
+                "type": "object",
+                "properties": {
+                    "target": {
+                        "type": "string",
+                        "description": "要查的人：填「自己」、QQ号、或群昵称/外号；留空则自动识别当前消息里的目标",
+                    },
+                    "count": {
+                        "type": "integer",
+                        "description": "查看最近几条说说，默认 5，最多 5",
+                    },
+                    "look_image": {
+                        "type": "boolean",
+                        "description": "若最新一条说说带图，是否用视觉模型看配图，默认 true",
+                    },
+                },
+                "required": [],
+            },
+        },
+    },
+    {
+        "type": "function",
+        "function": {
             "name": "web_search",
             "description": ("联网查某个词、梗、缩写、事件或时效信息的准确含义和出处。"
                             "拿不准的词义、或者问题涉及时效信息（最新/最近/今年/价格/版本）时调用。"
@@ -1353,6 +1411,443 @@ async def tool_group_info(args: dict, ctx: dict) -> str:
             f"｜群主：{d.get('owner_id')}")
 
 
+AVATAR_VISION_SYSTEM = (
+    "你在帮群友看一个 QQ 头像，给出简洁客观的视觉描述，不要下武断结论、不要编造。\n"
+    "按顺序用 2~4 句说清：\n"
+    "① 类型（二次元角色/游戏立绘/真人照片/宠物/风景/表情包/抽象图/纯文字等）；\n"
+    "② 画面核心特征（人物发色瞳色服饰动作、表情、道具、背景色调、图上可见文字）；\n"
+    "③ 如果明显像某个知名动漫/游戏/主播角色或表情包出处，给出 1~2 个最可能的候选并标明把握程度；认不出就直说认不出。"
+)
+PROFILE_ASK_RE = re.compile(
+    r"头像|个性签名|签[名儿]|QQ主页|qq主页|主页|资料卡|Q龄|q龄|QQ等级|qq等级|群头衔|专属头衔"
+)
+_AVATAR_CACHE: dict[int, tuple[float, str, str]] = {}
+_AVATAR_TTL = 300.0
+
+
+async def _describe_avatar(uid: int) -> str:
+    """下载 640px QQ 高清头像并调视觉模型描述；按 uid + 图片哈希缓存 5 分钟，换头像立即失效。"""
+    c = cfg()
+    vc = c.get("vision") or {}
+    if not vc.get("enable", True):
+        return "（看图功能已关闭，未识别头像）"
+    url = f"https://q1.qlogo.cn/g?b=qq&nk={uid}&s=640"
+    try:
+        data = await asyncio.to_thread(_download, url)
+    except Exception as exc:
+        log.warning("拉取 QQ 头像失败（uid=%s）：%s", uid, exc)
+        return "（头像下载失败）"
+    mime = _sniff_mime(data)
+    if not data or not mime:
+        return "（头像格式异常，无法识别）"
+
+    digest = hashlib.sha1(data).hexdigest()[:16]
+    now = time.monotonic()
+    cached = _AVATAR_CACHE.get(uid)
+    if cached and cached[1] == digest and now - cached[0] < _AVATAR_TTL:
+        return cached[2]
+
+    model = vc.get("model") or VISION_FALLBACK
+    parts = [
+        {"type": "text", "text": "描述这个 QQ 头像的内容和特征"},
+        {"type": "image_url", "image_url": {
+            "url": f"data:{mime};base64,{base64.b64encode(data).decode()}"}},
+    ]
+    try:
+        resp = await asyncio.wait_for(
+            client.chat.completions.create(
+                model=model,
+                messages=[{"role": "system", "content": AVATAR_VISION_SYSTEM},
+                          {"role": "user", "content": parts}],
+                max_tokens=360, temperature=0.2,
+                extra_body={"thinking": {"type": "disabled"}}),
+            timeout=45)
+        desc = (resp.choices[0].message.content or "").strip()
+    except Exception as exc:
+        log.warning("识别 QQ 头像失败（uid=%s）：%s", uid, exc)
+        return "（视觉识别超时或失败）"
+    if desc:
+        _AVATAR_CACHE[uid] = (now, digest, desc)
+        if len(_AVATAR_CACHE) > 200:
+            oldest = min(_AVATAR_CACHE, key=lambda k: _AVATAR_CACHE[k][0])
+            _AVATAR_CACHE.pop(oldest, None)
+    return desc or "（未识别出有效画面）"
+
+
+async def _resolve_profile_uid(target: str, ctx: dict) -> int | None:
+    """按 显式QQ号/自己/昵称 → @提及 → 引用发送者 → 消息中点名 → 当前发言人 解析目标 QQ。"""
+    evt = ctx.get("evt") or {}
+    ws = ctx.get("ws")
+    gid = ctx.get("group_id") or evt.get("group_id")
+    self_id = str(evt.get("self_id") or "")
+    sender_uid = int(evt["user_id"]) if str(evt.get("user_id") or "").isdigit() else None
+    t = (target or "").strip().lstrip("@")
+
+    if t:
+        if t in ("自己", "我", "本人", "我的"):
+            return sender_uid
+        if re.fullmatch(r"\d{5,12}", t):
+            return int(t)
+        try:
+            idx = store.nick_index()
+            if t in idx:
+                return idx[t]
+            low = t.casefold()
+            for name, uid in sorted(idx.items(), key=lambda kv: -len(kv[0])):
+                if low in name.casefold() or name.casefold() in low:
+                    return uid
+        except Exception:
+            pass
+        if ws is not None and gid:
+            try:
+                resp = await call_api(ws, "get_group_member_list", {"group_id": gid}, timeout=8.0)
+                if resp.get("status") == "ok" and isinstance(resp.get("data"), list):
+                    low = t.casefold()
+                    for m in resp["data"]:
+                        for field in (m.get("card"), m.get("nickname")):
+                            if isinstance(field, str) and field.strip() and low in field.casefold():
+                                return int(m["user_id"])
+            except Exception:
+                pass
+        return None
+
+    # 未显式传 target：先看消息里的 @（排除机器人自己）
+    for s in segments(evt):
+        if s.get("type") == "at":
+            qq = str((s.get("data") or {}).get("qq") or "")
+            if qq.isdigit() and qq != self_id:
+                return int(qq)
+    # 再看引用的消息发送者（排除机器人自己）
+    for q in (ctx.get("quotes") or []):
+        sid = getattr(q, "sender_id", "")
+        if isinstance(sid, str) and sid.isdigit() and sid != self_id:
+            return int(sid)
+    # 再看消息文本里是否直接提到了群里某人的昵称
+    msg_text = text_of(evt)
+    if msg_text:
+        try:
+            for name, uid in sorted(store.nick_index().items(), key=lambda kv: -len(kv[0])):
+                if len(name) >= 2 and str(uid) != self_id and name in msg_text:
+                    return uid
+        except Exception:
+            pass
+    return sender_uid
+
+
+async def tool_qq_profile(args: dict, ctx: dict) -> str:
+    ws = ctx.get("ws")
+    evt = ctx.get("evt") or {}
+    gid = ctx.get("group_id") or evt.get("group_id")
+    target = str(args.get("target") or "").strip()
+    look_avatar = args.get("look_avatar", True)
+    if isinstance(look_avatar, str):
+        look_avatar = look_avatar.lower() not in ("false", "0", "no")
+
+    uid = await _resolve_profile_uid(target, ctx)
+    if not uid:
+        return f"在群里没找到叫「{target}」的人，让对方发句话、@ 一下或者给个 QQ 号。"
+
+    async def _fetch_stranger():
+        if ws is None:
+            return {}
+        try:
+            resp = await call_api(ws, "get_stranger_info", {"user_id": uid, "no_cache": True}, timeout=8.0)
+            return (resp.get("data") or {}) if resp.get("status") == "ok" else {}
+        except Exception as exc:
+            log.debug("get_stranger_info 失败（uid=%s）：%s", uid, exc)
+            return {}
+
+    async def _fetch_member():
+        if ws is None or not gid:
+            return {}
+        try:
+            resp = await call_api(ws, "get_group_member_info",
+                                  {"group_id": gid, "user_id": uid, "no_cache": True}, timeout=8.0)
+            return (resp.get("data") or {}) if resp.get("status") == "ok" else {}
+        except Exception as exc:
+            log.debug("get_group_member_info 失败（uid=%s）：%s", uid, exc)
+            return {}
+
+    tasks = [_fetch_stranger(), _fetch_member()]
+    if look_avatar:
+        tasks.append(_describe_avatar(uid))
+    results = await asyncio.gather(*tasks, return_exceptions=True)
+    stranger = results[0] if isinstance(results[0], dict) else {}
+    member = results[1] if isinstance(results[1], dict) else {}
+    avatar_desc = results[2] if (look_avatar and len(results) > 2 and isinstance(results[2], str)) else ""
+
+    nick = str(stranger.get("nickname") or member.get("nickname") or store.nick_of(uid) or uid).strip()
+    card = str(member.get("card") or "").strip()
+    lines = [f"QQ号：{uid}｜昵称：{nick}"]
+    if card and card != nick:
+        lines[0] += f"｜群名片：{card}"
+
+    sign = str(stranger.get("long_nick") or stranger.get("sign") or "").strip()
+    if stranger:
+        lines.append(f"个性签名：{sign if sign else '（未设置签名）'}")
+    elif ws is None:
+        lines.append("个性签名：（当前未连 QQ 接口，无法拉取）")
+
+    sex_map = {"male": "男", "female": "女"}
+    meta = []
+    sex = sex_map.get(str(stranger.get("sex") or member.get("sex") or "").lower())
+    if sex:
+        meta.append(f"性别：{sex}")
+    age = stranger.get("age") or member.get("age")
+    if isinstance(age, (int, float)) and 0 < int(age) < 130:
+        meta.append(f"年龄：{int(age)}")
+    area = str(member.get("area") or stranger.get("area") or "").strip()
+    if area:
+        meta.append(f"地区：{area}")
+    qq_lv = stranger.get("qqLevel")
+    if isinstance(qq_lv, (int, float)) and int(qq_lv) > 0:
+        meta.append(f"QQ等级：{int(qq_lv)}级")
+    reg_ts = stranger.get("reg_time")
+    if isinstance(reg_ts, (int, float)) and int(reg_ts) > 946684800:
+        reg_dt = datetime.fromtimestamp(int(reg_ts))
+        q_age = max(0, (datetime.now() - reg_dt).days // 365)
+        meta.append(f"注册：{reg_dt.strftime('%Y-%m')}（Q龄约{q_age}年）")
+    vip_lv = stranger.get("vip_level") or 0
+    if stranger.get("is_years_vip"):
+        meta.append(f"年费SVIP{int(vip_lv) if vip_lv else ''}")
+    elif stranger.get("is_vip"):
+        meta.append(f"VIP{int(vip_lv) if vip_lv else ''}")
+    if meta:
+        lines.append("基本资料：" + "｜".join(meta))
+
+    gmeta = []
+    role_map = {"owner": "群主", "admin": "管理员", "member": "群员"}
+    role = role_map.get(str(member.get("role") or "").lower())
+    if role:
+        gmeta.append(f"身份：{role}")
+    title = str(member.get("title") or "").strip()
+    if title:
+        gmeta.append(f"专属头衔：{title}")
+    glv = str(member.get("level") or "").strip()
+    if glv:
+        gmeta.append(f"群等级：{glv}")
+    join_ts = member.get("join_time")
+    if isinstance(join_ts, (int, float)) and int(join_ts) > 946684800:
+        gmeta.append(f"入群：{datetime.fromtimestamp(int(join_ts)).strftime('%Y-%m-%d')}")
+    if gmeta:
+        lines.append("群内信息：" + "｜".join(gmeta))
+
+    if look_avatar and avatar_desc:
+        lines.append(f"高清头像视觉识别：{avatar_desc}")
+
+    lines.append("（以上为实时拉取到的资料与头像识别；主页背景墙拿不到，要看 QQ 空间说说请调 qq_qzone 工具，没列出来的别编）")
+    return "\n".join(lines)
+
+
+QZONE_ASK_RE = re.compile(
+    r"QQ空间|qq空间|空间里|空间动态|空间说说|看看空间|查空间|翻空间|空间发了|空间写了|发了啥说说|最近说说|的说说|我说说"
+)
+_QZONE_COOKIE_CACHE: dict[str, tuple[float, str]] = {}
+_QZONE_POST_CACHE: dict[int, tuple[float, str]] = {}
+_QZONE_LAST_FETCH: float = 0.0
+_QZONE_EM_RE = re.compile(r"\[em\]e\d+\[/em\]")
+_QZONE_AT_RE = re.compile(r"@\{uin:\d+,nick:([^,}]+)[^}]*\}")
+
+
+def _qzone_gtk(cookies: str) -> int:
+    """按 QQ 空间规则从 p_skey（或 skey）计算 g_tk。"""
+    m = re.search(r"(?:^|;\s*)p_skey=([^;]+)", cookies) or re.search(r"(?:^|;\s*)skey=([^;]+)", cookies)
+    key = m.group(1).strip() if m else ""
+    h = 5381
+    for ch in key:
+        h += (h << 5) + ord(ch)
+    return h & 0x7FFFFFFF
+
+
+def _clean_qzone_text(raw: str, limit: int = 240) -> str:
+    s = _QZONE_EM_RE.sub("[表情]", raw or "")
+    s = _QZONE_AT_RE.sub(r"@\1", s)
+    s = re.sub(r"\s+", " ", s).strip()
+    return s[:limit] + ("…" if len(s) > limit else "")
+
+
+def _fetch_qzone_json(target_uid: int, cookies: str, count: int) -> dict:
+    gtk = _qzone_gtk(cookies)
+    url = (
+        "https://user.qzone.qq.com/proxy/domain/taotao.qq.com/cgi-bin/emotion_cgi_msglist_v6"
+        f"?uin={target_uid}&ftype=0&sort=0&pos=0&num={count}&replynum=0"
+        f"&g_tk={gtk}&code_version=1&format=json&need_private_comment=1"
+    )
+    req = urllib.request.Request(
+        url,
+        headers={
+            "Cookie": cookies,
+            "Referer": f"https://user.qzone.qq.com/{target_uid}",
+            "Origin": "https://user.qzone.qq.com",
+            "User-Agent": (
+                "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
+                "(KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36"
+            ),
+        },
+    )
+    with urllib.request.urlopen(req, timeout=12) as resp:
+        raw = resp.read().decode("utf-8", errors="replace").strip()
+    # 兼容偶尔返回 _Callback({...}); 的 JSONP 包装
+    if raw.startswith("_Callback(") and raw.endswith(");"):
+        raw = raw[len("_Callback("):-2].strip()
+    elif raw.startswith("_Callback(") and raw.endswith(")"):
+        raw = raw[len("_Callback("):-1].strip()
+    return json.loads(raw)
+
+
+async def _describe_qzone_image(url: str) -> str:
+    c = cfg()
+    vc = c.get("vision") or {}
+    if not vc.get("enable", True) or not url.startswith("http"):
+        return ""
+    try:
+        data = await asyncio.to_thread(_download, url)
+    except Exception as exc:
+        log.debug("拉取空间配图失败：%s", exc)
+        return ""
+    mime = _sniff_mime(data)
+    if not data or not mime:
+        return ""
+    model = vc.get("model") or VISION_FALLBACK
+    parts = [
+        {"type": "text", "text": "用 1~2 句话简洁描述这张 QQ 空间说说配图的内容（画面主体、可见文字或梗）"},
+        {"type": "image_url", "image_url": {
+            "url": f"data:{mime};base64,{base64.b64encode(data).decode()}"}},
+    ]
+    try:
+        resp = await asyncio.wait_for(
+            client.chat.completions.create(
+                model=model,
+                messages=[{"role": "system", "content": "客观简洁描述图片内容，不要编造看不到的细节。"},
+                          {"role": "user", "content": parts}],
+                max_tokens=180, temperature=0.2,
+                extra_body={"thinking": {"type": "disabled"}}),
+            timeout=35)
+        return (resp.choices[0].message.content or "").strip()
+    except Exception as exc:
+        log.debug("识别空间配图失败：%s", exc)
+        return ""
+
+
+async def tool_qq_qzone(args: dict, ctx: dict) -> str:
+    global _QZONE_LAST_FETCH
+    qc = cfg().get("qzone") or {}
+    if not qc.get("enable", True):
+        return "QQ 空间查看功能目前关闭了。"
+    ws = ctx.get("ws")
+    if ws is None:
+        return "当前未连上 QQ 接口，拿不到空间凭证。"
+
+    target = str(args.get("target") or "").strip()
+    uid = await _resolve_profile_uid(target, ctx)
+    if not uid:
+        return f"在群里没找到叫「{target}」的人，让对方发句话、@ 一下或者给个 QQ 号。"
+
+    max_posts = max(1, min(5, int(qc.get("max_posts", 5))))
+    try:
+        count = max(1, min(max_posts, int(args.get("count") or max_posts)))
+    except (TypeError, ValueError):
+        count = max_posts
+    look_img = args.get("look_image", bool(qc.get("look_images", True)))
+    if isinstance(look_img, str):
+        look_img = look_img.lower() not in ("false", "0", "no")
+
+    cache_ttl = max(60.0, float(qc.get("cache_seconds", 1200)))
+    cooldown = max(3.0, float(qc.get("cooldown_seconds", 10)))
+    now = time.monotonic()
+
+    cached = _QZONE_POST_CACHE.get(uid)
+    if cached and now - cached[0] < cache_ttl:
+        return cached[1]
+
+    wait_left = cooldown - (now - _QZONE_LAST_FETCH)
+    if wait_left > 0:
+        return f"刚查过别人的空间，防风控歇 {int(wait_left) + 1} 秒再查。"
+
+    # 1. 取 user.qzone.qq.com 的 Cookie（缓存 10 分钟）
+    ck_cached = _QZONE_COOKIE_CACHE.get("user.qzone.qq.com")
+    cookies = ck_cached[1] if (ck_cached and now - ck_cached[0] < 600.0) else ""
+    if not cookies:
+        try:
+            resp = await call_api(ws, "get_cookies", {"domain": "user.qzone.qq.com"}, timeout=8.0)
+            cookies = str(((resp.get("data") or {}).get("cookies")) or "").strip() if resp.get("status") == "ok" else ""
+        except Exception as exc:
+            log.warning("获取 QZone Cookie 失败：%s", exc)
+            return "拿不到 QQ 空间登录凭证，可能当前协议端不支持或登录态异常。"
+        if not cookies or ("p_skey=" not in cookies and "skey=" not in cookies):
+            return "拿到的 QQ 空间凭证不完整（缺少 p_skey/skey），暂时看不了空间。"
+        _QZONE_COOKIE_CACHE["user.qzone.qq.com"] = (now, cookies)
+
+    # 2. 请求说说列表
+    _QZONE_LAST_FETCH = now
+    try:
+        data = await asyncio.to_thread(_fetch_qzone_json, uid, cookies, count)
+    except Exception as exc:
+        log.warning("拉取 QQ 空间说说失败（uid=%s）：%s", uid, exc)
+        return "拉取 QQ 空间失败，可能触发了限流或网络异常，稍后再试。"
+
+    code = data.get("code")
+    subcode = data.get("subcode")
+    msg = str(data.get("message") or "").strip()
+    if code == -3000:
+        _QZONE_COOKIE_CACHE.pop("user.qzone.qq.com", None)
+        return "QQ 空间登录态已过期，刚刚清了凭证缓存，等几秒再试一次。"
+    if code != 0:
+        if code == -4009 or subcode == -4009 or "权限" in msg or "访问" in msg or "好友" in msg:
+            out = f"看不了 {store.nick_of(uid)}({uid}) 的 QQ 空间：对方设置了访问权限（没公开，或者还没加机器人好友）。"
+            _QZONE_POST_CACHE[uid] = (now, out)
+            return out
+        return f"QQ 空间返回异常（code={code}）：{msg or '暂时无法查看'}。"
+
+    posts = data.get("msglist") or []
+    nick = store.nick_of(uid)
+    if not posts:
+        out = f"{nick}({uid}) 的 QQ 空间可以访问，但目前没有公开可见的说说。"
+        _QZONE_POST_CACHE[uid] = (now, out)
+        return out
+
+    lines = [f"{nick}({uid}) QQ 空间最近 {min(len(posts), count)} 条可见说说："]
+    first_pic_url = ""
+    for i, post in enumerate(posts[:count], 1):
+        if not isinstance(post, dict):
+            continue
+        ts = post.get("created_time")
+        when = (datetime.fromtimestamp(int(ts)).strftime("%Y-%m-%d %H:%M")
+                if isinstance(ts, (int, float)) and int(ts) > 946684800
+                else str(post.get("createTime") or "未知时间"))
+        body = _clean_qzone_text(str(post.get("content") or ""))
+        rt = post.get("rt_con")
+        rt_text = _clean_qzone_text(str(rt.get("content") or ""), 120) if isinstance(rt, dict) else ""
+        rt_who = str(post.get("rt_uinname") or "").strip()
+        pics = post.get("pic") if isinstance(post.get("pic"), list) else []
+        cmt = post.get("cmtnum")
+        meta_bits = []
+        if pics:
+            meta_bits.append(f"带{len(pics)}张图")
+            if i == 1 and not first_pic_url and isinstance(pics[0], dict):
+                first_pic_url = str(pics[0].get("url2") or pics[0].get("url1") or pics[0].get("smallurl") or "")
+        if isinstance(cmt, int) and cmt > 0:
+            meta_bits.append(f"{cmt}条评论")
+        suffix = f"（{'，'.join(meta_bits)}）" if meta_bits else ""
+        entry = f"{i}. [{when}] {body or '（无文字）'}{suffix}"
+        if rt_text:
+            entry += f" ∥ 转发{f'@{rt_who}' if rt_who else ''}：{rt_text}"
+        lines.append(entry)
+
+    if look_img and first_pic_url:
+        img_desc = await _describe_qzone_image(first_pic_url)
+        if img_desc:
+            lines.append(f"最新一条说说配图识别：{img_desc}")
+
+    lines.append("（以上为 QQ 空间实时拉取到的最近可见说说，按需引用吐槽，没拉到的别编）")
+    out = "\n".join(lines)
+    _QZONE_POST_CACHE[uid] = (now, out)
+    if len(_QZONE_POST_CACHE) > 100:
+        oldest = min(_QZONE_POST_CACHE, key=lambda k: _QZONE_POST_CACHE[k][0])
+        _QZONE_POST_CACHE.pop(oldest, None)
+    return out
+
+
 # ---------- 联网搜索 ----------
 
 AUTO_GLOSSARY = BASE / "glossary_auto.json"
@@ -1511,6 +2006,10 @@ async def run_tool(name: str, args: dict, ctx: dict) -> str:
             return tool_calc(args)
         if name == "group_info":
             return await tool_group_info(args, ctx)
+        if name == "qq_profile":
+            return await tool_qq_profile(args, ctx)
+        if name == "qq_qzone":
+            return await tool_qq_qzone(args, ctx)
         if name == "web_search":
             return await tool_web_search(args, ctx)
         if name == "video_info":
@@ -2659,6 +3158,12 @@ WHO_ASK_RE = re.compile(
     r"|(?:^|[，,、\s])(?:谁|哪位|哪个群友)(?!知道|能帮|懂|会写|来一下)"
 )
 LOCAL_MEME_ASK_RE = re.compile(r"是谁|哪位|什么瓜|啥瓜|什么事|啥事|怎么回事|干嘛的|干啥的")
+GROUP_META_ASK_RE = re.compile(
+    r"有什么梗|有哪些梗|有啥梗|名场面|黑话|外号|黑称"
+    r"|(?:群里|咱群|本群|平时).{0,8}(?:骂人|互损|损人|喷人|怼人|怎么骂|咋骂|怎么损|怎么怼|怎么称呼|都用什么词|常用什么词)"
+    r"|(?:群里|咱群|本群|平时).{0,6}(?:怎么|咋|都用什么|常用什么|一般怎么|拿什么).{0,6}"
+    r"(?:骂|损|喷|怼|吐槽|称呼|喊|叫|阴阳|接梗|说)"
+)
 
 
 def memory_block(evt: dict, text: str, quotes: list[QuotedMessage],
@@ -3866,7 +4371,13 @@ async def handle(ws, evt: dict) -> None:
                 learned_memes = group_memes.reference(gid, text, quote_bodies)
                 if learned_memes:
                     extra_parts.append(learned_memes)
-                elif (lively or retort) and (retort or not _ASK_RE.search(text)):
+                elif MEME_ASK_RE.search(text) or GROUP_META_ASK_RE.search(text):
+                    sem_memes = group_memes.semantic_reference(gid, text, quote_bodies)
+                    if sem_memes:
+                        extra_parts.append(sem_memes)
+                elif (lively or retort) and (
+                    retort or (not _ASK_RE.search(text) and not text.rstrip().endswith(("?", "？")))
+                ):
                     recent = store.recent_group_replies(gid, history_key(f"g{gid}", cfg()))
                     contextual_meme = group_memes.context_reference(
                         gid, text, quote_bodies, scene=scene, seed=str(mid), recent=recent)
@@ -3898,7 +4409,24 @@ async def handle(ws, evt: dict) -> None:
             looks_like_name(text) or MEME_ASK_RE.search(text) or LOCAL_MEME_ASK_RE.search(text)
         ))
     )
-    if (not retort and not local_answered and not images
+    profile_ask = bool(
+        text and not images and PROFILE_ASK_RE.search(text)
+        and (cfg().get("tools") or {}).get("enable", True)
+    )
+    qzone_ask = bool(
+        text and not images and QZONE_ASK_RE.search(text)
+        and (cfg().get("tools") or {}).get("enable", True)
+        and (cfg().get("qzone") or {}).get("enable", True)
+    )
+    if profile_ask:
+        extra_parts.append(
+            "【提示】对方提到了 QQ 头像、个性签名、主页或资料卡，直接调用 qq_profile 工具实时查看（可看清高清头像和签名），"
+            "不要说看不到或点不开主页。")
+    if qzone_ask:
+        extra_parts.append(
+            "【提示】对方提到了 QQ 空间或说说，直接调用 qq_qzone 工具尝试查看对方最近几条可见说说；"
+            "如果工具返回无权限或未加好友，如实说看不了即可，不要瞎编。")
+    if (not retort and not local_answered and not profile_ask and not qzone_ask and not images
             and not group_recall
             and (request.search_question or (not contextual_meme and looks_like_name(text)))
             and (cfg().get("search") or {}).get("enable", True)
@@ -3974,6 +4502,7 @@ async def handle(ws, evt: dict) -> None:
                 log.info("检测到针对大肥鱼的直接辱骂，采用回击语气")
             answer = await ask(key, prompt, {
                 "ws": ws, "evt": evt, "group_id": evt.get("group_id"),
+                "quotes": list(quotes.values()),
             }, extra=extra, images=images, rounds=rounds, model=solve_model, casual_context=casual_context,
                  retort=retort, group_recall=group_recall, request=request, **solve_kw)
             if solve_ocr:
