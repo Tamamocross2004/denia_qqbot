@@ -591,7 +591,8 @@ def _overlap(hint: str, content: str) -> float:
 
 def memories_for(gid: int, uids: list[int] | None = None,
                  limit: int = 6, hint: str = "", include_memes: bool = True,
-                 *, related_only: bool = False, quoted: str = "") -> list[dict]:
+                 *, related_only: bool = False, quoted: str = "",
+                 all_people: bool = False) -> list[dict]:
     """取这个群和指定几个人的记忆。
 
     排序分三步：基础分（权重 × 类型系数）先粗排，再按这句话的**字面相关度**
@@ -603,7 +604,9 @@ def memories_for(gid: int, uids: list[int] | None = None,
     clauses, args = ["gid=?", _ACTIVE_MEMORY], [gid]
     if not include_memes:
         clauses.append("kind!='meme'")
-    if uids:
+    if all_people and related_only:
+        pass
+    elif uids:
         marks = ",".join("?" * len(uids))
         clauses.append(f"(uid=0 OR uid IN ({marks}))")
         args += uids
