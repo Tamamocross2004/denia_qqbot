@@ -109,17 +109,17 @@ def search_douyu_vods(
     ranked: list[tuple[float, int, dict]] = []
     seen: set[str] = set()
 
-    # 拉第 1 页综合/最新，保证既有热播高能片段又有近期新瓜
-    orders = [sort_type] if sort_type != 0 else [0, 1]
-    for st in orders:
+    # 拉第 1~2 页综合与热播，避免已学过的视频占满前排
+    orders = [(sort_type, 1), (sort_type, 2)] if sort_type != 0 else [(0, 1), (0, 2), (1, 1)]
+    for st, page in orders:
         url = (
             f"https://www.douyu.com/japi/search/api/searchVideo"
-            f"?kw={kw}&page=1&pageSize=20&filterType=0&sortType={st}"
+            f"?kw={kw}&page={page}&pageSize=20&filterType=0&sortType={st}"
         )
         try:
             data = _get_json(url, referer="https://www.douyu.com/")
         except Exception as exc:
-            print(f"[!] 斗鱼搜索异常 (sort={st})：{exc}")
+            print(f"[!] 斗鱼搜索异常 (sort={st}, p={page})：{exc}")
             continue
         for idx, row in enumerate((data.get("data") or {}).get("relateVideo") or []):
             hid = str(row.get("hashId") or "").strip()
@@ -135,7 +135,7 @@ def search_douyu_vods(
             owner = str(row.get("owner") or "").strip()
             views = _parse_count(row.get("viewCount"))
             secs = parse_duration(row.get("duration"))
-            score = math.log1p(dm) * (1.8 if st == 0 else 1.0) - idx * 0.06
+            score = math.log1p(dm) * (1.8 if st == 0 else 1.0) - (page - 1) * 0.4 - idx * 0.05
             info = {
                 "platform": "douyu",
                 "id": hid,

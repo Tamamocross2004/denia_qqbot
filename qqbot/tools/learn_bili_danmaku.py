@@ -433,6 +433,22 @@ def known_terms() -> set[str]:
                         terms.add(str(title).casefold())
         except Exception:
             pass
+    # 把 memory.db 里已保留/待确认的群梗词条也纳入去重集合，防止反复提炼出同一个词
+    mem_db = BASE / "memory.db"
+    if mem_db.is_file():
+        try:
+            with sqlite3.connect(f"file:{mem_db}?mode=ro", uri=True) as db:
+                for (content,) in db.execute(
+                    "SELECT m.content FROM memory m LEFT JOIN memory_review r ON r.memory_id=m.id "
+                    "WHERE m.kind='meme' AND (r.status IS NULL OR r.status='pending')"
+                ):
+                    head = str(content or "").split("：", 1)[0]
+                    for part in re.split(r"[、/／]", head):
+                        t = part.strip(" 「」“”")
+                        if t:
+                            terms.add(t.casefold())
+        except Exception:
+            pass
     return terms
 
 

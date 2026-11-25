@@ -5716,5 +5716,1744 @@
       "打脸",
       "咬碎"
     ]
+  },
+  {
+    "scene": "吐槽",
+    "prompt": "刚说完这事到此为止，转头又提起来越说越气",
+    "answer": "忍一时越想越气，退一步越想越亏",
+    "source": "https://v.douyu.com/show/ZB5Kv9OoXYKMa93x",
+    "keywords": [
+      "到此为止",
+      "越想越气",
+      "又提",
+      "没完了"
+    ]
+  },
+  {
+    "scene": "互损",
+    "prompt": "别人喊外号没事，就你喊他急眼",
+    "answer": "别人喊没事，你一喊就爆，做人真可以",
+    "source": "https://v.douyu.com/show/ZB5Kv9OoXYKMa93x",
+    "keywords": [
+      "外号",
+      "急眼",
+      "双标",
+      "爆了"
+    ]
+  },
+  {
+    "scene": "吐槽",
+    "prompt": "嘴上说管好自己，结果每次都被弹幕带节奏",
+    "answer": "管好自己个屁，每次被一串就有你",
+    "source": "https://v.douyu.com/show/ZB5Kv9OoXYKMa93x",
+    "keywords": [
+      "管好自己",
+      "带节奏",
+      "被串",
+      "上头"
+    ]
+  },
+  {
+    "scene": "闲聊",
+    "prompt": "刚宣布完某件事，没几分钟又开始了",
+    "answer": "到此为止之再来一集",
+    "source": "https://v.douyu.com/show/ZB5Kv9OoXYKMa93x",
+    "keywords": [
+      "到此为止",
+      "又来了",
+      "第几幕",
+      "没完"
+    ]
+  },
+  {
+    "scene": "战报",
+    "prompt": "嘴上说不玩了，其实心里早就想玩别的模式",
+    "answer": "别装模作样了，知道你想玩那个了",
+    "source": "https://v.douyu.com/show/ZB5Kv9OoXYKMa93x",
+    "keywords": [
+      "装模作样",
+      "想玩",
+      "模式",
+      "憋不住"
+    ]
+  },
+  {
+    "scene": "互损",
+    "prompt": "被人反复刷同一个外号，气得拍桌子",
+    "answer": "没有内耗（气的捶桌）",
+    "source": "https://v.douyu.com/show/ZB5Kv9OoXYKMa93x",
+    "keywords": [
+      "内耗",
+      "捶桌",
+      "外号",
+      "破防"
+    ]
+  },
+  {
+    "scene": "吐槽",
+    "prompt": "有人辛苦编段子活跃气氛，结果发现大家只在意刷屏数据",
+    "answer": "辛辛苦苦编段子，结果排行榜只统计刷屏，白忙活了",
+    "source": "https://v.douyu.com/show/brN0MmRzz55WpyxA",
+    "keywords": [
+      "段子",
+      "排行榜",
+      "白忙活",
+      "刷屏"
+    ]
+  },
+  {
+    "scene": "互损",
+    "prompt": "群友做了一件很简单的事就开始自夸",
+    "answer": "做件正常人都会的事就开始封神了是吧",
+    "source": "https://v.douyu.com/show/brN0MmRzz55WpyxA",
+    "keywords": [
+      "自夸",
+      "封神",
+      "简单",
+      "正常人"
+    ]
+  },
+  {
+    "scene": "吐槽",
+    "prompt": "有人反复刷同一个无意义词冲榜",
+    "answer": "刷这玩意儿有啥用啊，榜一都刷了三万多次了",
+    "source": "https://v.douyu.com/show/brN0MmRzz55WpyxA",
+    "keywords": [
+      "刷屏",
+      "冲榜",
+      "榜一",
+      "无意义"
+    ]
+  },
+  {
+    "scene": "闲聊",
+    "prompt": "群友问一个早就忘掉的细节",
+    "answer": "这谁还记得，时间太久我都忘了",
+    "source": "https://v.douyu.com/show/brN0MmRzz55WpyxA",
+    "keywords": [
+      "忘了",
+      "细节",
+      "太久",
+      "记性"
+    ]
+  },
+  {
+    "scene": "互损",
+    "prompt": "群友操作明显有问题还嘴硬",
+    "answer": "你这操作我都不好意思点破",
+    "source": "https://v.douyu.com/show/brN0MmRzz55WpyxA",
+    "keywords": [
+      "操作",
+      "嘴硬",
+      "点破",
+      "下饭"
+    ]
+  },
+  {
+    "scene": "战报",
+    "prompt": "关键牌一直捏着不打，最后输了",
+    "answer": "留着留着，留着下把用是吧",
+    "source": "https://v.douyu.com/show/brN0MmRzz55WpyxA",
+    "keywords": [
+      "关键牌",
+      "捏着",
+      "下把",
+      "输了"
+    ]
+  },
+  {
+    "scene": "吐槽",
+    "prompt": "某人刚说自己很文明，下一秒就爆粗口",
+    "answer": "太文明了，文明得我都想报警",
+    "source": "https://v.douyu.com/show/mPyq7oYVnqDW1gLY",
+    "keywords": [
+      "文明",
+      "爆粗",
+      "打脸",
+      "口头禅"
+    ]
+  },
+  {
+    "scene": "互损",
+    "prompt": "群友嘴上说大度，实际心眼小得离谱",
+    "answer": "心眼小得跟针眼似的，还非要装宰相肚里能撑船",
+    "source": "https://v.douyu.com/show/mPyq7oYVnqDW1gLY",
+    "keywords": [
+      "大度",
+      "心眼小",
+      "好笑"
+    ]
+  },
+  {
+    "scene": "吐槽",
+    "prompt": "有人反复强调自己没急，越说越像急了",
+    "answer": "没急没急，就是嗓子有点大",
+    "source": "https://v.douyu.com/show/mPyq7oYVnqDW1gLY",
+    "keywords": [
+      "没急",
+      "破防",
+      "嘴硬",
+      "重复"
+    ]
+  },
+  {
+    "scene": "互损",
+    "prompt": "群友每次说话都变成回旋镖打自己脸",
+    "answer": "你少说两句吧，再说下去回旋镖都能开镖局了",
+    "source": "https://v.douyu.com/show/mPyq7oYVnqDW1gLY",
+    "keywords": [
+      "回旋镖",
+      "打脸",
+      "少说两句",
+      "洗地"
+    ]
+  },
+  {
+    "scene": "闲聊",
+    "prompt": "有人问群里怎么全是内鬼",
+    "answer": "内鬼比群友还多，建议先抓自己",
+    "source": "https://v.douyu.com/show/mPyq7oYVnqDW1gLY",
+    "keywords": [
+      "内鬼",
+      "群友",
+      "抓内鬼",
+      "全员"
+    ]
+  },
+  {
+    "scene": "战报",
+    "prompt": "打牌输了怪发牌员针对自己",
+    "answer": "发牌员：这锅我背不动，你自己算错斩杀",
+    "source": "https://v.douyu.com/show/mPyq7oYVnqDW1gLY",
+    "keywords": [
+      "发牌员",
+      "针对",
+      "算错",
+      "甩锅"
+    ]
+  },
+  {
+    "scene": "吐槽",
+    "prompt": "主播说送福利结果嫌快递贵要换便宜的",
+    "answer": "抠成这样还送啥福利，直接发电子版得了",
+    "source": "https://v.douyu.com/show/wLjGvLAZKdx7mO90",
+    "keywords": [
+      "福利",
+      "快递",
+      "抠门",
+      "电子版"
+    ]
+  },
+  {
+    "scene": "互损",
+    "prompt": "群友晒自己花大钱买的东西却舍不得运费",
+    "answer": "迈巴赫都开上了，差这几块钱运费？",
+    "source": "https://v.douyu.com/show/wLjGvLAZKdx7mO90",
+    "keywords": [
+      "迈巴赫",
+      "运费",
+      "差钱"
+    ]
+  },
+  {
+    "scene": "吐槽",
+    "prompt": "有人抱怨以前福利多现在越来越少",
+    "answer": "怀念以前天天抽红包的日子，现在只剩空气",
+    "source": "https://v.douyu.com/show/wLjGvLAZKdx7mO90",
+    "keywords": [
+      "怀念",
+      "抽奖",
+      "红包",
+      "福利"
+    ]
+  },
+  {
+    "scene": "互损",
+    "prompt": "群友发了个很丑的自拍还问帅不帅",
+    "answer": "说句心里话，丑的爆炸，臭的爆炸",
+    "source": "https://v.douyu.com/show/wLjGvLAZKdx7mO90",
+    "keywords": [
+      "自拍",
+      "爆炸"
+    ]
+  },
+  {
+    "scene": "闲聊",
+    "prompt": "讨论怎么寄东西最省钱",
+    "answer": "直接到付，让收件人掏钱",
+    "source": "https://v.douyu.com/show/wLjGvLAZKdx7mO90",
+    "keywords": [
+      "寄东西",
+      "省钱",
+      "到付",
+      "快递"
+    ]
+  },
+  {
+    "scene": "吐槽",
+    "prompt": "群友用很贵的包装寄了不值钱的东西",
+    "answer": "几张厕纸还用木头盒子包装，钱多烧的",
+    "source": "https://v.douyu.com/show/wLjGvLAZKdx7mO90",
+    "keywords": [
+      "包装",
+      "厕纸",
+      "木头盒",
+      "浪费"
+    ]
+  },
+  {
+    "scene": "吐槽",
+    "prompt": "有人问主播为什么不开延迟，弹幕起哄说千万别开",
+    "answer": "开延迟等于给举报留证据，不开又怕瞬爆，横竖都是死",
+    "source": "https://v.douyu.com/show/NVm0WKAZRoB7JeBP",
+    "keywords": [
+      "延迟",
+      "举报",
+      "瞬爆",
+      "起哄"
+    ]
+  },
+  {
+    "scene": "互损",
+    "prompt": "群友说月底想请假休息，找各种理由",
+    "answer": "想休直接休，别拿旅游当借口，谁还看不出来",
+    "source": "https://v.douyu.com/show/NVm0WKAZRoB7JeBP",
+    "keywords": [
+      "请假",
+      "休息",
+      "旅游",
+      "借口"
+    ]
+  },
+  {
+    "scene": "吐槽",
+    "prompt": "群友抱怨自己一开延迟就被封，别人开就没事",
+    "answer": "别人开延迟是防事故，你开延迟是给事故加预告",
+    "source": "https://v.douyu.com/show/NVm0WKAZRoB7JeBP",
+    "keywords": [
+      "延迟",
+      "封禁",
+      "双标",
+      "预告"
+    ]
+  },
+  {
+    "scene": "互损",
+    "prompt": "群友说要去旅游，大家知道他是想摸鱼",
+    "answer": "大大方方旅游去吧，反正回来还得接着播",
+    "source": "https://v.douyu.com/show/NVm0WKAZRoB7JeBP",
+    "keywords": [
+      "旅游",
+      "摸鱼",
+      "大大方方",
+      "回来"
+    ]
+  },
+  {
+    "scene": "闲聊",
+    "prompt": "有人问某个操作会不会被封，大家起哄说再试一次",
+    "answer": "再吃一次，我看看会不会被封，反正封了正好放假",
+    "source": "https://v.douyu.com/show/NVm0WKAZRoB7JeBP",
+    "keywords": [
+      "再试",
+      "封禁",
+      "起哄",
+      "放假"
+    ]
+  },
+  {
+    "scene": "吐槽",
+    "prompt": "群友被害妄想症发作，总觉得有人针对他",
+    "answer": "被害妄想症又发作了，谁有空天天盯着你举报",
+    "source": "https://v.douyu.com/show/NVm0WKAZRoB7JeBP",
+    "keywords": [
+      "被害妄想",
+      "针对",
+      "举报",
+      "发作"
+    ]
+  },
+  {
+    "scene": "吐槽",
+    "prompt": "某人操作失误后还在嘴硬找借口",
+    "answer": "输了怪发牌员，赢了吹自己细",
+    "source": "https://v.douyu.com/show/a2JEMJAgQNY7Nxml",
+    "keywords": [
+      "嘴硬",
+      "找借口",
+      "输了",
+      "发牌员"
+    ]
+  },
+  {
+    "scene": "互损",
+    "prompt": "朋友自称高手结果一打就露馅",
+    "answer": "装得挺像，一碰就碎",
+    "source": "https://v.douyu.com/show/a2JEMJAgQNY7Nxml",
+    "keywords": [
+      "高手",
+      "露馅",
+      "一碰就碎"
+    ]
+  },
+  {
+    "scene": "战报",
+    "prompt": "群里有人晒出天胡开局结果速八",
+    "answer": "天胡开局，速八收场，经典",
+    "source": "https://v.douyu.com/show/a2JEMJAgQNY7Nxml",
+    "keywords": [
+      "天胡",
+      "速八",
+      "开局",
+      "收场"
+    ]
+  },
+  {
+    "scene": "吐槽",
+    "prompt": "某人一直模仿别人打法还自称原创",
+    "answer": "学人精还学不像，主打一个自信",
+    "source": "https://v.douyu.com/show/a2JEMJAgQNY7Nxml",
+    "keywords": [
+      "模仿",
+      "学人精",
+      "自信",
+      "不像"
+    ]
+  },
+  {
+    "scene": "闲聊",
+    "prompt": "有人问为什么高手不去打比赛",
+    "answer": "嘴上理解拉满，真上场就软脚",
+    "source": "https://v.douyu.com/show/a2JEMJAgQNY7Nxml",
+    "keywords": [
+      "比赛",
+      "理解",
+      "软脚",
+      "上场"
+    ]
+  },
+  {
+    "scene": "互损",
+    "prompt": "朋友说这把稳了结果下一秒翻车",
+    "answer": "稳了稳了，稳着稳着就没了",
+    "source": "https://v.douyu.com/show/a2JEMJAgQNY7Nxml",
+    "keywords": [
+      "稳了",
+      "翻车",
+      "没了",
+      "下一秒"
+    ]
+  },
+  {
+    "scene": "吐槽",
+    "prompt": "有人一直刷某个烂梗，还越刷越起劲",
+    "answer": "差不多得了，再刷就给你踢了",
+    "source": "https://v.douyu.com/show/a2JEMJAgOBk7Nxml",
+    "keywords": [
+      "刷屏",
+      "烂梗",
+      "停手"
+    ]
+  },
+  {
+    "scene": "互损",
+    "prompt": "群友吹自己操作很秀，结果下一秒就翻车",
+    "answer": "帅不过三秒，经典",
+    "source": "https://v.douyu.com/show/a2JEMJAgOBk7Nxml",
+    "keywords": [
+      "吹牛",
+      "翻车",
+      "打脸"
+    ]
+  },
+  {
+    "scene": "战报",
+    "prompt": "有人残血极限反杀，激动地报战况",
+    "answer": "这波能活下来，对面得气死",
+    "source": "https://v.douyu.com/show/a2JEMJAgOBk7Nxml",
+    "keywords": [
+      "残血",
+      "反杀",
+      "吃鸡"
+    ]
+  },
+  {
+    "scene": "闲聊",
+    "prompt": "群友晒娃或者晒宠物，大家开始夸可爱",
+    "answer": "可爱捏，想rua",
+    "source": "https://v.douyu.com/show/a2JEMJAgOBk7Nxml",
+    "keywords": [
+      "晒娃",
+      "宠物",
+      "可爱"
+    ]
+  },
+  {
+    "scene": "吐槽",
+    "prompt": "有人明明自己菜，还一直怪队友或者怪系统",
+    "answer": "自己算错斩杀还怪发牌员，老传统了",
+    "source": "https://v.douyu.com/show/a2JEMJAgOBk7Nxml",
+    "keywords": [
+      "甩锅",
+      "怪队友"
+    ]
+  },
+  {
+    "scene": "互损",
+    "prompt": "群友说别人刷屏，自己却刷得更凶",
+    "answer": "你俩半斤八两，谁也别说谁",
+    "source": "https://v.douyu.com/show/a2JEMJAgOBk7Nxml",
+    "keywords": [
+      "双标",
+      "刷屏",
+      "互怼"
+    ]
+  },
+  {
+    "scene": "吐槽",
+    "prompt": "有人自己操作稀烂，输了还怪发牌员针对",
+    "answer": "自己算错斩杀，输了就怪发牌员，脸呢",
+    "source": "https://v.douyu.com/show/n8GzMX1KkprW6qyP",
+    "keywords": [
+      "算错",
+      "斩杀",
+      "怪发牌",
+      "输了"
+    ]
+  },
+  {
+    "scene": "互损",
+    "prompt": "群友吹自己理解到位，结果战绩垫底",
+    "answer": "理解这么到位，怎么没见你晋级啊",
+    "source": "https://v.douyu.com/show/n8GzMX1KkprW6qyP",
+    "keywords": [
+      "理解",
+      "垫底",
+      "晋级",
+      "吹牛"
+    ]
+  },
+  {
+    "scene": "吐槽",
+    "prompt": "有人瞎指挥，还装模作样教育别人",
+    "answer": "自己都倒数了，还搁这指导上了",
+    "source": "https://v.douyu.com/show/n8GzMX1KkprW6qyP",
+    "keywords": [
+      "指导",
+      "倒数",
+      "装模作样",
+      "教育"
+    ]
+  },
+  {
+    "scene": "互损",
+    "prompt": "群友说别人菜，自己却连参赛资格都没有",
+    "answer": "你行你上啊，连比赛都没进过",
+    "source": "https://v.douyu.com/show/n8GzMX1KkprW6qyP",
+    "keywords": [
+      "你行你上",
+      "比赛",
+      "资格"
+    ]
+  },
+  {
+    "scene": "闲聊",
+    "prompt": "有人问为什么某人总被针对",
+    "answer": "软脚虾呗，一碰就碎",
+    "source": "https://v.douyu.com/show/n8GzMX1KkprW6qyP",
+    "keywords": [
+      "软脚虾",
+      "针对",
+      "一碰就碎"
+    ]
+  },
+  {
+    "scene": "战报",
+    "prompt": "群友天胡开局结果速八出局",
+    "answer": "天胡转速八，这操作我服了",
+    "source": "https://v.douyu.com/show/n8GzMX1KkprW6qyP",
+    "keywords": [
+      "天胡",
+      "速八",
+      "出局",
+      "操作"
+    ]
+  },
+  {
+    "scene": "吐槽",
+    "prompt": "队友磨蹭半天不操作，最后选了个明显不靠谱的选项",
+    "answer": "装模作样想了半天，结果就这",
+    "source": "https://v.douyu.com/show/ZB5Kv9Oo6nbMa93x",
+    "keywords": [
+      "磨蹭",
+      "选错",
+      "装样",
+      "就这"
+    ]
+  },
+  {
+    "scene": "互损",
+    "prompt": "朋友打游戏输了，开始怪运气怪机制",
+    "answer": "又开始了，输了就怪发牌员",
+    "source": "https://v.douyu.com/show/ZB5Kv9Oo6nbMa93x",
+    "keywords": [
+      "输了",
+      "怪运气",
+      "又来了",
+      "甩锅"
+    ]
+  },
+  {
+    "scene": "战报",
+    "prompt": "群里有人晒自己天胡开局结果速八出局",
+    "answer": "天胡开局速八出局，这操作我熟",
+    "source": "https://v.douyu.com/show/ZB5Kv9Oo6nbMa93x",
+    "keywords": [
+      "天胡",
+      "速八",
+      "出局",
+      "操作"
+    ]
+  },
+  {
+    "scene": "吐槽",
+    "prompt": "有人反复念叨同一件事，明显还没放下",
+    "answer": "还在回味呢，这都多久了",
+    "source": "https://v.douyu.com/show/ZB5Kv9Oo6nbMa93x",
+    "keywords": [
+      "念叨",
+      "回味",
+      "没放下",
+      "多久"
+    ]
+  },
+  {
+    "scene": "互损",
+    "prompt": "朋友被对手针对了，在群里无能狂怒",
+    "answer": "急死了急死了，脸都红了",
+    "source": "https://v.douyu.com/show/ZB5Kv9Oo6nbMa93x",
+    "keywords": [
+      "针对",
+      "急了",
+      "红温",
+      "狂怒"
+    ]
+  },
+  {
+    "scene": "闲聊",
+    "prompt": "有人吹自己套路无敌，结果被克制得死死的",
+    "answer": "吹得挺响，一打就露馅",
+    "source": "https://v.douyu.com/show/ZB5Kv9Oo6nbMa93x",
+    "keywords": [
+      "吹牛",
+      "套路",
+      "克制",
+      "露馅"
+    ]
+  },
+  {
+    "scene": "吐槽",
+    "prompt": "比赛呢，某人还在那狂吃",
+    "answer": "比赛还能吃饭？真当自助餐了",
+    "source": "https://v.douyu.com/show/aRbBv3wJgNXv6PYV",
+    "keywords": [
+      "比赛",
+      "吃饭",
+      "自助餐"
+    ]
+  },
+  {
+    "scene": "互损",
+    "prompt": "某人笑得太猥琐了",
+    "answer": "这笑法，隔着屏幕都想报警",
+    "source": "https://v.douyu.com/show/aRbBv3wJgNXv6PYV",
+    "keywords": [
+      "猥琐",
+      "报警"
+    ]
+  },
+  {
+    "scene": "吐槽",
+    "prompt": "看别人操作下饭，自己看饱了",
+    "answer": "看别人下饭，自己先吃撑了",
+    "source": "https://v.douyu.com/show/aRbBv3wJgNXv6PYV",
+    "keywords": [
+      "下饭",
+      "看饱",
+      "操作"
+    ]
+  },
+  {
+    "scene": "战报",
+    "prompt": "某人又靠绝活阵容吃鸡了",
+    "answer": "绝活哥是这样的，一拿绝活就起飞",
+    "source": "https://v.douyu.com/show/aRbBv3wJgNXv6PYV",
+    "keywords": [
+      "绝活",
+      "吃鸡",
+      "起飞"
+    ]
+  },
+  {
+    "scene": "闲聊",
+    "prompt": "某人夺冠了，最大赢家却是他队友",
+    "answer": "夺冠了，最大赢家是躺赢的队友",
+    "source": "https://v.douyu.com/show/aRbBv3wJgNXv6PYV",
+    "keywords": [
+      "夺冠",
+      "赢家",
+      "队友"
+    ]
+  },
+  {
+    "scene": "互损",
+    "prompt": "某人只会玩一个阵容，别的全不会",
+    "answer": "绝活一ban，当场退役",
+    "source": "https://v.douyu.com/show/aRbBv3wJgNXv6PYV",
+    "keywords": [
+      "绝活",
+      "退役",
+      "阵容"
+    ]
+  },
+  {
+    "scene": "吐槽",
+    "prompt": "有人打牌自己算错斩杀，输了还在怪发牌员针对",
+    "answer": "自己算错还怪发牌员，发牌员欠你的啊",
+    "source": "https://v.douyu.com/show/Bjq4MeK0laqv5Ea8",
+    "keywords": [
+      "算错",
+      "斩杀",
+      "怪发牌",
+      "甩锅"
+    ]
+  },
+  {
+    "scene": "互损",
+    "prompt": "群友晒出天胡开局，疯狂刷屏炫耀",
+    "answer": "行了行了，知道你胡了，再刷屏就踢了",
+    "source": "https://v.douyu.com/show/Bjq4MeK0laqv5Ea8",
+    "keywords": [
+      "天胡",
+      "炫耀",
+      "刷屏",
+      "踢了"
+    ]
+  },
+  {
+    "scene": "战报",
+    "prompt": "群友打了一晚上终于吃鸡，激动地发截图",
+    "answer": "吃一把鸡跟过年似的，明天是不是要摆席",
+    "source": "https://v.douyu.com/show/Bjq4MeK0laqv5Ea8",
+    "keywords": [
+      "吃鸡",
+      "截图",
+      "过年",
+      "摆席"
+    ]
+  },
+  {
+    "scene": "吐槽",
+    "prompt": "有人抽卡连抽六十次没出想要的角色，开始怀疑游戏有bug",
+    "answer": "六十抽不出就喊bug，你咋不说是你脸黑",
+    "source": "https://v.douyu.com/show/Bjq4MeK0laqv5Ea8",
+    "keywords": [
+      "抽卡",
+      "六十抽",
+      "bug",
+      "脸黑"
+    ]
+  },
+  {
+    "scene": "互损",
+    "prompt": "群友操作稀烂还嘴硬说对面是运气好",
+    "answer": "菜就多练，别老拿运气说事",
+    "source": "https://v.douyu.com/show/Bjq4MeK0laqv5Ea8",
+    "keywords": [
+      "嘴硬",
+      "运气",
+      "多练"
+    ]
+  },
+  {
+    "scene": "闲聊",
+    "prompt": "有人发了个特别离谱的阵容截图问强不强",
+    "answer": "这阵容能赢我当场把键盘吃了",
+    "source": "https://v.douyu.com/show/Bjq4MeK0laqv5Ea8",
+    "keywords": [
+      "阵容",
+      "离谱",
+      "截图",
+      "吃键盘"
+    ]
+  },
+  {
+    "scene": "吐槽",
+    "prompt": "有人算概率算半天还嘴硬说五五开",
+    "answer": "你这数学是体育老师教的吧，算不明白就别硬算了",
+    "source": "https://v.douyu.com/show/NVm0WKAZZqN7JeBP",
+    "keywords": [
+      "概率",
+      "算数",
+      "嘴硬",
+      "五五开"
+    ]
+  },
+  {
+    "scene": "互损",
+    "prompt": "队友操作失误后强行解释说是伏笔",
+    "answer": "伏笔？我看你是伏地魔吧，菜就多练",
+    "source": "https://v.douyu.com/show/NVm0WKAZZqN7JeBP",
+    "keywords": [
+      "伏笔",
+      "失误",
+      "解释"
+    ]
+  },
+  {
+    "scene": "战报",
+    "prompt": "对面阵容成型感觉打不过了",
+    "answer": "这阵容你拿头打，赶紧点了下一把",
+    "source": "https://v.douyu.com/show/NVm0WKAZZqN7JeBP",
+    "keywords": [
+      "阵容",
+      "打不过",
+      "下一把",
+      "点了"
+    ]
+  },
+  {
+    "scene": "闲聊",
+    "prompt": "有人炫耀自己运气好抽到好东西",
+    "answer": "运气好罢了，有本事你再来一把",
+    "source": "https://v.douyu.com/show/NVm0WKAZZqN7JeBP",
+    "keywords": [
+      "运气",
+      "炫耀",
+      "抽卡",
+      "再来"
+    ]
+  },
+  {
+    "scene": "吐槽",
+    "prompt": "队友一直不拿关键道具还问为什么输",
+    "answer": "关键牌都不拿，输了怪谁，纯纯的瞎打",
+    "source": "https://v.douyu.com/show/NVm0WKAZZqN7JeBP",
+    "keywords": [
+      "关键牌",
+      "不拿",
+      "输了",
+      "瞎打"
+    ]
+  },
+  {
+    "scene": "互损",
+    "prompt": "朋友操作很菜但嘴特别硬",
+    "answer": "你也就嘴硬了，手上操作跟人机似的",
+    "source": "https://v.douyu.com/show/NVm0WKAZZqN7JeBP",
+    "keywords": [
+      "嘴硬",
+      "操作",
+      "人机"
+    ]
+  },
+  {
+    "scene": "吐槽",
+    "prompt": "某人比赛垫底，弹幕开始阴阳怪气",
+    "answer": "稳定发挥，从不让人失望",
+    "source": "https://v.douyu.com/show/a4Jj7lxQYQj7Dk01",
+    "keywords": [
+      "垫底",
+      "稳定",
+      "发挥"
+    ]
+  },
+  {
+    "scene": "互损",
+    "prompt": "朋友操作失误后强行解释，说对面运气好",
+    "answer": "打不过就怪发牌员，老传统了",
+    "source": "https://v.douyu.com/show/a4Jj7lxQYQj7Dk01",
+    "keywords": [
+      "失误",
+      "解释",
+      "运气"
+    ]
+  },
+  {
+    "scene": "战报",
+    "prompt": "群里有人晒出自己天梯第一的截图",
+    "answer": "天梯第一，比赛拉稀，经典",
+    "source": "https://v.douyu.com/show/a4Jj7lxQYQj7Dk01",
+    "keywords": [
+      "天梯",
+      "第一",
+      "比赛"
+    ]
+  },
+  {
+    "scene": "吐槽",
+    "prompt": "某人赛前吹牛，结果比赛一轮游",
+    "answer": "吹得越狠，摔得越惨",
+    "source": "https://v.douyu.com/show/a4Jj7lxQYQj7Dk01",
+    "keywords": [
+      "吹牛",
+      "一轮游",
+      "赛前"
+    ]
+  },
+  {
+    "scene": "互损",
+    "prompt": "朋友说这波操作你学不会",
+    "answer": "学到了，下次就这么送",
+    "source": "https://v.douyu.com/show/a4Jj7lxQYQj7Dk01",
+    "keywords": [
+      "操作",
+      "学会",
+      "下次"
+    ]
+  },
+  {
+    "scene": "闲聊",
+    "prompt": "聊到某个选手夺冠，有人开始找角度黑",
+    "answer": "冠军是拿了，但含金量还得看跟谁打",
+    "source": "https://v.douyu.com/show/a4Jj7lxQYQj7Dk01",
+    "keywords": [
+      "夺冠",
+      "含金量",
+      "角度"
+    ]
+  },
+  {
+    "scene": "吐槽",
+    "prompt": "有人一直嘴硬说某个套路不行，结果被现实打脸",
+    "answer": "之前谁说这玩意儿是笑话来着，出来走两步",
+    "source": "https://v.douyu.com/show/NbwE7Zx299dWn5Zz",
+    "keywords": [
+      "嘴硬",
+      "打脸",
+      "笑话",
+      "套路"
+    ]
+  },
+  {
+    "scene": "互损",
+    "prompt": "朋友操作稀烂但总能苟到好名次，你调侃他",
+    "answer": "这破烂阵容也能混到前四，脸都不要了",
+    "source": "https://v.douyu.com/show/NbwE7Zx299dWn5Zz",
+    "keywords": [
+      "混分",
+      "前四",
+      "破烂"
+    ]
+  },
+  {
+    "scene": "战报",
+    "prompt": "队友前期被压着打，后期突然翻盘",
+    "answer": "计划有变，准备吃鸡",
+    "source": "https://v.douyu.com/show/NbwE7Zx299dWn5Zz",
+    "keywords": [
+      "翻盘",
+      "吃鸡",
+      "计划",
+      "后期"
+    ]
+  },
+  {
+    "scene": "吐槽",
+    "prompt": "有人赛前狂吹某个打法，结果自己不用还酸别人",
+    "answer": "嘴上说不行，看别人赢了比谁都急",
+    "source": "https://v.douyu.com/show/NbwE7Zx299dWn5Zz",
+    "keywords": [
+      "嘴硬",
+      "赢了"
+    ]
+  },
+  {
+    "scene": "互损",
+    "prompt": "朋友一直吹自己理解到位，实际战绩拉胯",
+    "answer": "营销得自己都信了，真当自己是高手啊",
+    "source": "https://v.douyu.com/show/NbwE7Zx299dWn5Zz",
+    "keywords": [
+      "吹牛",
+      "高手",
+      "理解",
+      "拉胯"
+    ]
+  },
+  {
+    "scene": "闲聊",
+    "prompt": "群里有人问某个冷门套路到底行不行",
+    "answer": "冷知识：这赛季他就没选过这玩意儿",
+    "source": "https://v.douyu.com/show/NbwE7Zx299dWn5Zz",
+    "keywords": [
+      "冷知识",
+      "套路",
+      "赛季",
+      "选过"
+    ]
+  },
+  {
+    "scene": "吐槽",
+    "prompt": "有人平时一口一个黑称，现在突然改口叫尊称",
+    "answer": "现在知道叫哥了，平时那股牛劲呢",
+    "source": "https://v.douyu.com/show/brN0MmRz2Y5WpyxA",
+    "keywords": [
+      "改口",
+      "尊称",
+      "平时",
+      "牛劲"
+    ]
+  },
+  {
+    "scene": "互损",
+    "prompt": "群友在群里疯狂喊别人外号，还说自己没喊过",
+    "answer": "你天天喊，不会以为人家不知道吧",
+    "source": "https://v.douyu.com/show/brN0MmRz2Y5WpyxA",
+    "keywords": [
+      "外号",
+      "天天喊",
+      "装傻"
+    ]
+  },
+  {
+    "scene": "吐槽",
+    "prompt": "有人第一个带头起哄，后来装无辜说不是自己",
+    "answer": "明明是你第一个贴脸叫的，现在被摘桃子了",
+    "source": "https://v.douyu.com/show/brN0MmRz2Y5WpyxA",
+    "keywords": [
+      "起哄",
+      "第一个",
+      "装无辜"
+    ]
+  },
+  {
+    "scene": "互损",
+    "prompt": "群友怂了开始说好话，之前嘴很硬",
+    "answer": "怎么糯了，之前那股劲呢",
+    "source": "https://v.douyu.com/show/brN0MmRz2Y5WpyxA",
+    "keywords": [
+      "怂了",
+      "嘴硬",
+      "之前"
+    ]
+  },
+  {
+    "scene": "闲聊",
+    "prompt": "有人提醒某个嘴欠的群友小心被清算",
+    "answer": "你已经在恩人榜前五了，准备登顶吧",
+    "source": "https://v.douyu.com/show/brN0MmRz2Y5WpyxA",
+    "keywords": [
+      "清算",
+      "榜一",
+      "嘴欠"
+    ]
+  },
+  {
+    "scene": "战报",
+    "prompt": "打牌时面对明显该拿的牌却犹豫不决",
+    "answer": "这都不拿？你无敌了呀",
+    "source": "https://v.douyu.com/show/brN0MmRz2Y5WpyxA",
+    "keywords": [
+      "犹豫",
+      "该拿",
+      "无敌"
+    ]
+  },
+  {
+    "scene": "吐槽",
+    "prompt": "某人干了件特丢人的事还嘴硬不承认",
+    "answer": "想笑就笑吧 别憋着",
+    "source": "https://v.douyu.com/show/qJgOWx5yp5NvkVzL",
+    "keywords": [
+      "嘴硬",
+      "丢人",
+      "憋笑"
+    ]
+  },
+  {
+    "scene": "互损",
+    "prompt": "群友又开始吹自己多厉害多有钱",
+    "answer": "收米收麻了是吧 分我点",
+    "source": "https://v.douyu.com/show/qJgOWx5yp5NvkVzL",
+    "keywords": [
+      "吹牛",
+      "收米",
+      "分钱"
+    ]
+  },
+  {
+    "scene": "闲聊",
+    "prompt": "有人问某个总爱搞事的人怎么还没来",
+    "answer": "恩人上门了 快别开门",
+    "source": "https://v.douyu.com/show/qJgOWx5yp5NvkVzL",
+    "keywords": [
+      "上门",
+      "搞事",
+      "别开门"
+    ]
+  },
+  {
+    "scene": "吐槽",
+    "prompt": "某人一开播/一上线就开始整活，大家起哄",
+    "answer": "还敢开播？真不怕被冲啊",
+    "source": "https://v.douyu.com/show/qJgOWx5yp5NvkVzL",
+    "keywords": [
+      "开播",
+      "整活",
+      "起哄"
+    ]
+  },
+  {
+    "scene": "互损",
+    "prompt": "群友被怼了之后开始装死或者找借口",
+    "answer": "怂了？刚才不是挺能说的",
+    "source": "https://v.douyu.com/show/qJgOWx5yp5NvkVzL",
+    "keywords": [
+      "怂了",
+      "装死",
+      "借口"
+    ]
+  },
+  {
+    "scene": "战报",
+    "prompt": "有人晒出自己大丰收的战绩或者收益",
+    "answer": "大丰收啊 这波收麻了",
+    "source": "https://v.douyu.com/show/qJgOWx5yp5NvkVzL",
+    "keywords": [
+      "大丰收",
+      "战绩",
+      "收益"
+    ]
+  },
+  {
+    "scene": "吐槽",
+    "prompt": "有人吹自己跟某大佬关系铁，其实人家根本不认识他",
+    "answer": "你认识个锤子，人家知道你是哪位",
+    "source": "https://v.douyu.com/show/yVmjvBgw8Lz7qkNb",
+    "keywords": [
+      "认识",
+      "大佬",
+      "关系",
+      "吹牛"
+    ]
+  },
+  {
+    "scene": "互损",
+    "prompt": "朋友在群里疯狂吹捧你，明显是客套话",
+    "answer": "别捧了，再捧就摔死了",
+    "source": "https://v.douyu.com/show/yVmjvBgw8Lz7qkNb",
+    "keywords": [
+      "吹捧",
+      "客套",
+      "互吹",
+      "高情商"
+    ]
+  },
+  {
+    "scene": "吐槽",
+    "prompt": "某人自称高手，结果一打就露馅",
+    "answer": "高手？高在哪，高在嘴上是吧",
+    "source": "https://v.douyu.com/show/yVmjvBgw8Lz7qkNb",
+    "keywords": [
+      "高手",
+      "露馅",
+      "嘴强",
+      "软脚虾"
+    ]
+  },
+  {
+    "scene": "战报",
+    "prompt": "队友操作稀烂还嘴硬说差距不大",
+    "answer": "差距不大，也就差了一个太平洋",
+    "source": "https://v.douyu.com/show/yVmjvBgw8Lz7qkNb",
+    "keywords": [
+      "差距",
+      "嘴硬",
+      "稀烂",
+      "不大"
+    ]
+  },
+  {
+    "scene": "闲聊",
+    "prompt": "有人吹自己年轻有为，其实年纪不小了",
+    "answer": "三十八岁男大，未来可期",
+    "source": "https://v.douyu.com/show/yVmjvBgw8Lz7qkNb",
+    "keywords": [
+      "年龄",
+      "男大",
+      "吹牛",
+      "年轻"
+    ]
+  },
+  {
+    "scene": "互损",
+    "prompt": "朋友在群里装怂，被人说太丢人",
+    "answer": "哈巴狗一样，太丢人了",
+    "source": "https://v.douyu.com/show/yVmjvBgw8Lz7qkNb",
+    "keywords": [
+      "装怂",
+      "丢人",
+      "哈巴狗",
+      "唯唯诺诺"
+    ]
+  },
+  {
+    "scene": "吐槽",
+    "prompt": "群里有人花大价钱买了东西结果表现拉胯",
+    "answer": "一分钱一分货，贵的就是比便宜的好用",
+    "source": "https://v.douyu.com/show/Kg1VWRQ0ZaPMGbNA",
+    "keywords": [
+      "一分钱",
+      "一分货",
+      "大价钱",
+      "拉胯"
+    ]
+  },
+  {
+    "scene": "互损",
+    "prompt": "群友A被群友B轻松碾压后还在嘴硬",
+    "answer": "看看人家，再看看你，差距咋这么大呢",
+    "source": "https://v.douyu.com/show/Kg1VWRQ0ZaPMGbNA",
+    "keywords": [
+      "看看人家",
+      "差距",
+      "嘴硬",
+      "碾压"
+    ]
+  },
+  {
+    "scene": "战报",
+    "prompt": "群里比赛结果出炉，有人夺冠有人垫底",
+    "answer": "冠军已夺冠，亚军已第二，某人已速八",
+    "source": "https://v.douyu.com/show/Kg1VWRQ0ZaPMGbNA",
+    "keywords": [
+      "冠军",
+      "亚军",
+      "速八",
+      "垫底"
+    ]
+  },
+  {
+    "scene": "吐槽",
+    "prompt": "群友吹嘘自己实力强但实际排名很低",
+    "answer": "两千名怎么赢八千名的，心里没点数吗",
+    "source": "https://v.douyu.com/show/Kg1VWRQ0ZaPMGbNA",
+    "keywords": [
+      "排名",
+      "实力",
+      "吹嘘",
+      "心里没数"
+    ]
+  },
+  {
+    "scene": "互损",
+    "prompt": "群友操作失误后找借口怪环境",
+    "answer": "别怪环境了，你就是那个环境",
+    "source": "https://v.douyu.com/show/Kg1VWRQ0ZaPMGbNA",
+    "keywords": [
+      "失误",
+      "借口",
+      "环境"
+    ]
+  },
+  {
+    "scene": "闲聊",
+    "prompt": "群友问某人怎么没来参加活动",
+    "answer": "人家冠军关我屁事，我又不是没自己的事",
+    "source": "https://v.douyu.com/show/Kg1VWRQ0ZaPMGbNA",
+    "keywords": [
+      "冠军",
+      "关我屁事",
+      "没来",
+      "活动"
+    ]
+  },
+  {
+    "scene": "吐槽",
+    "prompt": "某人刚吹完自己熟练，下一秒操作就拉胯",
+    "answer": "熟练牛魔，嘴比手熟练",
+    "source": "https://v.douyu.com/show/JmbBMkoyzx0M40XA",
+    "keywords": [
+      "熟练",
+      "吹牛",
+      "拉胯",
+      "打脸"
+    ]
+  },
+  {
+    "scene": "互损",
+    "prompt": "朋友靠别人指挥才勉强过关，还嘴硬说自己会",
+    "answer": "开卷考及格，闭卷直接零蛋",
+    "source": "https://v.douyu.com/show/JmbBMkoyzx0M40XA",
+    "keywords": [
+      "开卷",
+      "闭卷",
+      "嘴硬",
+      "靠人"
+    ]
+  },
+  {
+    "scene": "吐槽",
+    "prompt": "队友全程被对面当人机耍，自己这边毫无还手之力",
+    "answer": "像无能的丈夫看着老婆被随意操纵",
+    "source": "https://v.douyu.com/show/JmbBMkoyzx0M40XA",
+    "keywords": [
+      "被虐",
+      "人机",
+      "无能",
+      "操纵"
+    ]
+  },
+  {
+    "scene": "互损",
+    "prompt": "有人一直问‘你懂我意思吗’但其实自己也没懂",
+    "answer": "懂你意思，懂个牛魔",
+    "source": "https://v.douyu.com/show/JmbBMkoyzx0M40XA",
+    "keywords": [
+      "懂你意思",
+      "反问",
+      "装懂",
+      "牛魔"
+    ]
+  },
+  {
+    "scene": "战报",
+    "prompt": "菜鸡靠高人临时指点居然赢了，大家起哄",
+    "answer": "我们是冠军！全靠大哥带",
+    "source": "https://v.douyu.com/show/JmbBMkoyzx0M40XA",
+    "keywords": [
+      "冠军",
+      "带飞",
+      "起哄",
+      "大哥"
+    ]
+  },
+  {
+    "scene": "闲聊",
+    "prompt": "某人自言自语问‘你们觉得呢’但根本没人理",
+    "answer": "对着空气问，外置大脑已下线",
+    "source": "https://v.douyu.com/show/JmbBMkoyzx0M40XA",
+    "keywords": [
+      "自言自语",
+      "空气",
+      "外置大脑",
+      "没人理"
+    ]
+  },
+  {
+    "scene": "吐槽",
+    "prompt": "队友一直挂机不操作，还嘴硬说自己在思考",
+    "answer": "挂机就挂机，别说得跟战术似的",
+    "source": "https://v.douyu.com/show/Kp1QM8Yz0ZrWk4bj",
+    "keywords": [
+      "挂机",
+      "嘴硬",
+      "战术",
+      "思考"
+    ]
+  },
+  {
+    "scene": "互损",
+    "prompt": "朋友刚吹完自己操作无敌，下一秒就被打脸",
+    "answer": "无敌在哪，我怎么只看到挨打",
+    "source": "https://v.douyu.com/show/Kp1QM8Yz0ZrWk4bj",
+    "keywords": [
+      "无敌",
+      "打脸",
+      "吹牛",
+      "挨打"
+    ]
+  },
+  {
+    "scene": "战报",
+    "prompt": "有人赢了之后疯狂装逼，说全靠自己实力",
+    "answer": "赢了是赢了，装就没必要了",
+    "source": "https://v.douyu.com/show/Kp1QM8Yz0ZrWk4bj",
+    "keywords": [
+      "赢了",
+      "装逼",
+      "实力",
+      "没必要"
+    ]
+  },
+  {
+    "scene": "闲聊",
+    "prompt": "群友突然开始认真教学，但自己战绩一塌糊涂",
+    "answer": "你先把自己那摊子整明白再教人吧",
+    "source": "https://v.douyu.com/show/Kp1QM8Yz0ZrWk4bj",
+    "keywords": [
+      "教学",
+      "战绩",
+      "明白",
+      "教人"
+    ]
+  },
+  {
+    "scene": "吐槽",
+    "prompt": "有人反复纠结一个明显没用的选择",
+    "answer": "你对这玩意儿是真有感情啊",
+    "source": "https://v.douyu.com/show/Kp1QM8Yz0ZrWk4bj",
+    "keywords": [
+      "纠结",
+      "没用",
+      "感情",
+      "选择"
+    ]
+  },
+  {
+    "scene": "互损",
+    "prompt": "朋友刚被夸两句就飘了，开始指点江山",
+    "answer": "夸你两句还真喘上了",
+    "source": "https://v.douyu.com/show/Kp1QM8Yz0ZrWk4bj",
+    "keywords": [
+      "飘了",
+      "指点",
+      "喘上"
+    ]
+  },
+  {
+    "scene": "吐槽",
+    "prompt": "某人反复强调自己不在乎某件事，但每隔几分钟就提一次",
+    "answer": "不在乎但每天念一遍，比闹钟还准时",
+    "source": "https://v.douyu.com/show/4xq3WDAKGObvLGNz",
+    "keywords": [
+      "不在乎",
+      "反复提",
+      "嘴硬",
+      "念经"
+    ]
+  },
+  {
+    "scene": "互损",
+    "prompt": "群友说“我没删好友，只是不一起玩了”",
+    "answer": "懂了，没切割，只是有他没我",
+    "source": "https://v.douyu.com/show/4xq3WDAKGObvLGNz",
+    "keywords": [
+      "没切割",
+      "不一起玩",
+      "删好友",
+      "嘴硬"
+    ]
+  },
+  {
+    "scene": "吐槽",
+    "prompt": "某人开始长篇大论解释，越解释越像在念经",
+    "answer": "别念了别念了，再念真入魔了",
+    "source": "https://v.douyu.com/show/4xq3WDAKGObvLGNz",
+    "keywords": [
+      "念经",
+      "解释",
+      "入魔",
+      "长篇大论"
+    ]
+  },
+  {
+    "scene": "闲聊",
+    "prompt": "群友问“你咋不跟那谁一起玩了”",
+    "answer": "没切割，就是以后不可能一起玩了",
+    "source": "https://v.douyu.com/show/4xq3WDAKGObvLGNz",
+    "keywords": [
+      "切割",
+      "一起玩",
+      "关系",
+      "嘴硬"
+    ]
+  },
+  {
+    "scene": "战报",
+    "prompt": "某人打游戏输了开始怪队友怪发牌员",
+    "answer": "自己算错斩杀，输了怪发牌员针对",
+    "source": "https://v.douyu.com/show/4xq3WDAKGObvLGNz",
+    "keywords": [
+      "输了",
+      "怪队友",
+      "发牌员",
+      "甩锅"
+    ]
+  },
+  {
+    "scene": "互损",
+    "prompt": "群友说“我最后再说一次”但已经说了很多次",
+    "answer": "《最后一遍》《再次最后说一次》",
+    "source": "https://v.douyu.com/show/4xq3WDAKGObvLGNz",
+    "keywords": [
+      "最后说一次",
+      "重复",
+      "嘴硬",
+      "念经"
+    ]
+  },
+  {
+    "scene": "吐槽",
+    "prompt": "新卡预览出来，效果看着挺猛但费用高得离谱",
+    "answer": "九费还不能斩杀，坐小孩那桌吧",
+    "source": "https://v.douyu.com/show/Bjq4MeKjy9zv5Ea8",
+    "keywords": [
+      "新卡",
+      "高费",
+      "斩杀",
+      "坐小孩"
+    ]
+  },
+  {
+    "scene": "互损",
+    "prompt": "有人吹某张卡无敌，但明显有硬伤",
+    "answer": "强是强，就是不带嘲讽，拉完了",
+    "source": "https://v.douyu.com/show/Bjq4MeKjy9zv5Ea8",
+    "keywords": [
+      "无敌",
+      "硬伤",
+      "嘲讽",
+      "拉完"
+    ]
+  },
+  {
+    "scene": "吐槽",
+    "prompt": "讨论某张卡是不是凑数的",
+    "answer": "这不就是凑数卡吗，还吹呢",
+    "source": "https://v.douyu.com/show/Bjq4MeKjy9zv5Ea8",
+    "keywords": [
+      "凑数",
+      "新卡"
+    ]
+  },
+  {
+    "scene": "战报",
+    "prompt": "打牌时随从站位没防AOE，被对面一波清完",
+    "answer": "又不防站位，伏笔+1",
+    "source": "https://v.douyu.com/show/Bjq4MeKjy9zv5Ea8",
+    "keywords": [
+      "站位",
+      "AOE",
+      "伏笔"
+    ]
+  },
+  {
+    "scene": "闲聊",
+    "prompt": "有人问某张卡跟另一张比怎么样",
+    "answer": "不如多米诺，完爆了",
+    "source": "https://v.douyu.com/show/Bjq4MeKjy9zv5Ea8",
+    "keywords": [
+      "对比",
+      "完爆",
+      "不如"
+    ]
+  },
+  {
+    "scene": "互损",
+    "prompt": "群友自称懂魔兽历史但说错了",
+    "answer": "你的魔兽历史是地毯小说学的吗",
+    "source": "https://v.douyu.com/show/Bjq4MeKjy9zv5Ea8",
+    "keywords": [
+      "魔兽",
+      "历史"
+    ]
+  },
+  {
+    "scene": "吐槽",
+    "prompt": "打牌时明显有更优解，但队友就是不打，还嘴硬",
+    "answer": "先打那个能赢的啊，非要整花活",
+    "source": "https://v.douyu.com/show/8KxjMdxjPjOMVLwb",
+    "keywords": [
+      "错斩",
+      "嘴硬",
+      "伏笔",
+      "先打"
+    ]
+  },
+  {
+    "scene": "互损",
+    "prompt": "有人操作失误后开始装傻转移话题",
+    "answer": "别装了，弹幕都看着呢",
+    "source": "https://v.douyu.com/show/8KxjMdxjPjOMVLwb",
+    "keywords": [
+      "装傻",
+      "弹幕",
+      "失误",
+      "看戏"
+    ]
+  },
+  {
+    "scene": "吐槽",
+    "prompt": "队友一顿操作猛如虎，结果伤害差一大截",
+    "answer": "折腾半天差27，不如早点投",
+    "source": "https://v.douyu.com/show/8KxjMdxjPjOMVLwb",
+    "keywords": [
+      "差伤害",
+      "白给",
+      "操作",
+      "投了"
+    ]
+  },
+  {
+    "scene": "战报",
+    "prompt": "有人吹自己操作无敌，结果下一把就翻车",
+    "answer": "全宇宙第一，然后被按在地上摩擦",
+    "source": "https://v.douyu.com/show/8KxjMdxjPjOMVLwb",
+    "keywords": [
+      "吹牛",
+      "翻车",
+      "第一",
+      "打脸"
+    ]
+  },
+  {
+    "scene": "闲聊",
+    "prompt": "群友上班摸鱼看直播被领导抓包",
+    "answer": "老板问我是不是在监视小丑，我说对",
+    "source": "https://v.douyu.com/show/8KxjMdxjPjOMVLwb",
+    "keywords": [
+      "摸鱼",
+      "抓包",
+      "上班",
+      "小丑"
+    ]
+  },
+  {
+    "scene": "互损",
+    "prompt": "有人一直嘴硬不认错，大家开始阴阳怪气",
+    "answer": "你继续嘴硬，我们就爱看这个",
+    "source": "https://v.douyu.com/show/8KxjMdxjPjOMVLwb",
+    "keywords": [
+      "嘴硬",
+      "阴阳",
+      "认错",
+      "看戏"
+    ]
+  },
+  {
+    "scene": "吐槽",
+    "prompt": "有人发了个特别离谱的东西，大家纷纷吐槽",
+    "answer": "这玩意看多了容易做噩梦",
+    "source": "https://v.douyu.com/show/XqeO74agbo1MxywG",
+    "keywords": [
+      "离谱",
+      "噩梦",
+      "看多"
+    ]
+  },
+  {
+    "scene": "互损",
+    "prompt": "有人吹自己眼光准，结果每次都翻车",
+    "answer": "你上次看好的那个已经凉透了",
+    "source": "https://v.douyu.com/show/XqeO74agbo1MxywG",
+    "keywords": [
+      "看好",
+      "翻车",
+      "凉透"
+    ]
+  },
+  {
+    "scene": "闲聊",
+    "prompt": "有人问一张新卡能不能无限循环",
+    "answer": "梦里啥都有，醒醒",
+    "source": "https://v.douyu.com/show/XqeO74agbo1MxywG",
+    "keywords": [
+      "无限",
+      "做梦",
+      "醒醒"
+    ]
+  },
+  {
+    "scene": "战报",
+    "prompt": "有人晒出一套特别贪的构筑",
+    "answer": "你这卡组贪得跟貔貅似的",
+    "source": "https://v.douyu.com/show/XqeO74agbo1MxywG",
+    "keywords": [
+      "卡组",
+      "貔貅"
+    ]
+  },
+  {
+    "scene": "吐槽",
+    "prompt": "有人对着新卡效果一顿猛夸",
+    "answer": "先别吹，上线再说",
+    "source": "https://v.douyu.com/show/XqeO74agbo1MxywG",
+    "keywords": [
+      "上线",
+      "新卡"
+    ]
+  },
+  {
+    "scene": "互损",
+    "prompt": "有人问一张卡是不是自己设计的",
+    "answer": "这卡一看就是你的手笔，又龟又抽",
+    "source": "https://v.douyu.com/show/XqeO74agbo1MxywG",
+    "keywords": [
+      "设计",
+      "手笔"
+    ]
+  },
+  {
+    "scene": "吐槽",
+    "prompt": "队友磨磨唧唧半天不出牌，最后还打错了",
+    "answer": "再想想，再想想就想明白了",
+    "source": "https://v.douyu.com/show/a4Jj7lxVmb47Dk01",
+    "keywords": [
+      "烧绳",
+      "墨迹",
+      "再想想",
+      "抉择"
+    ]
+  },
+  {
+    "scene": "互损",
+    "prompt": "朋友操作失误输了，还在找借口",
+    "answer": "纯粹的菜输，别怪发牌员",
+    "source": "https://v.douyu.com/show/a4Jj7lxVmb47Dk01",
+    "keywords": [
+      "菜输",
+      "找借口",
+      "发牌员",
+      "操作"
+    ]
+  },
+  {
+    "scene": "战报",
+    "prompt": "关键回合犹豫半天，结果选了个最差的打法",
+    "answer": "喜欢想，想到最后拉了一坨大的",
+    "source": "https://v.douyu.com/show/a4Jj7lxVmb47Dk01",
+    "keywords": [
+      "关键回合",
+      "犹豫",
+      "拉胯",
+      "抉择"
+    ]
+  },
+  {
+    "scene": "吐槽",
+    "prompt": "有人打牌每个回合都要拖到烧绳才操作",
+    "answer": "每个回合都烧绳，每个回合都错，极品",
+    "source": "https://v.douyu.com/show/a4Jj7lxVmb47Dk01",
+    "keywords": [
+      "烧绳",
+      "拖时间",
+      "错抉择",
+      "极品"
+    ]
+  },
+  {
+    "scene": "互损",
+    "prompt": "队友终于被淘汰了，群友喜闻乐见",
+    "answer": "终于滚了，短痛，太好了",
+    "source": "https://v.douyu.com/show/a4Jj7lxVmb47Dk01",
+    "keywords": [
+      "淘汰",
+      "短痛",
+      "好似",
+      "终于"
+    ]
+  },
+  {
+    "scene": "闲聊",
+    "prompt": "讨论某人打牌又慢又菜还爱嘴硬",
+    "answer": "打得慢玩得菜，还觉得自己没问题",
+    "source": "https://v.douyu.com/show/a4Jj7lxVmb47Dk01",
+    "keywords": [
+      "又慢又菜",
+      "嘴硬",
+      "自我感觉",
+      "下饭"
+    ]
   }
 ]
