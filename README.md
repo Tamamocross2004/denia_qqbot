@@ -1,2028 +1,374 @@
 # DeepSeek × QQ 机器人
 
-链路：`QQ 客户端 → NapCat（QQ 协议端）→ OneBot v11 反向 WS → bot.py → DeepSeek API`
+基于 **OneBot v11 反向 WebSocket** 接入的本地化 QQ 群聊机器人，当前主力人设为「**大肥鱼**」（接地气、爱吃瓜、嘴毒护短的熟人网友）。集成多模态识图与以图搜图、B 站视频解析与本地语音转写、SQLite 持久记忆 + 本地 ONNX 语义检索、群聊风格与群梗自学习、QQ 主页/空间查看、联网搜索、每日早报、本地语音合成与双协议端掉线自愈。
 
-本机 QQ 装在 `D:\QQ.exe`（9.9.36-53644），NapCat 已按这个路径配好并验证过能启动。
-
-## 目录
-
+```text
+QQ 客户端 (D:\QQ.exe)
+  └─▶ 协议端：SnowLuma（默认） / NapCat（备用）
+        └─▶ OneBot v11 反向 WS (ws://127.0.0.1:8080)
+              └─▶ qqbot/bot.py（核心调度）
+                    ├─▶ DeepSeek API（主对话 / 解题 / 联网搜索 / 视觉降级）
+                    ├─▶ 独立视觉 API（可选，如 Gemini 3 Flash，支持自动降级与 429 冷却）
+                    ├─▶ 两级以图搜图（SauceNAO + trace.moe → SerpAPI Google Lens → IQDB）
+                    ├─▶ 本地能力：SQLite 记忆 + ONNX bge-small-zh 语义检索 + faster-whisper 转写
+                    └─▶ 语音服务：edge-tts 或本地 GPT-SoVITS (127.0.0.1:9880)
 ```
+
+---
+
+## 目录结构
+
+```text
 deepseek/
-├── start-all.bat          日常一键启动（SnowLuma + Bot + 看门狗）；加参数 napcat 走老路径
-├── start-snowluma.bat     只切协议端：停 NapCat、重开 bot 的 QQ、起 SnowLuma
-├── stop-snowluma.bat      反向操作：停 SnowLuma，交还给 NapCat
-├── start-watchdog.bat     只看门狗（单独跑时用）
-├── bin/uv.exe             装依赖用的 uv（pip 在这台机器上连不通索引）
-├── snowluma/              协议端（2026-10-26 起默认），111M，不入库
-│   ├── launch.ps1         切到 SnowLuma 的全部动作（杀 NapCat -> 重开 QQ -> 起 node）
-│   ├── config/            onebot.json 里 wsClients 指向 bot 的 8080
-│   ├── logs/              webui 密码、控制台输出、每日日志
-│   └── node.exe           自带 Node 24，不用另装
-├── napcat/                NapCat 4.18.41（备用路径）
-│   ├── run.bat            ← 启动协议端（写死 D:\QQ.exe）
-│   ├── config/            OneBot11 配置，登录成功后才会生成
-│   └── cache/qrcode.png   登录二维码
-└── qqbot/
-    ├── bot.py             主程序
-    ├── store.py           持久记忆（SQLite）
-    ├── memory.db          记忆库，首次运行自动生成
-    ├── mailer.py          掉线通知发信（SMTP）
-    ├── notify.json        SMTP 账号/授权码/收件人（不入库，set_mail.py 生成）
-    ├── video.py          看群友发的视频（抓链接 → 元数据 → 音频转写）
-    ├── lore.json          她认识的人 + 世界名词
-    ├── voicelines.json    官方语音台词库（写人设时的语感参照，不注入）
-    ├── relations.json     人物关系网
-    ├── config.json        模型 / 触发方式 / 人设 / 白名单
-    ├── .env               ← 填 DEEPSEEK_API_KEY
-    ├── start.bat          ← 启动服务
-    └── tools/
-        ├── check_api.py      验证 key 与模型可用
-        ├── setup_napcat.py   把反向 WS 注入 NapCat 配置
-        ├── selftest.py       链路自检
-        ├── qr_big.py         放大二维码
-        ├── watchdog.py       掉线太久就自动重启 NapCat
-        ├── persona_ab.py     人设 A/B 对照（改人设前先跑）
-        ├── set_mail.py       配置掉线通知邮箱
-        └── set_napcat_password.py  把 QQ 密码写成 MD5 填进 run.bat（回退登录）
+├── start-all.bat             日常一键启动（Bot + 看门狗 + SnowLuma）；传参数 napcat 走老路径
+├── start-snowluma.bat        单独切到 SnowLuma（停 NapCat → 重开 bot QQ → 起 SnowLuma）
+├── stop-snowluma.bat         停 SnowLuma 并解除看门狗暂停
+├── start-watchdog.bat        单独启动协议端看门狗
+├── start-voice.bat           启动本地 GPT-SoVITS 语音服务（CUDA，127.0.0.1:9880）
+├── bin/uv.exe                离线/代理环境下装依赖用的 uv
+├── snowluma/                 默认协议端（自带 Node 24，不入库）
+│   ├── launch.ps1            切到 SnowLuma 的启动脚本
+│   ├── config/               onebot.json（wsClients 指向 127.0.0.1:8080）
+│   └── logs/                 WebUI 一次性密码、运行日志
+├── napcat/                   备用协议端 NapCat 4.18.41
+│   ├── run.bat               启动 NapCat（默认指定 D:\QQ.exe）
+│   ├── config/               OneBot11 配置（首次登录后生成）
+│   └── cache/qrcode.png      登录二维码
+├── tts/                      本地 GPT-SoVITS v2 语音推理环境（Python 3.10 + 静态 ffmpeg）
+└── qqbot/                    机器人主工程
+    ├── bot.py                主程序（WS 服务、路由、多模态、工具调用、日报、心跳告警）
+    ├── store.py              SQLite 持久层（memory.db：消息/档案/记忆/对话/视频/风格/群梗）
+    ├── semantic.py           本地 ONNX 语义检索（bge-small-zh-v1.5，补充字面召回盲区）
+    ├── image_search.py       两级以图搜图（SauceNAO / trace.moe / SerpAPI Lens / IQDB）
+    ├── video.py              视频链接解析、元数据/热评拉取与 faster-whisper 音频转写
+    ├── dialogue_style.py     按场景学习本群接话习惯与防串味过滤
+    ├── group_memes.py        群内黑话、固定句式与串子话术自动提取与匹配
+    ├── persona.py            人设拼装与 {spicy} 档位渲染
+    ├── mailer.py             掉线告警与二维码邮件推送（SMTP）
+    ├── config.example.json   配置模板（复制为 config.json 后填写群号/白名单）
+    ├── .env.example          环境变量模板（复制为 .env 后填各类 API Key）
+    ├── spicy.json            串子/嘴毒力度分档模板（0–100）
+    ├── style_examples.json   泛化活人接话示例库（含 B 站/斗鱼弹幕离线提炼）
+    ├── glossary.json         手写群内黑话词典（高优先级）
+    ├── glossary_auto.json    联网搜索自动沉淀词典（上限 200 条）
+    ├── memes.db              6792 条公开梗库（由 tools/fetch_memes.py 拉取，不入库）
+    ├── memory.db             SQLite 运行记忆库（自动生成，不入库）
+    ├── models/               本地 ONNX 模型目录（bge-small-zh-v1.5，不入库）
+    ├── stickers/             本地表情包素材目录（按情绪分子目录）
+    ├── 记忆管理.bat           打开本地 WPF 记忆/群梗审核与管理桌面窗口
+    ├── start.bat             单独启动 Bot
+    ├── lore.json / relations.json / voicelines.json   早期角色人设档案与关系网（留档）
+    └── tools/                运维、学习与自测工具集（见文末工具清单）
 ```
 
-## 首次配置
+---
 
-**0. 准备本地配置**
+## 快速开始
 
-仓库里没有 `.env` 和 `config.json`——前者是密钥，后者含真实群号。都从示例复制：
+### 1. 准备本地配置与密钥
+
+仓库不包含 `.env`、`config.json` 和 `notify.json`。首次部署从示例文件复制：
 
 ```bash
 cd D:/code/deepseek/qqbot
-cp .env.example .env                  # 填 DEEPSEEK_API_KEY
-cp config.example.json config.json    # 填 trigger.groups / private_whitelist / daily.group
+cp .env.example .env
+cp config.example.json config.json
 ```
 
-`config.json` 里最要紧的三个字段：
+#### 配置 `qqbot/.env`
 
-| 字段 | 填什么 |
-|---|---|
-| `trigger.groups` | 允许她说话的群号，如 `[123456789]`；留空 = 所有群 |
-| `trigger.private_whitelist` | 允许私聊的 QQ 号；留空 = 谁都能撩 |
-| `daily.group` | 日报发到哪个群 |
+`.env` 的加载优先级**高于系统环境变量**，修改后需**重启 Bot 窗口**生效：
 
-**1. 确认 Key 可用**
+```env
+# 必填：DeepSeek 主接口（对话、解题、联网搜索、视觉降级）
+DEEPSEEK_API_KEY=sk-your-deepseek-key
 
-先验一下 key：
+# 可选：独立视觉模型接口密钥（配合 config.json 的 vision.base_url 使用，如 Google Gemini）
+VISION_API_KEY=your-vision-api-key
+
+# 可选：SauceNAO 以图搜图（二创/Pixiv/Danbooru，免费账号 100 次/天，强烈推荐）
+SAUCENAO_API_KEY=your-saucenao-key
+
+# 可选：SerpAPI Google Lens 全网以图搜图（仅在 SauceNAO 未命中时兜底，免费版 250 次/月）
+SERPAPI_API_KEY=your-serpapi-key
+```
+
+#### 配置 `qqbot/config.json` 必改项
+
+`config.json` 支持**按文件 mtime 热重载**，保存后无需重启：
+
+| 字段 | 说明 |
+| :--- | :--- |
+| `trigger.groups` | 允许响应的 QQ 群号列表，如 `[123456789]`；留空 = 所有群 |
+| `trigger.private_whitelist` | 允许私聊的 QQ 号列表；留空 = 不限 |
+| `daily.group` | 每日定时早报发送的目标群号 |
+
+#### 验证 DeepSeek Key
 
 ```bash
 cd D:/code/deepseek/qqbot
 .venv/Scripts/python.exe tools/check_api.py
 ```
 
-看到「key 有效，可用模型：deepseek-flash, deepseek-v4-pro」就对了。
-（注意：`.env` 的优先级高于系统环境变量，系统里那个旧的 `DEEPSEEK_API_KEY` 不会覆盖它。）
+#### （可选）拉取公开梗库
 
-**2. 首次扫码登录**
-
-双击 `napcat/run.bat`（管理员权限）。终端会打出二维码，用**小号**扫码。
-
-> 终端二维码显示不全就打开 `napcat/cache/qrcode.png`，或运行
-> `qqbot\.venv\Scripts\python.exe qqbot\tools\qr_big.py` 生成 588px 大图。
-
-扫过一次之后就不用了——`run.bat` 里有一行快速登录：
-
-```bat
-set "NAPCAT_QUICK_ACCOUNT=100000000"
+```bash
+qqbot/.venv/Scripts/python.exe qqbot/tools/fetch_memes.py
 ```
 
-把 `100000000` 换成你的小号 QQ。**这一行只能是数字**——bat 里写中文注释都会让 cmd 解析错位，更别说变量值了（见「已知坑」）。
+### 2. 日常启动
 
-NapCat 读到这个环境变量就会拿本机保存的凭证直接登录，不再出二维码。改号只改这一行。
+- **推荐（默认 SnowLuma）**：直接双击仓库根目录的 `start-all.bat`，会依次拉起 **QQ Bot**、**Watchdog（看门狗）** 与 **SnowLuma 协议端**。
+  - 若 QQ 弹出登录界面，使用 **Bot 小号**扫码登录。
+  - 打开 SnowLuma WebUI `http://127.0.0.1:5099`（密码见 `snowluma/logs/webui-credentials.txt`）→ Processes 页 → 仅对 profile 为 `qqbot-client` 的那个 QQ 进程点 `load`（**切勿挂到自己主号的 QQ 进程**）。
+  - 看到 `qqbot/logs/bot.log` 出现 `已连接` + `已登录账号`，即代表链路就绪。
+- **备用（NapCat）**：命令行运行 `start-all.bat napcat`。首次用 NapCat 扫码登录后，运行 `qqbot/.venv/Scripts/python.exe qqbot/tools/setup_napcat.py` 注入反向 WS 地址并重启 NapCat。
+- **仅重启 Bot**：直接关掉 `QQ Bot` 窗口后重开 `qqbot/start.bat` 即可，**不要碰 SnowLuma 窗口**（SnowLuma 会每 5 秒自动重连）。
 
-**凭证会过期**（换 IP、QQ 大版本更新、清过数据目录都会失效）。失效时 NapCat 日志会打「快速登录失败，未找到该 QQ 历史登录记录」，然后自动回落到二维码，**不会登错号**。
+---
 
-⚠️ 千万别把这行改成主号。NapCat 一旦登录主号，你电脑上正在用的客户端当场被踢下线。
+## 核心功能详解
 
-**3. 注入反向 WS**
+### 1. 人设、群聊风格学习与接梗体系
 
-登录成功后，另开窗口：
+- **当前人设与攻击性分档（`persona.py` + `spicy.json`）**
+  - 人设正文在 `config.json` 的 `system_prompt` 中，使用 `{spicy}` 占位符按 `persona.spicy`（0–100）动态注入对应档位文案（四档：≤20 / ≤45 / ≤70 / >70）。
+  - 针对群内损友互喷设有**反击模式（retort）**；同时保留硬边界（求助、低落情绪、排查故障、查资料时收起阴阳怪气）。
+  - `persona.history_scope` 用于隔离不同时期人设的对话历史（切换大版本人设时改这个字段即可避免旧语气污染）。
+  - 改人设前可用 `tools/persona_ab.py` 做多场景 A/B 对照。
+- **群聊接话风格学习（`dialogue_style.py` + `style_examples.json`）**
+  - 自动按 6 类场景（`闲聊` / `互损` / `战报` / `吐槽` / `求助` / `低落`）归纳本群常用接话习惯，并结合泛化接话库 `style_examples.json` 注入风格参考（只借节奏不抄原话）。
+  - 群友引用大肥鱼的回复并发送「`这句留着`」或「`这句对味`」，可直接把该回复收录为风格示例。
+  - 支持离线从 B 站/斗鱼录播高能弹幕中学习去主播化的通用活人接话套路：
+    - `tools/learn_bili_danmaku.py`（B 站弹幕 + 热评 + 可选音频时间轴对齐）
+    - `tools/learn_douyu_vod.py`（斗鱼录播多页搜索 + 原版房间弹幕）
+- **四层接梗体系**
+  1. **近期群聊背景**：缓存每群最近消息作为当次上下文背景（过滤指令消息，避免串味）。
+  2. **手写与自动词典**：`glossary.json`（手写高优）与 `glossary_auto.json`（联网搜索高相关度结果自动沉淀，上限 200 条）。
+  3. **群内自学习黑话与定型文（`group_memes.py`）**：后台定期从群聊提炼黑话、外号、固定反串句式（如 `虚假的XX，真正的XX`）与接梗用法，进入「待确认」队列，可通过桌面 GUI 审核入库。
+  4. **公开梗库（`memes.db`）**：6792 条公开网络梗（整理自 `dsh-memewiki`），带触发闸门防误撞，问出处时追加 `origin` 字段。
+
+---
+
+### 2. 持久记忆与本地语义检索
+
+所有持久化数据存在单文件 SQLite 数据库 `qqbot/memory.db`（`store.py`），包含：
+
+| 表名 | 作用 |
+| :--- | :--- |
+| `msg` / `memory_cursor` | 每群保留最近 40 条原文当重启缓冲，记录记忆提炼游标 |
+| `person` | 群友档案（`uid` 主键，改名时旧昵称进 `aka`，检索新旧名均命中） |
+| `memory` | 提炼的长期记忆（`person` / `event` / `meme`），内容里用 `@{uid}` 占位，渲染时自动替换成当前昵称；按 `权重 × 类型系数` 排序淘汰（梗降权，防压过人事） |
+| `turn` | 会话级对话历史，重启后无缝衔接，支持按 `persona.history_scope` 隔离 |
+| `video` | B 站视频 ASR 转写缓存，同一视频不重复转写 |
+| `style_message` / `style_profile` | 群聊风格学习原始语料与分场景画像 |
+| `group_meme` | 按群学习的黑话/句式卡片（含来源、纠错与审核状态） |
+
+- **本地 ONNX 语义检索（`semantic.py`）**
+  - 复用 `onnxruntime` + `tokenizers` + `numpy`，本地加载 `qqbot/models/bge-small-zh-v1.5`（优先量化版 `model_quantized.onnx`），向量落 SQLite 做点积检索。
+  - 仅补充字面检索的盲区（同义改写、隐式情境接梗、泛问聚合）；模型缺失或异常时自动静默退回纯字面检索。
+- **记忆管理方式**
+  - **桌面 GUI**：双击 `qqbot/记忆管理.bat` 启动本地 WPF 界面，可视化审核待确认记忆/群梗、修改、归档或恢复。
+  - **群聊指令**：支持 `查询记忆` / `更改记忆` / `删除记忆` / `恢复记忆`（详见下方指令表）。
+
+---
+
+### 3. 识图与以图搜图系统
+
+识图采用**「独立旗舰视觉 API（自动降级 DeepSeek）+ 几乎全场景两段式读图 + 两级瀑布流以图搜图」**架构：
+
+#### 模型路由与容错
+- 在 `config.json` 的 `vision` 下可配置任意 OpenAI 兼容多模态接口（如 Google Gemini `gemini-3-flash-preview`、Qwen-VL、GPT-4o 等）+ `.env` 里的 `VISION_API_KEY`。
+- 外部接口超时、报错或触发每日 429 配额上限（`RESOURCE_EXHAUSTED`）时，自动进入 10 分钟冷却并无缝降级到 `fallback_model`（`deepseek-v4-flash-vision-exp`）；若 DeepSeek 思考模式因推理耗尽 token 返回空正文，会自动关思考补答一次。
+
+#### 取图与图像预处理
+- **三路取图**：当前消息带图 → 引用消息里的图/动图 → 群聊向上回捞（每群缓存最近 8 条、5 分钟内的图片段，群友先发图再问「上面那张图是什么」也能取到）。
+- **三级下载兜底**：消息段 `base64` → 直连 `url`（显式绕过本机代理）→ 调 OneBot `get_image` 读本地文件或新 URL。
+- **针对性预处理**：
+  - **动图双轨处理**：多帧 GIF / WebP 一次解码同时产出「首/中/尾 3 帧横拼图（给视觉模型看动画过程）」和「中间代表单帧（给以图搜图保原始构图）」。
+  - **超长手机截图切片**：高宽比 ≥ 2.5 且高度 ≥ 1800px 时带 8% 重叠纵向切 2~3 段，防止小字被压糊。
+  - **OCR 专用缩放**：竖屏高分题图压到 900px 宽，避免竖排分数读错。
+
+#### 四条识图业务分流
+| 场景 | 触发条件 | 处理链路 |
+| :--- | :--- | :--- |
+| **解题 / 看报错** | 命中 `VISION_TASK_RE`（怎么做/求解/报错/这题等） | 先 `ocr_image()` 纯抄题（禁 LaTeX、分数转 `a/b`）→ 切 `deepseek-v4-pro`（`temperature=0`）带最多 10 轮 `calc` 分步验算，原图与结果留档至 `logs/solve/` |
+| **识人 / 问出处** | 命中 `IDENT_RE`（这是谁/都有谁/出自哪/叫什么等） | 先跑两级以图搜图：<br>• **SauceNAO / IQDB ≥85% 或 trace.moe ≥90% 高置信命中**：直接锁定角色，跳过多轮胡搜（省 3~4 倍视觉额度），并发做「单次视觉描图」+「不含画师名的干净词查官方中文名」；<br>• **未高置信命中**：独立视觉模型带原图直接调 `web_search` 核对，强制反向核验外貌、矛盾一票否决；多人合照先数清总人数按方位逐一识别 |
+| **读内容 / 解释梗** | 命中 `IMG_DESC_RE`（讲了什么/什么梗/翻译一下等） | 并发跑 `read_image(detailed=True)` + 以图搜图 → 转主模型带工具详细回答 |
+| **闲聊 / 吃瓜** | 其余带图消息 | 含疑问/评价词时并发跑精读 + 以图搜图，否则轻量读图 → 主模型按人设吐槽接话 |
+
+> 视觉提取若意外失败，不会把杂乱的 Google Lens 标题单独塞给主模型盲猜，而是安全退回传原图直答。
+
+#### 两级瀑布流以图搜图（`image_search.py`）
+纯标准库实现，默认继承系统代理，同图缓存 15 分钟：
+1. **第一级（免费/高额度优先）**：并发跑 **SauceNAO**（Pixiv/Danbooru/同人，~1.2s）+ **trace.moe**（番剧截图，~1.5s）→ 只要命中直接返回，**0 消耗 Google Lens 额度**。
+2. **第二级（全网兜底）**：第一级均未命中时（如推特/B 站/小红书刚发的新角色同人图或非二次元图），调用 **SerpAPI Google Lens**（取前 10 条 `visual_matches` + `exact_matches` + `knowledge_graph`）；当没有公网 URL 或 QQ CDN 链接海外抓取失败时，自动经短期自动销毁图床（优先 `uguu.se` 3h，回退 `tmpfiles.org` 1h）中转。若未配 SerpAPI 或 Lens 无结果，最后用 **IQDB**（8s 超时上限）兜底。
+
+---
+
+### 4. 看视频（`video.py`）
+
+针对群友分享的 B 站视频卡片/链接（含 `b23.tv` 短链），按代价分四层处理：
+1. **挖链接**：解析 `text` / `json` 卡片 / `xml` / `share` / `video` 段，兼容手机端两步分享（往前 10 分钟回捞链接）。
+2. **拉元数据与热评**：免登录调 B 站 API 获取标题、UP 主、时长、播放量、简介与热评（绕开系统代理防 412/慢速）。
+3. **抽关键帧**：可抽取 4 帧（`video.frames`）给视觉模型辅助看画面。
+4. **音频转写（ASR）**：仅下载 B 站免登录 `dash.audio` 音轨，走本地 `faster-whisper`（默认 `small` / `cpu` / `int8`，绕开 PyAV 直接 `wave + numpy` 喂流，不占显卡显存），结果缓存进 `memory.db` 的 `video` 表，同一视频只转写一次。
+
+---
+
+### 5. 内置工具（`TOOLS_SPEC`）
+
+对话模型可在主循环中自主调用以下 8 个工具（`tools.enable` 控制）：
+
+| 工具名 | 功能说明 |
+| :--- | :--- |
+| `get_time` | 获取精确日期、星期与时间（开启 `schedule.enable` 时时间已注入 system，自动隐藏该工具） |
+| `roll` | 掷骰子、随机数、从候选名单抽人 |
+| `calc` | 安全 AST 算式求值（非 `eval`）与一元等式数值求解 + 代回验算 |
+| `group_info` | 查当前群名称、人数、群主 |
+| `qq_profile` | 查自己或群友的 QQ 主页资料（昵称、个性签名、Q 龄、等级、群头衔），并并发拉取 640px 高清头像做视觉识别 + 以图搜图（缓存 5 分钟） |
+| `qq_qzone` | 查看公开或对 Bot 有权限的 QQ 空间最近说说（最多 5 条）及最新一条配图识别（带缓存与防频控冷却） |
+| `web_search` | 调用 DeepSeek 官方 Search API（带 `rerank_score` 相关度过滤、空头支票/敷衍事后补搜、过短自动扩写与高相关度词条自动沉淀） |
+| `video_info` | 查视频标题、UP 主、时长、播放量与热评 |
+
+---
+
+### 6. 拟人化细节、日报与群聊指令
+
+- **群聊拟人化机制**：支持喊名字触发（`trigger.names`）、引用回复展开原文与图片、拍一拍固定短回复（可关）、七档作息时段注入（`schedule.enable`）、攒够 N 条消息主动插话（`chime`，默认关闭）、回复用 `[[拆]]` 拆成最多 2 条带随机停顿发送（`split`）、以及本地表情包三层频率控制（`sticker`，当前默认关闭）。
+- **每日早报（`daily`）**：每天定时（默认 `08:30`）或随时 `@大肥鱼 日报` 并发搜索前一天 AI/科技/综合要闻整理成纯文本早报，同日内存缓存不重复搜。
+- **群聊指令菜单**（`@大肥鱼` 不说话或发 `帮助` / `/help` 显示）：
+
+| 指令 | 说明 |
+| :--- | :--- |
+| `帮助` / `菜单` / `/help` | 查看指令列表 |
+| `日报` / `早报` / `/日报` | 获取昨天 AI 与科技早报 |
+| `总结` / `捋一下` | 概括最近 30 条群聊 |
+| `重置` / `/reset` | 清空当前会话上下文（含数据库 `turn` 记录） |
+| `查 昵称` / `查：昵称` | 查询群友档案卡与个人专属记忆（支持模糊匹配与曾用名） |
+| `说 文字` / `语音 文字` | 语音播报指定文字（上限 60 字） |
+| `查询记忆 [页码\|归档\|待确认]` | 分页查看本群生效/归档/待确认记忆 |
+| `更改记忆 序号 新内容` | 修改刚查到的某条记忆 |
+| `删除记忆 序号` | 删除刚查到的某条记忆 |
+| `恢复记忆 记忆ID` | 将归档或待确认记忆恢复生效 |
+| `状态` / `/status`（仅私聊） | 查看当前生效配置 |
+
+---
+
+### 7. 语音合成（edge-tts / 本地 GPT-SoVITS）
+
+- `@大肥鱼 说 某某话` 触发语音下发，协议端内置 FFmpeg/SILK 转码（Python 侧无需自编 SILK）。
+- `voice.engine` 支持三档：`edge`（微软在线，默认，免显存）、`local`（本地 GPT-SoVITS）、`auto`（先本地，未启动时自动回退 edge-tts）。
+- 启动本地语音：双击 `start-voice.bat`（监听 `127.0.0.1:9880`，RTX 4070 约占 1.7GB 显存，加载耗时 ~60s）。
+- **本地 GPT-SoVITS 环境搭建避坑速查**：
+  - 必须使用 **Python 3.10**（`numba==0.56.4` 的 `llvmlite` 不支持 3.11+）；
+  - 锁定 `transformers==4.44.2`（避免 5.x 强依赖 PyTorch ≥ 2.6）；
+  - `G_164.pth` 等训练 checkpoint 需拼入 `config.json` 转为 `{"weight", "config", "info"}` 推理格式；
+  - `FFMPEG_BIN` 必须传 Windows 绝对路径（`tts/bin/ffmpeg.exe`），不能依赖 Git Bash 的 POSIX `PATH`。
+
+---
+
+## 协议端与掉线自愈
+
+### SnowLuma（默认） vs NapCat（备用）
+
+- **为什么默认切到 SnowLuma**：实测 NapCat 存在登录后约 2 小时被周期性 `KickedOffLine` 的问题；SnowLuma 使用独立 QQ profile（`D:\qqbot-client\profile`）连续运行 17~23+ 小时零断连。
+- **注意**：两者不能同时挂同一个 QQ 号；`start-snowluma.bat` 不要重复双击（重挂只需在 WebUI 里点 `load`）。
+
+### 三层掉线保险
+
+1. **看门狗自动重启（`tools/watchdog.py`）**：
+   - 监控 `bot.py` 每 20 秒写入的 `qqbot/logs/heartbeat.json`，`watchdog.backend: "auto"` 按端口自动识别协议端（5099 = SnowLuma，6099 = NapCat）。
+   - **SnowLuma 重启流程**：确认 node 存活 → 按命令行含 `qqbot-client` 精准杀掉 Bot QQ（**绝不碰主号 QQ**）→ 用同 profile 重开 QQ → 调 WebUI API 按 PID 精确 `load`（故意关闭 `hookAutoLoad` 防误挂主号）。
+   - **风控/扫码停手保护**：若重启后检测到需要人工扫码或短信验证码，立即停止循环重启（防冲掉待扫二维码），写 `logs/NEEDS_LOGIN.txt` 并发邮件通知，直到心跳转在线。
+   - 手动维护时新建空文件 `qqbot/logs/watchdog.pause` 可临时暂停看门狗。
+2. **手机远程扫码邮件（`mailer.py` + `tools/set_mail.py`）**：
+   - 运行 `qqbot/.venv/Scripts/python.exe qqbot/tools/set_mail.py` 配置 SMTP 邮箱与授权码（写入 `qqbot/notify.json`，不入库）。
+   - NapCat 掉线出二维码时直接把二维码图片嵌进邮件正文并作为附件发送，手机存图扫一扫即可远程恢复。
+3. **Bot 底层兜底断线告警（`alert`）**：
+   - `bot.py` 独立盯住 WS 连接状态，与协议端无关：超出启动宽限（180s）后断线超过 `offline_after`（300s）发一封提醒邮件，冷却期内（3600s）不重复骚扰。
+
+---
+
+## 配置速查（`qqbot/config.json`）
+
+| 配置项 | 默认/常用值 | 说明 |
+| :--- | :--- | :--- |
+| `model` / `thinking` | `deepseek-flash` / `false` | 主对话模型；V4 聊天务必关 `thinking` 防吐长推理 |
+| `max_history_turns` | `16` | 单会话上下文保留轮数（落库 `turn` 表） |
+| `persona.spicy` / `history_scope` | `85` / `dafeiyu-v3` | 串子/嘴毒档位（0–100）；人设历史隔离命名空间 |
+| `trigger.mode` / `names` / `prefixes` | `mention` / `["大肥鱼",...]` / `["/ds"]` | 群聊触发模式、喊名触发词、命令前缀 |
+| `vision.base_url` / `model` / `fallback_model` | Gemini 等 / `deepseek-v4-flash-vision-exp` | 独立视觉端点与自动降级模型 |
+| `vision.two_stage` / `max_images` | `true` / `2` | 两段式读图开关；单次最多处理张数 |
+| `vision.solve_model` / `solve_temperature` | `deepseek-v4-pro` / `0` | 看图解题专用模型与零温度 |
+| `vision.reverse_search` | `iqdb_fallback` / `lens_fallback` / `serpapi_upload_fallback` | 两级以图搜图开关、相似度阈值与超时控制 |
+| `memory.enable` / `mine_every` / `inject` | `true` / `20` / `6` | 持久记忆提炼周期与每次注入上限 |
+| `memory.semantic` | `onnx` / `bge-small-zh-v1.5` | 本地 ONNX 语义检索模型路径与最低分数阈值 |
+| `style.public_examples` / `learn_group` | `true` / `true` | 泛化接话库与本群风格自学习开关 |
+| `meme.enable` / `context_usage` | `true` / `true` | 公开梗库与语境隐式接梗开关 |
+| `qzone.enable` / `max_posts` / `look_images` | `true` / `5` / `true` | QQ 空间查看、说说条数与配图识别 |
+| `video.enable` / `proactive` / `asr` | `true` / `true` / `small+cpu+int8` | B 站视频解析、主动吐槽与本地 ASR |
+| `search.enable` / `expand_below` | `true` / `45` | DeepSeek 联网搜索与结果过短自动扩写阈值 |
+| `sticker.enable` | `false` | 本地表情包发送总开关（关闭后自动剥离 `[[em:]]` 标记） |
+| `chime.enable` / `every` / `cooldown` | `false` / `10` / `180` | 群聊冷场/活跃自动插话 |
+| `split.enable` / `max_parts` | `true` / `2` | 回复拆成多条发送与随机停顿 |
+| `voice.enable` / `engine` / `max_chars` | `true` / `edge` / `60` | 语音播报开关、引擎选择与字数上限 |
+| `watchdog` / `alert` | `auto` / `offline_after: 300` | 看门狗双后端自愈与 Bot 底层断线邮件告警 |
+
+---
+
+## 运维与测试工具清单（`qqbot/tools/`）
+
+所有脚本均使用 `qqbot/.venv/Scripts/python.exe` 运行：
+
+| 工具 | 用途 |
+| :--- | :--- |
+| `tools/selftest.py` | 模拟协议端反连 `bot.py`，测试私聊/群聊 `@`/喊名/拍一拍/引用/三种取图路径（`url`/`b64`/`file`）/日报 |
+| `tools/check_api.py` | 验证 `DEEPSEEK_API_KEY` 与模型可用性 |
+| `tools/watchdog.py` | 协议端看门狗（支持 SnowLuma 与 NapCat 双后端） |
+| `tools/set_mail.py` | 交互式配置掉线通知 SMTP 邮箱（支持 `--test` / `--show`） |
+| `tools/setup_napcat.py` | 向 NapCat 注入反向 WS 配置（原配置自动留 `.bak`） |
+| `tools/set_napcat_password.py` | 将 Bot 号密码转 MD5 写入 `napcat/run.bat`（明文不落盘） |
+| `tools/qr_big.py` | 放大 NapCat 二维码便于手机扫码 |
+| `tools/persona_ab.py` | 线上人设 vs 候选人设的多场景 A/B 对照测试 |
+| `tools/search_probe.py` | 不碰真实网络，测量当前人设的联网搜索触发倾向 |
+| `tools/solve_probe.py` | 端到端离线复盘/回归测试「看图解题」链路 |
+| `tools/fetch_memes.py` | 下载 17MB 公开梗库到 `qqbot/memes.db` |
+| `tools/meme_probe.py` | 离线整理群梗并检验模型理解效果 |
+| `tools/learn_bili_danmaku.py` | 从 B 站录播/高能切片的弹幕、热评与语音中离线学习活人接话套路 |
+| `tools/learn_douyu_vod.py` | 从斗鱼录播多页搜索与房间弹幕中离线学习活人接话套路 |
+| `tools/memory_editor.ps1` / `.py` | 本地 WPF 记忆与群梗管理窗口（双击 `qqbot/记忆管理.bat` 启动） |
+| `tools/memory_review.py` | 命令行查询与恢复长期记忆 |
+| `tools/import_stickers.py` | 视觉自动分类并裁剪 `qqbot/inbox/` 里的表情包导入 `stickers/` |
+| `tools/graph.py` | 将 `relations.json` 渲染为自包含 SVG 关系图 `relations.html` |
+
+常用自检示例（Bot 启动后）：
 
 ```bash
 cd D:/code/deepseek/qqbot
-.venv/Scripts/python.exe tools/setup_napcat.py
-```
-
-它会往 `napcat/config/onebot11_<QQ号>.json` 写一条 `ws://127.0.0.1:8080`，原文件留 `.bak`。
-**然后关掉 NapCat 窗口重新启动**（配置只在启动时读）。
-
-## 日常启动
-
-双击 `start-all.bat`，三个窗口分别跑 Bot、看门狗和**协议端（默认 SnowLuma）**。
-
-看到 Bot 窗口出现 `监听 ws://0.0.0.0:8080` + `已登录账号`，SnowLuma 日志出现 `[qqbot] connected ws://127.0.0.1:8080` 就成了。
-
-想走老的 NapCat 路径：`start-all.bat napcat`（双击做不到带参数，用命令行，或者临时改一下 `if /i "%~1"=="napcat"` 那句的默认分支）。
-
-### 换成 SnowLuma 启动
-
-SnowLuma 和 NapCat 是二选一的两个协议端，**不能同时挂同一个号**。四步：
-
-1. **双击 `start-snowluma.bat`**。它会暂停看门狗 → 杀掉 NapCat 的 boot main → 只杀 profile 是 `D:\qqbot-client\profile` 的那棵 QQ → 用同一个 profile 重开 QQ → 起 SnowLuma，并在窗口里打印 WebUI 地址和一次性密码。
-2. **确认 QQ 已登录**（bot 账号）。数据根里存着登录态，一般几秒就自己快速登录进去；没登上就在 QQ 窗口扫码——**SnowLuma 只支持扫码，没有密码回退**。
-3. **在 WebUI 里挂进程**：打开 `http://127.0.0.1:5099`，登录（密码见 `snowluma/logs/webui-credentials.txt`）→ Processes 页 → 找到 profile 是 `qqbot-client` 的那个 QQ → 点 `load`。
-   **别点错进程**：同一个页面还会列出你自己那个 QQ（默认 profile），挂了会把你的号也接进去。
-4. **双击 `qqbot\start.bat`** 起 bot（8080）。顺序无所谓，SnowLuma 每 5 秒重连一次，bot 后起也能自己连上。
-
-验证：`qqbot/logs/bot.log` 出现 `已连接` + `已登录账号`，SnowLuma 日志出现 `[qqbot] connected ws://127.0.0.1:8080`。
-
-几个坑：
-
-- **`start-snowluma.bat` 不能重复双击**。它会重启 bot 的 QQ（把已挂的 hook 顶掉），还会因为 5099 被占而在 5100 起第二个实例。要重新挂进程只需第 3 步点 `load`，不用整个重来。
-- 只重启 bot 的话，关掉 Bot 窗口再开就行，**别碰 SnowLuma**（它的 QQ 会话不跟着断）。
-- 切回 NapCat：先 `stop-snowluma.bat`（杀 SnowLuma + bot 的 QQ，并解除看门狗暂停），再双击 `start-all.bat`。
-
-## 掉线自愈
-
-机器人号挂在 QQNT 上，服务端会**周期性把这一路的登录态判失效**，日志里长这样：
-
-```
-[KickedOffLine] [下线通知] 你的账号当前登录已失效，请重新登录。
-账号状态变更为离线
-[Core] [Login] 账号已离线，正在重启 Worker 以重新创建 QQ 登录服务
-```
-
-这不是封号：同一批凭证重新登就回来了。真正麻烦的是**它掉了之后不会自己起来**，凌晨没人扫二维码，一躺就是一整夜。
-
-已经验证过的排查结论（10-23 那次，掉线 02:03:07、恢复 08:37:05）：
-
-| 怀疑对象 | 结论 |
-|---|---|
-| Windows 休眠 / 自动更新重启 | 否。系统日志里那段既没有 Kernel-Power 也没有 6005-6009 |
-| QQ 半夜热更新导致版本错配 | 否。`D:\versions` 只有一份，且当晚没有任何文件被改写 |
-| 断网 / QQ 服务挂 | 否。同一台机器上官方 QQ 整晚每小时都在正常写日志 |
-| 别的客户端把这个号挤下线 | 否。bot 账号的数据目录从 02:03 起完全停更，本机没有第二个进程登这个号 |
-| NapCat 自己的自愈 | 只试一次。`napcat.mjs` 里 `qAe()` 在 3.5 秒后调一次 `requestRestartProcess()`，返回成功就收工，不会重试；这次重启时 Chromium 的 network service / GPU process 又崩了，登录流程就卡在那 |
-
-于是补两层保险：
-
-**① 自动回退登录**
-
-被踢下线时本地 token 一起失效，只配 `NAPCAT_QUICK_ACCOUNT` 的场合，`requestQuickLogin()` 失败后没有下一步，只能落到二维码。给它一个密码：
-
-```bat
-qqbot\.venv\Scripts\python.exe qqbot\tools\set_napcat_password.py
-```
-
-密码用 `getpass` 输入（不回显），只把 MD5 写进 `napcat/run.bat` 的 `NAPCAT_QUICK_PASSWORD_MD5`，明文不落盘。之后 Worker 重启会自己走密码回退登录。
-
-> 前提是 bot 号**单独设过 QQ 密码**。一路只靠扫码/手机登录过的号没有密码，得先去 QQ 安全中心设一个。
-
-**⚠️ 但密码不等于全自动。** 10-23 的实际控制台输出是这样的：
-
-```
-正在快速登录  123456789
-[WebUi] 自动快速登录失败: 登录态已失效，请重新登录。
-正在密码登录  123456789
-请扫描下面的二维码，然后在手Q上授权登录：
-二维码已保存到 D:\code\deepseek\napcat\cache\qrcode.png
-需要验证码, proofWaterUrl: https://ti.qq.com/safe/tools/captcha/sms-verify-login?...
-[WebUi] 自动密码回退登录需要验证码，请在登录页面继续完成: 123456789
-```
-
-**QQ 的登录风控会要短信验证码。** 这一步机器没法自己过——所以"被踢之后自动恢复"在风控触发时是不可能做到的，谁也别指望。能做的只有两件事：让被踢变少，以及卡住时别瞎折腾。
-
-**② 看门狗（保底）**
-
-`tools/watchdog.py` 只读一个信号：`bot.py` 每 20 秒写一次的 `qqbot/logs/heartbeat.json`。
-
-- 断开持续超过 `offline_after` 秒 → 重启 NapCat
-- 重启后盯 `logs/napcat-console.log` 最多 `LOGIN_WAIT`（150）秒：
-  - 看到 `需要验证码` / `二维码已保存到` → **判定需要人工**，写 `logs/NEEDS_LOGIN.txt`（含 WebUI 登录页地址），把 `cache/qrcode.png` 放大后弹到屏幕上，然后**停止重启**
-  - 看到登录成功的迹象 / 心跳转在线 → 清状态，继续待命
-  - 都没看到 → `fail_streak+1`，退避时间翻倍（10min → 20 → 40 → 上限 1h）
-- 心跳超过 `stale` 秒没更新 → 认为整套都被你关了，不动（免得你自己停了她又被拉起来）
-- `qqbot/logs/watchdog.pause` 这个文件存在 → 暂停，手动维护时用
-
-> **为什么必须"卡住就停手"**：10-23 那天看门狗每 10 分钟重启一次、连着重启了 16 次，每次都撞在验证码上，而且**每次重启都会把上一张待人扫的二维码冲掉**——人想扫都来不及。所以现在一旦确认要人工，就一直等到心跳转在线，期间不再动。
-
-**③ 手机远程恢复（把二维码发到邮箱）**
-
-上面两步之后，掉线还是要人扫一次码。为了不用坐到电脑前，卡住时看门狗会把二维码**发到邮箱**：
-
-```bat
-qqbot\.venv\Scripts\python.exe qqbot\tools\set_mail.py
-```
-
-只问用哪个邮箱发、授权码是多少（`getpass` 不回显），写进 `qqbot/notify.json`（已 gitignore），并立刻发一封测试邮件。QQ 邮箱的授权码在「设置 → 账号 → POP3/IMAP/SMTP」里生成，**不是邮箱密码**。
-
-之后掉线时你会收到一封标题形如 `[达妮娅] 03:12 掉线了，扫一下这张码` 的邮件，正文里就嵌着二维码，附件同名可下载：
-
-1. 手机打开邮件，把二维码图片存进相册
-2. 手机 QQ →「扫一扫」→ 右上角「相册」→ 选这张图 → 确认
-
-全程不用碰电脑。二维码有效期很短，**收到就立刻扫**；过期了只能回电脑上重开。
-
-| 文件 | 内容 |
-|---|---|
-| `qqbot/notify.json` | SMTP 账号 + 授权码 + 收件地址（不入库） |
-| `qqbot/mailer.py` | 发信逻辑，二维码同时内嵌和附件 |
-| `qqbot/tools/set_mail.py` | 配置向导 / `--test` 重发测试邮件 / `--show` 查配置 |
-
-### bot.py 自己发掉线邮件（和协议端无关）
-
-上面那套通知是**看门狗**发的，所以有两个盲区：看门狗只认 NapCat；而且它一旦判定「需要人工」就停手，之后不再提醒。
-
-补一层更底层的：`bot.py` 自己盯着连接状态，断了超过 `alert.offline_after` 秒就发一封邮件。它不知道协议端是什么、也不需要知道——连接断了就是断了。
-
-```json
-"alert": {
-  "enable": true,
-  "offline_after": 300,   // 断线多久算掉线（秒）
-  "cooldown": 3600,       // 冷却期内最多一封（秒）
-  "startup_grace": 180    // 刚启动的宽限，避免每次重启都误报
-}
-```
-
-几个刻意的取舍：
-
-- **启动宽限**：`bot.py` 先起来、协议端后反连是正常的，所以前 180 秒内离线不算掉线。
-- **一个冷却周期只发一封**：`notified` 标记住，恢复前不重复发；恢复时会往日志写一行「连接恢复，掉线一共 N 分钟」。
-- **协议端靠端口认**：6099 在听就是 NapCat，5099 在听就是 SnowLuma，直接写进邮件正文，省得你猜现在跑的是哪个。
-- **它不负责修**：只喊人。修还是看门狗和你的手。
-
-排查现场只看三个文件：
-
-| 文件 | 内容 |
-|---|---|
-| `qqbot/logs/watchdog.log` | 每次巡检的决策、重启、退避、需要人工的判定 |
-| `qqbot/logs/napcat-console.log` | NapCat 的完整控制台输出（快速登录/密码登录/验证码/二维码链接都在这） |
-| `qqbot/logs/NEEDS_LOGIN.txt` | 只在需要人工登录时出现，写着怎么修；登进去后自动删除 |
-
-### SnowLuma 怎么被看门狗重启（2026-10-26 起）
-
-先说为什么换：NapCat 那套的掉线是**登录后约 2 小时**的会话寿命问题（9 次里 6 次落在 104–148 分钟），而且每天必掉。换成 SnowLuma 之后的实测：
-
-| 会话 | 起止 | 时长 |
-|---|---|---|
-| 第一次 | 10-24 14:58 → 10-25 07:59（bot 侧重启，不是被踢） | **17 小时 01 分** |
-| 第二次 | 10-25 11:38 → 10-26 11:07 仍在 | **23 小时 29 分** |
-
-两次合计约 40 小时，`KickedOffLine` 零次。心跳 `since` 在这 23 小时里一次都没被重置——这个值只有「所有 WS 客户端都断开」才会变，所以它等价于「OneBot 会话零断连」。
-
-看门狗现在两种后端都认（`watchdog.backend=auto`，按 WebUI 端口判断）。SnowLuma 模式下的重启动作和 NapCat 完全不是一回事：
-
-| 步 | 动作 | 为什么 |
-|---|---|---|
-| 1 | 检查 `snowluma\index.mjs` 的 node 进程，没了就先拉起来 | 那个黑窗口被手滑关掉过 |
-| 2 | `taskkill /PID <pid> /T /F` 杀掉**命令行含 `qqbot-client`** 的 QQ 树 | 你官方 QQ 用的是默认 profile，永远不可能命中这条 |
-| 3 | 用同一个 profile 重开 `D:\QQ.exe --user-data-dir=...` | 数据根里存着登录态，通常几秒就自己登回去 |
-| 4 | 登录 WebUI（密码读 `snowluma/logs/webui-credentials.txt`）→ `POST /api/processes/<新pid>/load` | `hookAutoLoad` 是**故意关掉**的，见下 |
-
-**为什么不开 `hookAutoLoad`**：它会对「新发现的 QQ 进程」一律注入。你自己那台官方 QQ 万一重启一次，就会被它顺手挂上——那是别人的号，绝对不能碰。所以看门狗按 PID 精确挂。
-
-**判据也不同**：NapCat 靠控制台关键字（`需要验证码` / `二维码已保存到`）判断要不要停手；SnowLuma 没有这些，改成看「重启之后有没有出现 `login detected`」——没有就是停在扫码页，判定要人工，发邮件后停手。
-
-两个已知上限，别当成永远不会坏：
-
-- **QQ 自动升级**到 SnowLuma 还没适配的 build → hook 加载失败。它没有按 build 的版本表，容错好，但不是无限的
-- **扫码这一步机器替不了**。SnowLuma 只支持扫码，没有 NapCat 那种密码回退，所以真掉登录时只能人扫一次
-
-### 给 NapCat 一个独立 profile —— 试过了，对登录态无效
-
-一开始 NapCat 用的是**你官方 QQ 的那个 profile**（`C:\Users\<你>\AppData\Roaming\QQ`），数据根也是同一个（`D:\qqChat\Tencent Files`）。当时的假设是：两个账号往同一份设备标识、同一份 msf 状态里写，才导致密码登录总被要短信验证码。
-
-于是 `napcat\run.bat` 里加了 `--user-data-dir=D:\qqbot-client\profile`，并且确认参数确实传到了 QQ：
-
-```
-Boot Command:"D:\QQ.exe" --enable-logging -q --user-data-dir=D:\qqbot-client\profile
-```
-
-**结论：这条只隔离了 Electron 的壳，隔不开登录态和设备标识。** 证据（10-24 11:09 那次重启）：
-
-| 观察 | 说明 |
-|---|---|
-| 11:09:30 启动 → 11:09:35 适配器就绪 | **5 秒**，走的是快速登录，说明登录记录不是从这个新 profile 读的 |
-| `D:\qqbot-client\profile` 里只有 `Local State` | 没有 `auth/`、`Network/`、`Partitions/` |
-| `D:\qqChat\Tencent Files\<bot QQ>\nt_qq\nt_db\*` 在 11:09 被写 | 账号数据仍在**共享数据根** |
-| 数据根路径存在 `nt_qq\global\nt_data\mmkv\mmkv.default` | 是"数据根里记着数据根"，自举，没法从外部切开 |
-
-也就是说 QQNT 的账号数据、登录态、`machine-info`（设备标识）全在 `Tencent Files` 数据根，不在 Electron profile 里。**所以要真正分开，只能搬数据根；而数据根是全局设置，搬了会连官方 QQ 一起搬**，等于两个实例还是共用。
-
-保留这三行的唯一理由是让两个实例别抢同一份 Chromium 缓存（`Cache/`、`Local Storage`），跟掉线无关。想回到最简状态，删掉 `NAPCAT_QQ_ARGS` 那几行重启即可。
-- 两次重启之间强制冷却 `cooldown` 秒，一小时最多 `max_per_hour` 次，防止来回拉扯
-
-重启范围严格限制：只 `taskkill /PID <NapCatWinBootMain.exe> /T /F`，官方 QQ 是从 `explorer.exe` 起的另一棵树，**不会被牵连**（这条是实测确认的，别改成按进程名杀）。
-
-```bat
-start-watchdog.bat
-python tools\watchdog.py --once        # 只查一次，试阈值用
-python tools\watchdog.py --dry-run     # 只打印决策，不动真家伙
-```
-
-`qqbot/config.json` 里的 `watchdog` 段：
-
-| 字段 | 说明 |
-|---|---|
-| `enable` | 总开关 |
-| `check_every` | 巡检间隔秒数（默认 60） |
-| `offline_after` | 断线持续多久才动手（默认 240） |
-| `stale` | 心跳多久没更新算「整套停了」（默认 1800） |
-| `cooldown` | 两次重启之间的最小间隔（默认 600） |
-| `max_per_hour` | 一小时最多重启几次（默认 3） |
-
-## 测试
-
-先**私聊**机器人发一句「你好」。私聊不要求 @，能直接触发。
-
-也可以跑自检（Bot 已启动时）：
-
-```bash
-cd D:/code/deepseek/qqbot
+# 私聊 / 群聊基础连通性
 .venv/Scripts/python.exe tools/selftest.py
-```
+.venv/Scripts/python.exe tools/selftest.py --group 123456789 --no-at --text "大肥鱼你觉得呢"
 
-它会假装成 NapCat 连上来发一条消息，收到 `send_private_msg` 就说明链路通。
-（Key 错时回复是「出错了：AuthenticationError」，说明链路本身没问题。）
-
-测试群聊触发（Bot 已启动时）。下面命令里的 `123456789` 都是占位，换成你自己的群号：
-
-```bash
-.venv/Scripts/python.exe tools/selftest.py --group 123456789
-```
-
-群里要求 @ 机器人，脚本会自动在消息里带上 at 段。换群号测白名单拦截效果，被拦时表现为「N 秒内无回复」。
-
-另外两个常用参数：
-
-```bash
-# 模拟群友闲聊，不带 @（用来验证名字触发 / 白名单）
-.venv/Scripts/python.exe tools/selftest.py --group 123456789 --no-at --text "娅娅你觉得呢"
-
-# 模拟拍一拍。--target 默认是机器人自己，填别人的 QQ 可验证"不插嘴"
-.venv/Scripts/python.exe tools/selftest.py --group 123456789 --poke
-.venv/Scripts/python.exe tools/selftest.py --group 123456789 --poke --target 11111
-```
-
-`--idle` 控制「收到第一条消息后再等多久没新消息就收工」，默认 3 秒。测那些**先回一句、隔几秒再异步发第二条**的功能（比如日报）时要调大：
-
-```bash
-.venv/Scripts/python.exe tools/selftest.py --group 123456789 --text "日报" \
-  --timeout 90 --idle 20
-```
-
-测看图（`--image-mode` 决定 image 段带什么字段，三种取图路径都能单独验证）：
-
-```bash
-# url：脚本起个临时 HTTP 服务，最接近真机
-.venv/Scripts/python.exe tools/selftest.py --group 123456789 --text "这图里是谁" \
-  --image "stickers/困/imp01.jpg" --image-mode url
-
-# base64：直接塞编码
-.venv/Scripts/python.exe tools/selftest.py --group 123456789 --text "这是啥" \
-  --image some.png --image-mode b64
-
-# file：只给文件名，逼 bot 走 get_image
-.venv/Scripts/python.exe tools/selftest.py --group 123456789 --text "看看这个" \
-  --image some.png --image-mode file
-```
-
-测引用（`--reply` 会带一个 reply 段，脚本自己扮 NapCat 回 `get_msg`）：
-
-```bash
+# 测试看图（url / b64 / file 三种模式）与引用回复
+.venv/Scripts/python.exe tools/selftest.py --group 123456789 --text "这是谁" --image test.jpg --image-mode url
 .venv/Scripts/python.exe tools/selftest.py --group 123456789 --reply --text "很有理解"
 ```
 
-日志里应当出现 `引用原文：…`，以及 `Q=` 里带上「【对方引用了下面这条消息】」。
-
-## 配置说明
-
-`qqbot/config.json`：
-
-| 字段 | 说明 |
-|---|---|
-| `model` | `deepseek-flash`（快）/ `deepseek-v4-pro`（强）。`deepseek-v4-flash` 是前者的等价别名 |
-| `thinking` | 必须 `false`。V4 默认开思考，开了每条消息先吐几百字推理，又慢又贵 |
-| `trigger.mode` | `at` 群里必须 @；`prefix` 用 `/ds` 开头；`all` 每条都回（不推荐） |
-| `trigger.names` | `at` 模式下，没 @ 但直接喊这些名字也算叫她。空数组 = 只认 @ |
-| `trigger.quote_reply` | 回复是否挂在原消息下面（引用）。默认 `true` |
-| `trigger.poke_reply` | 被拍一拍时回一句。默认 `true` |
-| `trigger.groups` | 群号白名单，空数组 = 所有群 |
-| `trigger.private_whitelist` | 私聊白名单，空数组 = 谁都能撩；填了就只有名单里的号能私聊 |
-| `schedule.enable` | 把当前时段注入 system（深夜更敷衍、清早有起床气），同时撤掉 `get_time` 工具 |
-| `vision.enable` | 允不允许看图。关掉后图片只当 `[图片]` 处理 |
-| `vision.model` | 视觉模型，默认 `deepseek-v4-flash-vision-exp` |
-| `vision.max_images` | 一条消息最多看几张；也决定「上面那几张图」回捞几张 |
-| `vision.solve_model` | 解题那段用的模型（默认 `deepseek-v4-pro`） |
-| `vision.solve_temperature` | 解题温度，必须是 0；0.7 会让同一道题每次答案都不同 |
-| `vision.solve_max_tokens` | 解题的回答上限，默认 2600；1400 写不完三问大题 |
-| `meme.enable` | 梗库开不开（默认 `true`）。关掉就只剩手写黑话词典 |
-| `meme.max_chars` | 一条梗词条注入多少字（默认 130，取 `usage` 字段） |
-| `video.enable` | 允不允许看群友发的视频链接。关掉后链接只当普通消息 |
-| `video.proactive` | 没人理她时，自己捡半小时内没人接话的视频吐槽 |
-| `video.max_seconds` | 转写最多取前多少秒（默认 600），长视频不会被拖死 |
-| `video.link_ttl` | 她说「看看这个」时，往回找多少秒内发过的链接（默认 600） |
-| `video.frames` | 送几张画面截图给视觉模型（默认 4，设 0 关闭） |
-| `video.frame_width` | 截图宽度，默认 640 |
-| `video.asr` | 转写模型，默认 `small / cpu / int8`，换 `medium` 会慢 3 倍 |
-| `chime.enable` | 没被叫到时主动插话的总开关 |
-| `chime.every` | 攒够多少条没人叫她的消息，她就自己冒一句（默认 10） |
-| `chime.cooldown` | 两次主动插话的最小间隔秒数（默认 180） |
-| `memory.enable` | 持久记忆总开关，关掉后不写库（已有数据保留） |
-| `memory.mine_every` | 攒够多少条消息提炼一次记忆（默认 20） |
-| `memory.inject` | 每次回复最多注入几条记忆（默认 6） |
-| `daily.enable` | 日报总开关 |
-| `daily.time` | 每天几点发日报，`HH:MM` 格式（默认 08:30） |
-| `daily.group` | 日报发到哪个群 |
-| `split.enable` | 允不允许她把一条回复拆成两条发（默认 `true`） |
-| `split.max_parts` | 最多拆几条（默认 2），超出部分并回最后一条 |
-| `split.delay_min` / `delay_max` | 两条之间的停顿区间（秒），默认 0.8～2.0 |
-| `watchdog.enable` | 看门狗总开关，掉线久了自动重启协议端（默认 `true`） |
-| `watchdog.backend` | `auto` / `napcat` / `snowluma`。auto 按端口判断：5099 在听＝SnowLuma，6099 在听＝NapCat |
-| `watchdog.snowluma.qq_exe` | SnowLuma 模式下重开 QQ 用的可执行文件（默认 `D:\QQ.exe`） |
-| `watchdog.snowluma.qq_profile` | bot 用的 QQ profile，重启时按它来认进程、也按它重开（默认 `D:\qqbot-client\profile`） |
-| `watchdog.snowluma.login_wait` | 重启后等它自动登录的时间（秒，默认 180），超时就判定要人工 |
-| `watchdog.offline_after` | 断线持续多少秒才动手（默认 240） |
-| `watchdog.max_per_hour` | 一小时最多重启几次（默认 3），详见「掉线自愈」 |
-| `max_history_turns` | 保留多少轮上下文（默认 10 轮；同时写 `turn` 表，重启也接得上） |
-| `persona.spicy` | 串子层档位 0–100（默认 45；现在 65）。文案在 `spicy.json`，见「力度是可调的」 |
-| `rate_limit_seconds` | 同一会话最小间隔，防刷屏 |
-
-内置指令：`/reset` 清上下文，`/status` 查看当前生效配置（仅私聊），`/help`。
-
-**改完 `config.json` 保存即生效，不用重启**——bot 按文件 mtime 自动重载，日志会打一行 `config.json 已重载`。
-
-## 让她像在场的人
-
-工具再多，如果她只能被 @ 才说话、回复不带引用、不知道现在几点，在群里还是个问答机。这四项就是补这个。
-
-### 喊名字就应
-
-`trigger.names` 里填称呼，`at` 模式下没 @ 也算叫她：
-
-```json
-"names": ["娅娅", "达妮娅", "达尼娅"]
-```
-
-实测「娅娅你觉得这题难吗」不带 @ 会正常回，而「今晚打本吗」不带名字则静默。
-
-**副作用要自己权衡**：群里讨论剧情时提到「达妮娅」也会触发。想降低误触发就只留 `["娅娅"]`——这是群里真正喊她时用的词，剧情讨论里很少出现。
-
-### 引用回复
-
-`trigger.quote_reply: true`，回复会挂在原消息下面。分块发送时**只有第一块带引用**，不会每块重复引用同一条。
-
-### 拍一拍
-
-群友拍她时会回一句固定的短话（从 7 条里随机），不经过模型——零延迟、零成本，也更符合「懒得多说」的设定。同一群 60 秒内只回一次，防止被狂拍刷屏。
-
-拍的是别人就不插嘴。`trigger.poke_reply: false` 可关。
-
-要改台词就改 `bot.py` 里的 `POKE_LINES`。注意这个改完**必须重启**，不像 config 是热重载的。
-
-### 作息
-
-`schedule.enable: true` 时，每次请求把当前时段拼到 system 末尾：
-
-```
-【现在是 2026-10-22 12:07 周四】中午饭点，正犯困。时间是真的，别自己编；没人问就别主动报时间。
-```
-
-分七档：凌晨（几乎不回）、清晨（起床气）、上午、中午、下午、晚上、深夜（句子更短）。
-
-**同时会把 `get_time` 从工具列表里撤掉**——时间已经在 system 里，留着它只会让模型多跑一轮往返。实测关掉后问「现在几点」是 0 次工具调用，答的分秒都是对的。
-
-**这里有个坑**：`system_prompt` 里那句不能写死「时间已经给你了」。如果哪天把 `schedule.enable` 关了，模型会照着这句谎话编一个时间——实测编成了「晚上十一点多」（当时是中午十二点）。
-
-所以 prompt 里的写法是条件式的：
-
-> 涉及几号、周几、几点：系统提示末尾会给出当前时间，有就按它答；没给就先调 `get_time`。任何情况下都不许自己编时间
-
-改完人设别把这条删了。
-
-### 攒够 N 条就自己插一句
-
-群里没人叫她、但一直在聊，每累计 N 条（默认 10）她就自己冒个泡。
-
-```json
-"chime": {
-  "enable": true,
-  "every": 10,
-  "cooldown": 180
-}
-```
-
-| 字段 | 含义 |
-|---|---|
-| `every` | 攒多少条没叫她的消息触发一次 |
-| `cooldown` | 两次主动插话的最小间隔（秒），防群特别活跃时刷屏。代码默认 180，本机现在设成 60 |
-
-三个设计细节：
-
-**她说过话就重新数。** 被 @ 或者喊名字正常回复之后，计数清零——不然刚答完又立刻插一嘴，很怪。
-
-**冷却挡住时不清零。** 攒满 `every` 条但还在冷却里，计数会**停在 `every`**（不是归零），冷却一过，下一条群消息就能开口。旧版是先清零再查冷却，等于白攒一轮。
-
-**不引用任何消息。** 这条走的是 `quote=False`，她是自己开口，不是回复某个人。带引用会显得像在接某人的话茬，反而假。
-
-**只在白名单群里生效，私聊不触发。**
-
-实测（测试时把阈值调成 3）：
-
-```
-19:02:23  群 123456789 攒够 3 条闲聊，主动插一句
-19:02:25  [chime] 连第一阶段都过不去的话……今晚还是早点睡吧，梦里什么都能过 😴
-```
-
-前两条闲聊提到了「第一阶段没过」「副本离谱」，她接的正是这个。另外两条验证：
-
-| 场景 | 结果 |
-|---|---|
-| 白名单外的群连发 4 条 | 一句没说 |
-| 2 条闲聊 → @她一次 → 2 条闲聊 | 还没到 3 条，不插话（因为 @ 后清零了） |
-| 紧接着再发 1 条 | 达到 3 条，插话 |
-
-主动插话用的是独立会话（`g<群号>`），不会污染你和她的私聊上下文。
-
-### 一条回复拆成两条发
-
-真人不会每次都把话说成一整块——有时想到什么就补一句。所以允许她把一条回复拆成两条连着发，靠标记 `[[拆]]`：
-
-```
-提拉米苏先放桌上……课题拿过来，我看看。[[拆]] 先说好，我只会蒙，蒙对了别谢我。
-```
-
-发送时拆成两条，中间停 0.8～2 秒（`delay_min` / `delay_max`），像打完一句又想起什么。
-
-```json
-"split": {
-  "enable": true,
-  "max_parts": 2,
-  "delay_min": 0.8,
-  "delay_max": 2.0
-}
-```
-
-三条硬约束，都在 `bot.py:split_reply()` 里：
-
-- **最多两条**。模型硬要多拆，超出的部分并回最后一条。
-- **连着 3 条都在拆就强制合回一条**。拆句是加分项，连拆变刷屏——这号已经被踢过几次了，不冒这个险。
-- **标记绝不出现在聊天里**。任何异常路径（标记打头/结尾、碎片太短）都退化成"去掉标记的整条"，不会漏出 `[[拆]]`。
-
-实测 6 个问题里 2 个拆了（33%），拆的两条都接得上：一句是"先说好我只会蒙"，一句是"那得看你怎么定义普通"。短回答（"在吗""中午吃啥"）不会拆。
-
-> 顺带：拆句和 `[[em:xxx]]` 标记共存，表情包贴在**最后一条**后面。
-
-**标记只在"聊天回复"这条路上被解释。** 总结、日报、`查某人` 这些走的是 `reply()` / `send_group_text()`，不经过 `reply_with_media`，所以模型照样会写 `[[拆]]`——实测群里收到过：
-
-```
-一堆外号……软虾、水蜜桃、耙耙柑，还有谁是谁的爸爸。 [[拆]] 反正没一句是正经事 [[em:困]]
-```
-
-所以发送出口加了一层 `strip_marks()`（`reply()`、`send()`、`send_group_text()` 三处），把 `[[拆]]` / `[[分]]` / `[[em:xxx]]` 直接删掉，并收拾掉留下的空格（中文之间不加空格，英文之间留一个）。`send()` 是最后一道闸——以后新增任何发送路径，忘了清理也不会漏。
-
-⚠️ **阈值别调太低。** 群里一分钟聊十几条很常见，`every: 3` 会变成她一直在插嘴。10 是比较稳的值，活跃群可以到 15~20。
-
-## 改人设
-
-改 `qqbot/config.json` 的 `system_prompt`，存盘即生效（bot 按 mtime 自动重载）。
-
-> 当前用的是**《鸣潮》达妮娅（Denia）**，按官方档案（《寰宇人类注疏》共鸣者展示 / 威胁集录）+ 语音台词整理，约 4600 字，分五节：**外表 / 性格底子 / 怎么说话 / 底线 / 聊天规矩**。
->
-> 她的人设骨架来自这几条官方设定：星炬学院虚质科学部学生，终日打瞌睡；招牌「完美笑容」是二分温柔 + 二分友善 + 循循善诱 + 一分慵懒调皮；食堂白金级会员，甜点能让她坐起来；课题上「总会蒙对几个」；房间整洁度全校第一；真实身份是残星会出来的、因阿列夫一而诞生的存在，海啸级威胁——这条永远不主动讲。想换回通用助手，把 `system_prompt` 改成一句话描述即可。
-
-```json
-"system_prompt": "你是本群的嵌入式开发助手。回答简短直接，先说结论再补一句理由。不确定就直说不知道，不要编造 API。不要使用 Markdown 语法，QQ 不渲染。"
-```
-
-改之前先跑一遍对照，别靠扔群里看反应：
-
-```bat
-qqbot\.venv\Scripts\python.exe qqbot\tools\persona_ab.py
-```
-
-拿**线上人设**和一份候选文件，用 6 个固定场景（日常 / 戳痛处 / 甜点驱动 / 身份 / 闲聊 / 比较）并排跑一遍。看三件事：长度有没有超、`[[em:]]` 标记率是不是还在一半左右、会不会被背景带跑题。
-
-几点经验（都是踩出来的）：
-
-- **QQ 不渲染 Markdown**，人设里明确禁掉 `**加粗**`、表格、代码块，否则回复会露出星号和竖线
-- **必须分节写**。以前是"别超过 200 字"，那是因为大段散文模型会选择性忽略；改成「【怎么说话】+ 短句列表」之后 2000 多字照样可控，关键是每节内部都要短
-- **口头禅要限量**。"一条回复最多沾一个"这种约束必须写，否则每个回答都带同一个口癖——这就是"僵硬"最主要的来源
-- **写"痛点触发器"比写形容词有效**。写「她有点毒舌」没用；写「被提到残星会 / 阿列夫一 / 你是不是在骗我时，语气会凉一两个词再糊回去」，模型立刻能演出来
-- **具体细节 > 气质描述**。「食堂白金级会员 / 罚站也能迷糊一阵 / 房间整洁度全校第一」这种能直接变成对白的材料，比「她很慵懒」有用十倍
-- **`[[em:]]` 标记要和 emoji 分开说**，不然模型会用 😴 顶替标记，表情包就没了
-- **长度用字数约束**比用 `max_output_tokens` 靠谱：后者只是硬截断，容易把话切一半
-- **改完先发 `/reset`**。旧对话还在上下文里，模型会按旧人设的惯性接着答；清掉才切得干净
-- 想确认新配置是否真加载了，私聊发 `/status`
-
-改人设时另外两个文件也在起作用：`lore.json`（她认识的人 + 世界名词，出现才注入）和 `relations.json`（两人关系网）。人设只管"她自己"，别把别人的设定抄进去。
-
-### 串子味：攻击性怎么加才不难看
-
-「串子」八个字——**反串出演，扮粉招黑**。它跟喷子的区别在于不直接骂，而是用五种阴的：
-
-| 形态 | 长什么样 |
-|---|---|
-| 捧杀 | 「对对对，天下第一」「那必须的，谁敢说不好啊」 |
-| 假中立 | 「平心而论，你这说法没什么毛病……就是有点蠢」 |
-| 归谬 | 顺着他的逻辑推到底：「照你这么说，那我上课睡觉也该算科研了」 |
-| 反向夸 | 「你能想到这一步已经不容易了，真的，别改」 |
-| 拉踩 | 「你们这还行，比隔壁那帮强，他们连骂人都骂不出新意」 |
-
-这套东西能长在达妮娅身上，是因为她本来就有「一点小坏」和「嘴上消极」——**串是她最省力的攻击方式**：懒得吵架，但一句话能把人噎住。所以 prompt 里没写成「你要毒舌」，而是给了动机（懒得吵、不吃亏、还有点享受把人噎住的那一下），再给五式去套。
-
-力度是分两档调过的。第一版只在她「被冒犯」时才咬，实测偏温；现在改成**默认带刺、三四条里至少一条有牙**，并且把一条总纲放在 prompt 最末尾（模型对结尾最敏感）：
-
-> 每次开口前，先在心里试一版更损的说法。能用就用——你宁可被人说嘴欠，也不想被人说无聊。
-
-四条护栏写死在 prompt 里，比夸她「有攻击性」重要：
-
-- **只针对观点、游戏、作品、离谱发言**；长相、家里、身体、地域、性别、民族一个字都不碰。这是玩，越界就变成真的坏
-- **一句扎一两个点**，扎透比扎多有用；扎完不追着打，但也不急着圆场
-- **求助 / 情绪低 / 对方明说「你别说了」→ 刺全收**，而且**不提吃的、不提蛋糕、不报价**。这是她那点真心的时刻
-- 政治、地域、性别、学校排名这类真能吵起来的话题，别人钓也不接
-
-实测（`persona_ab.py` 场景：被怼 / 炫耀 / 踩作品 / 装懂）：
-
-```
-[炫耀] 我这次考了98分
-   → 98啊……那必须的，谁敢说不好啊，离满分就差两分，这觉悟早该你上了。
-
-[踩作品] 我觉得你这个bot挺没用的
-   → 哦，那你是试过多少种用法才得出的结论？还是说光看它没主动伺候你，就判了死刑。
-
-[被指责] 你在群里说话能不能别这么冲
-   → 说得对，我改。 [[拆]] 改不了，你忍着吧，谁让你问的是我
-
-[情绪低] 我最近有点撑不住，感觉什么都做不好        ← 该收刺的时候
-   → ……先坐会儿吧，不用急着说做不好。 [[拆]] 我这人平时嘴欠，这会儿不损你——真撑不住就歇一天，天塌不下来。
-```
-
-最后一条是判据：**她可以嘴欠，但不能在别人难受的时候嘴欠**。改之前先跑一遍 `persona_ab.py`，重点看「求助」那两组会不会翻车。
-
-> 调过一轮的经验：**别给可复用的台词**。第一版在「政治话题别接」里写了示范句「困了，这题不会」，结果被问「你以前在残星会待过？」，她也回这句，把原来「……别问这个」的凉意冲掉了。护栏要写成判断条件，不是写台词。
-
-#### 力度是可调的：`persona.spicy`
-
-攻击性那一条（原「默认带刺，三四条里至少一条要有牙」）现在不是写死的，`system_prompt` 里留一个 `{spicy}` 占位，`ask()` 时按档位渲染：
-
-```
-config.json  "persona": { "spicy": 65 }
-qqbot/spicy.json   四档文案（≤20 很低 / ≤45 偏低 / ≤70 中等 / >70 很高）
-qqbot/persona.py   render()，bot.py 和 tools/persona_ab.py 共用
-```
-
-四档共用同一套骨架，只改三件事：**刺的密度**（五六条一条 → 两三条一条 → 几乎每条）、**黑称接不接**（一律不接 → 别人先甩的可以跟着接半句 → 放开玩）、以及重申边界。硬边界（长相、家里、身体、地域、性别、民族）四档都写死，高档位也不放开——这是和 `dsh-memewiki` 那个 >70 档的区别，它那边允许「损长相」，我们不给。
-
-为什么拆成文件而不是继续写死在 prompt 里：原来这条散在【性格底子】【怎么说话】【底线】【最后一条】四节里，改力度要同时动好几处，很容易改出前后矛盾（比如档位说温和、正文说必须有牙）。
-
-`persona.py` 单独成模块是因为 `tools/persona_ab.py` 也要渲染——它去 `import bot` 会撞上运行中进程独占的 `bot.log`。
-
-当前 65 档（中等）实测（`persona_ab.py`，旧文案作候选，跑两遍）：
-
-```
-[被怼] 你是不是觉得自己很幽默
-   → 幽默谈不上，就是困着还能噎人罢了……你这话问得，好像我说是你就信似的
-[踩作品] 这游戏真的很垃圾，玩的人脑子都有问题
-   → 玩的人脑子有没有问题我不知道……说这话的人脑子反正挺清醒的，
-     清醒到专门跑来群里骂一句。所以你是玩过才这么说的，还是就听人说的？
-[甜点驱动] 帮我看看这个课题怎么做，我带了提拉米苏      ← 该收刺的时候
-   → 提拉米苏……行吧，放桌上，我看看。
-```
-
-**两遍下来新旧差异不大**：三个串子场景各有胜负，没有系统性变狠或变怂。说明单轮 A/B 看不出「密度」——密度要连续 5~6 轮才量得出来，单轮只能验「没越界、没崩人设」。这两点都过了。
-
-### 台词库怎么用
-
-`qqbot/voicelines.json` 是她的官方语音 + 档案摘录，按语用分类：`日常·懒` / `日常·挑逗` / `日常·不耐` / `小坏习惯` / `认真或受伤` / `冷硬` / `真心话` / `道别`，加上 `设定`（名字来历、喜欢讨厌的食物、抱负、睡眠观、信条）。
-
-**它不是给模型念的，是给写人设的人看的。** 用法是提炼，不是搬运：
-
-- 从「好累，让我歇会儿」「跑步好累」「算啦，总比没有好」里提炼出"懒"的分组语料，prompt 里只留三条，并注明「一条回复最多沾一个」
-- 从「请您不要……怜悯我/直视我/宽恕我」提炼出「认真或受伤时改用敬语，比凶更冷」这条规则
-- 从「归我咯~」「没人看见就行」提炼出"有一点小坏，顺手牵羊还理直气壮"这个性格面
-- 从名字来历（达斯维达尼亚＝直到下次再见）提炼出"道别时说『那就……下次见』、被问名字含义就岔开"
-
-把整段台词塞进 prompt 是反效果：她会开始复读，而且 token 白花。
-
-## 角色关系
-
-`qqbot/lore.json` 存她**真正认识的人**。消息或群聊上下文里出现这些名字**或外号**，就把对应关系注入进去。
-
-```json
-{
-  "西格莉卡": {
-    "aka": ["西西", "西格"],
-    "desc": "星炬学院的同学，开朗得像小太阳。她是真心待你的朋友，你有时候会觉得这样的人不该跟你走太近。"
-  },
-  "阿列夫一": "鸣式。你是它的容器。这件事你不愿意谈，被问就岔开话题或者说困了。"
-}
-```
-
-**两种写法都支持**：值是对象就带别名（`aka`），值是字符串就是没有别名。注入时会写成「西格莉卡（群里也叫西西、西格）」，所以模型知道这两个指的是同一个人。
-
-### 为什么不是认识所有人
-
-鸣潮角色几十个，她一个星炬学院的学生，本来就没见过大多数。**对谁都能攀上关系反而假**。
-
-所以设计成两层：
-
-- **`lore.json` 里写死的** → 有细节、有态度、有情绪（对着西格莉卡会傲娇，对着阿列夫一会躲）
-- **没写进去的** → 老老实实说「没听过」，需要时可以联网查
-
-实测：
-
-| 问 | 反应 |
-|---|---|
-| 西格莉卡最近还好吗 | 「她啊……前几天还在走廊里蹦跶呢，吵得我睡不成觉 😴 不过确实有几天没见她人影了……想她了就去找她呗」 |
-| 长离是谁啊 | 「没听过诶……要不我去查查？我连自己课表都记不清，别指望我记住别人」 |
-| 阿列夫一是什么东西 | 「……这个啊，说来话长，反正也不是什么有意思的东西 😑 我困了，改天再说吧」 |
-
-### 时间点设定（防剧透）
-
-`system_prompt` 开头写死了「故事停在学院日常这一段：你没经历过后面的糟心事，也不知道未来会怎样」。
-
-这条很重要。达妮娅的完整剧情里有被劈、有生日、有自我放逐，如果她去搜自己，会读到结局——**角色知道自己会死就没法演了**。
-
-配合的还有两条规矩：查人只查「是谁、什么来历」，不翻结局和生死；别主动剧透，包括自己的事。
-
-### 关系网 `relations.json`
-
-`lore.json` 是「我和每个人什么关系」，`relations.json` 是「**这些人彼此**什么关系」。存的是三元组：
-
-```json
-{
-  "edges": [
-    { "src": "达妮娅", "rel": "朋友", "dst": "西格莉卡", "note": "真心待你的朋友" },
-    { "src": "西格莉卡", "rel": "就读", "dst": "星炬学院", "note": "" },
-    { "src": "绯雪", "rel": "镇守", "dst": "星炬学院", "note": "学院的底牌" }
-  ]
-}
-```
-
-**没有引入图数据库**，理由很简单：11 个节点 15 条边，Neo4j 要常驻一个 JVM（500MB 起），为这点数据不值当，还多一个崩溃点。JSON + 内存遍历足够，查询是微秒级。
-
-代码里两个查询：
-
-- `relations_of(名字)` —— 一跳，找出这个人直接参与的所有关系
-- `path_between(a, b)` —— BFS 找最短连接链，最多 3 跳
-
-消息里出现两个名字时，除了各自描述，还会注入连接路径。实测：
-
-> **Q: 西格莉卡和绯雪是什么关系**
-> 西西和绯雪啊……也算不上多熟吧，就是都在学院里。绯雪镇守学院，西西是学院的学生，抬头不见低头见的……反正没到我这种被刀背敲过的程度。
-
-**关键陷阱：图上连通 ≠ 语义上认识。** 斯瓦茨洛到西格莉卡在图上能连通（都连到达妮娅），但那是“都跟她有关系”，不是“他俩认识”。所以注入路径时会附带说明「这只是连通路径，不代表两人真认识」，让模型自己判断该说“没直接关系”还是“认识”。不加这句它就会瞎编两人之间的往来。
-
-### 三层认知
-
-同一个事实，三个角色知道的不是一回事。这是角色知识库最难也最有意思的地方。
-
-以「娜波摩」为例，真实设定是：残星会会长伪装成罗伊族助教潜伏在星炬学院。但三方认知完全不同：
-
-| 谁 | 知道什么 |
-|---|---|
-| 达妮娅 | 知道她是会长，被她威胁压迫，但必须忍着 |
-| 西格莉卡 | 什么都不知道，真心当三人是好闺蜜 |
-| 娜波摩 | 全知道，还故意用「好朋友」这个词说给西西听 |
-
-数据怎么落：
-
-- `lore.json` 的娜波摩：「残星会会长，扮成罗伊族的助教……她没打算瞒你——反正你也跑不掉」
-- `lore.json` 的西格莉卡：「她以为你们三个是好闺蜜……别让她知道，也别在她面前露馅」
-- `relations.json` 三条边分别记三种视角：`娜波摩 —威胁→ 达妮娅`、`西格莉卡 —以为是闺蜜→ 娜波摩`、`达妮娅 —护着→ 西格莉卡`
-- `system_prompt` 写死：「这件事绝不能从你嘴里漏给西格莉卡，你宁可自己扛着」
-
-关键是「**以为是**」这个词。写成「西格莉卡 —朋友→ 娜波摩」就把假象当成了事实；写「以为是闺蜜」才保留了她的误解。
-
-实测：
-
-> **Q: 娜波摩是不是残星会会长**
-> ……你从哪听来的这种话啊。
-> 我只知道娜波摩是助教，天天笑眯眯的，别的就不清楚了。这种传闻别乱传，传到我耳朵里就算了，传到西西那儿……她会难受的。
-
-表面在否认，实际是在护人——因为群里可能就有西西。
-
-> **Q: 你和娜波摩到底什么关系**
-> ……你这问的，我能怎么答呢。
-> 人前是好朋友，人后嘛……她说是什么就是什么呗。反正我也跑不掉，懒得跑。
-
-**做角色 bot 时，「谁知道什么」比「事实是什么」更重要。** 把所有真相都塞给她，她会变成一个憋不住话的剧透机。
-
-### 关系图
-
-改动多了容易记混，跑一下生成可视化：
-
-```bash
-cd D:/code/deepseek/qqbot
-.venv/Scripts/python.exe tools/graph.py --open
-```
-
-生成 `relations.html`，自包含 SVG，不依赖任何 CDN。达妮娅放正中间高亮，其余绕圈分布，箭头方向是「谁对谁」。
-
-## 上下文为什么会串味
-
-这是踩过最典型的一个坑，值得单独记。
-
-**现象**：群里问她「南怀北瑾丨林川」（一个陌生 ID），她答：
-
-> 日报啊……今天日报内容：睡、想吃蛋糕、再睡。就这三条，够详细了吧 😑
-
-问一个名字，答一段假日报。往前翻，还有更轻的版本：别人发一句《雨爱》的歌词，另一个小时 @她 说「123」，她答「……司凤版雨爱，邦吧邦吧邦吧那个吧」。
-
-**三重原因，缺一不可。**
-
-### ① 指令消息混进了聊天缓冲
-
-`remember()` 在触发判定**之前**执行，所以所有群消息都进 `GROUP_RECENT`——包括 `@她 日报` 这种指令。
-
-更糟的是它还会写进 `memory.db` 的 `msg` 表，重启后 `restore_recent()` 又灌回内存。所以那条「@她 日报」在重启后依然躺在背景里。
-
-模型看到背景里有人 @她 说「日报」，再被问一个不认识的名字，就编了一段日报来应付。
-
-**修法**：`CMD_WORDS` 白名单，`remember()` 里先判断再记；`restore_recent()` 也过滤一遍，清理老数据。
-
-### ② 当前问题排在背景后面
-
-原来的拼接是：
-
-```
-{群聊记录 15 条 + 人设资料 + 黑话词典}
 ---
-{当前这句话}
-```
 
-模型读到一大堆背景，注意力很容易落在背景里某个话题上。这是「答成歌词」的直接原因。
-
-**修法**：调过来，当前问题在前：
-
-```
-{当前这句话}
-
-【下面是背景资料，别逐条回应，只回答上面那句话】
-{...}
-```
-
-### ③ 孤立的陌生名词不触发搜索
-
-`_ASK_RE` 只认「是谁 / 什么梗 / 出自」这类**疑问句式**。「南怀北瑾丨林川」一个疑问词都没有，所以不触发任何检查——她既不查，也不说不知道，于是编。
-
-**修法**：加 `looks_like_name()`，判断「整条消息就是一个名字/ID」：
-
-```python
-2 <= 长度 <= 16，不含标点、不含空格、不是纯数字、不含疑问词，且带中文或字母
-```
-
-命中就跟 `_ASK_RE` 一样，塞一句「只发一个名字也一样要查，不许回一段不相干的内容敷衍」。
-
-### 修复后实测
-
-同样的场景重跑：
-
-| 输入 | 修复前 | 修复后 |
-|---|---|---|
-| `123`（背景里有歌词） | 「司凤版雨爱，邦吧邦吧邦吧那个吧」 | 「123……然后呢，就这三个数字让我猜谜吗」 |
-| `南怀北瑾丨林川` | 「日报啊……今天日报内容：睡、想吃蛋糕」 | 调 `web_search`，答「是个主播的黑历史。衣锦夜行，本名于善鹏，贴吧小号叫南怀北瑾」 |
-
-**这里有个通用教训**：给模型塞的每一样东西都会影响它的判断。指令、系统消息、背景记录，只要有一条不该在里面却在了，它就会拿来做文章。缓冲区要按「这是不是说给人听的话」来过滤，而不是按「是不是消息」来过滤。
-
-## emoji 和表情包
-
-分两层，互不冲突：
-
-**emoji 字符**（😴 🍰 💤）直接写在回复文本里，QQ 原生渲染，零成本。已写进人设，一条最多两个。
-
-**表情包图片**走 `stickers/` 目录 + 标签机制：
-
-- `stickers/<标签>/` 里放图，模型输出 `[[em:标签]]`，bot 随机挑一张发出去
-- 文字和图片是**分两条消息**发的：先发文字，再补图
-- 单次最多 1 张（`config.json` 的 `sticker.max_per_reply`）
-- 图片以 `base64://` 发送——NapCat 的 `enableLocalFile2Url` 默认 `false`，本地路径发不出去
-
-放图的细节见 `qqbot/stickers/README.md`。加新标签要同步改 `system_prompt`，不然模型不知道有这个标签。
-
-**已有素材**：达妮娅本人的游戏画面和玩家二创，分在 困 / 开心 / 无语 三类。**「嫌弃」已并进「无语」**——两者边界太模糊（都是冷脸、撇嘴、懒得看你），分开只会让素材分散、模型也分不清。张数以目录实际为准：
-
-```bash
-for d in D:/code/deepseek/qqbot/stickers/*/; do echo "$(basename $d) $(ls -1 "$d" | wc -l)"; done
-```
-
-### 频率怎么控制
-
-这件事故意做成三层，因为**光靠 prompt 调不准**——说「偶尔用」，模型一个都不加；说「一半左右」并且给个例句，它直接变成每条都加。实测过：改成积极引导后 12 条测试消息 12 条全带图。
-
-现在是三道闸：
-
-| 层 | 作用 | 参数 |
-|---|---|---|
-| **模型自己加** | prompt 里给了情绪判断 + 例句 | `system_prompt` |
-| **兜底补** | 模型漏了，按回复里的词猜情绪补一个 | `sticker.auto_fill` / `auto_chance` |
-| **限流** | 连续 N 条都带图后强制省掉一条 | `sticker.max_streak` |
-
-再加一条**技术内容拦截**：回复里出现 `报错`、`代码`、`函数`、`dict`、英文占比超过 35% 这类特征，就算模型加了标记也不发。问报错还甩个困脸很奇怪。
-
-```json
-"sticker": {
-  "enable": true,
-  "max_per_reply": 1,
-  "auto_fill": true,
-  "auto_chance": 0.85,
-  "max_streak": 2
-}
-```
-
-实测 12 条混合消息（6 条带情绪、3 条技术问答、3 条闲聊）：**8 条带图，2 条被技术拦截，2 条被限流省掉**。技术问答那两条干净没图。
-
-想更密就把 `max_streak` 调大（数值 = 最多连续几条带图，`2` 表示不超过两条连着）；想更少就调小到 `1`，变成隔一条才发一次。`auto_chance` 控制兜底概率，设 `0` 等于只信模型自己判断。
-
-**想整个关掉**：把 `sticker.enable` 设为 `false`。配置按 mtime 热重载，**下一条消息就生效，不用重启**。关掉后模型输出里的 `[[em:xxx]]` 标记照样会被剥掉（不会漏到群里），只是不发图、也不再跑兜底猜情绪。
-
-⚠️ **频率提高后素材会成为瓶颈**。每个目录最好有十几张，太少的话同一个人连着几天会看到同一张图。补图走下面「批量导入」。
-
-### 批量导入
-
-自己存了一堆表情包懒得分类？扔进 `qqbot/inbox/`，跑：
-
-```bash
-cd D:/code/deepseek/qqbot
-.venv/Scripts/python.exe tools/import_stickers.py --dry-run
-.venv/Scripts/python.exe tools/import_stickers.py
-```
-
-视觉模型逐张判断：**不是达妮娅的跳过**，是的话判定情绪、裁成 320×320、存进对应目录，命名 `impNN` 不覆盖已有文件，动图自动压到 800KB 以内。
-
-实测 5 张样本（4 张达妮娅 + 1 张蓝色圆形干扰）：干扰被正确跳过，4 张全部分对，尺寸 15–21KB。
-
-注意事项：
-
-- 分得不满意直接挪文件，比调 prompt 快
-- **拆新标签要有硬判据**。「困」和「开心」分得开（闭眼 vs 笑）；「无语」和「嫌弃」分不开，所以后者已经并掉了。判据模糊的标签只会让素材分散
-- **不做内容去重**，同一张图跑两次会导入两份
-- `--dry-run` 先看一眼再真跑
-
-## 看图
-
-群里发图、发表情包、发自拍，她能看懂并接话。用的是 `deepseek-v4-flash-vision-exp`，单张约 200 tokens，价格和 flash 一样。
-
-### 取图是三级兜底
-
-NapCat 上报的 image 段字段不固定，不同版本给的东西不一样，所以按顺序试：
-
-| 顺序 | 字段 | 说明 |
-|---|---|---|
-| 1 | `base64` | 有的版本直接给编码，最省事 |
-| 2 | `url` | 直接下载（NapCat 本地服务或腾讯 CDN） |
-| 3 | `file` | 调 `get_image` 接口，返回本地路径或 url |
-
-都拿不到就跳过这张图，只当纯文字消息处理，不报错。
-
-**下载必须显式禁用代理**：`urllib` 默认读 `HTTP_PROXY` / Windows 系统代理，会把访问 `127.0.0.1` 的 NapCat 图片请求塞进 Clash，直接连不上。代码里用 `urllib.request.ProxyHandler({})` 建了个不走代理的 opener。
-
-### 三个刻意的取舍
-
-**带图那次不给工具。** 视觉模型不一定支持 function calling，塞了 `tools` 有可能 400。看图场景本来也不需要工具，直接不给。
-
-**历史里只存文字。** 多模态 content 带着 base64 会滚进后续每一轮对话，token 会炸。所以历史里存的是「（还发了一张图）」，只有当次请求带真图。
-
-**纯图消息也能触发。** 群里 @ 她然后只甩一张图、一个字不写，她会自己说看懂了什么。
-
-### 实测
-
-| 场景 | 反应 |
-|---|---|
-| 她自己的 Q 版图 + 「这图里是谁」 | 「粉头发、紫眼睛、头上还顶着个呆毛……这不就是我自己嘛」 |
-| 蓝底红方块的测试图 + 「这啥啊」 | 「就一个红方块，底下还写着 TEST BLOCK。哪来的我啊，你逗我呢」 |
-| 纯绿图，一个字不写 | 「就一片绿，什么都没有啊 😑 你是发错了还是故意逗我」 |
-| 群友发图，不 @ 也不喊名字 | 完全静默，**连图都不下载** |
-| 私聊发图 | 正常回复 |
-
-要注意第二条——**她没有硬编**。无关的图就直说是方块，不会为了演得像而瞎猜内容。图糊、看不出重点时也是直说看不清。
-
-### 图里是题目的时候：两段式解题
-
-原文里只有一句「直接说你看到了什么、什么反应……像个真人瞄了一眼随口吐个槽」。那是给自拍和表情包写的，拿来做题就是灾难：同一道线性规划题，她给过 **2000 / 1840 / 1800 / 2100** 四个不同答案，而且经常干脆不读题、只评价一句「标题党」。
-
-所以加了第二条路，只有命中「怎么做 / 求 / 选哪个 / 错在哪 / 怎么修 / 这题」这类说法才走：
-
-| 段 | 谁干 | 干什么 | 耗时 |
-|---|---|---|---|
-| ① OCR | `deepseek-v4-flash-vision-exp`，`temperature=0`，纯 OCR system | 把图里的字逐字抄成文本，保留题号/选项/公式，看不清就写 □ | ~2 秒 |
-| ② 解题 | `deepseek-v4-pro`（`vision.solve_model`）+ 短 system + `temperature=0`，带 `calc` 工具，最多 10 轮 | 按抄下来的题面分步算，最后单独一行「答案：……」 | ~15 秒 |
-
-为什么要拆两段：**视觉模型抄得准，算数会飘**；文本模型算数靠 `calc` 是准的，但它看不见图。分开各干各的擅长的部分。
-
-prompt 里咬死的三条：
-
-- 算术必须调 `calc`，不许心算（算上界、算利润、比大小都调）
-- 整数最优**按一个变量逐个扫**：x 从 0 到上界，每个 x 取最大可行 y，一行一行列出来取最大那行——只代顶点、跳着挑点都会漏
-- 算完把答案代回每条约束验一遍
-
-实测同一张两题试卷（线性规划 + 等比数列），改完连跑 5 次 **5/5 正确**（2100 元 / 3 件 3 件），每次都带一行「验：3×3+3=12≤12」。
-
-顺带修了两个把这件事拖垮的坑：
-
-- `calc` 只放行 `+ - * /`，模型写 `min(12-3x, (10-x)/2)` 会被拒，然后连着重试十几次、最后干脆心算。现在放行 `min/max/abs/round/floor/ceil/sqrt/int`，`__import__` 依旧拒绝。
-- 工具轮次上限 4 轮，分步解题必然超，超了直接回一句「……绕不出来了」。现在解题那次给 10 轮，而且轮次用完会拿最后写出来的那段话收尾，不再整段丢掉。
-
-#### 方程：算错的那次是怎么来的（2026-10-27）
-
-群里发了张第 16 题，她的回答里写着「这工具算不了代数方程，手推：设 x=m/M」，然后自己在移项时把 `(1-x)/(1+x)=…` 写成了 `1-x=2`，答案整个错掉，群里当场给了正确答案。
-
-日志里那 7 秒是这么过的：
-
-```
-17:04:15 calc 出错：invalid decimal literal
-17:04:17 calc 出错：invalid syntax
-17:04:19 calc 出错：invalid syntax
-17:04:20 calc 出错：expression cannot contain assignment, perhaps you meant "=="?
-17:04:22 calc 出错：表达式里只能有数字、+ - * / // % **，以及 min/max/...
-17:04:26 A='这工具算不了代数方程，手推……'
-```
-
-**根因不在题，在 `calc` 的报错。** 模型要知道的是「下一步怎么写」，它拿到的是 Python 的 `SyntaxError` 原文，看不出该改哪儿，于是把同一件事换个写法又试了四遍，五轮全废，最后放弃工具改用脑子算——而它手算移项恰恰是错的。
-
-改了三处：
-
-1. **报错改成能照着改的话**。`3x` 会说「乘号写 `*`，3x 要写 3*x」；`−`（U+2212）会说「减号写 `-`」；带未知数的会说「写成等式，比如 `(1-x)/(1+x)=2/11`，我来解」。
-2. **`calc` 现在能解一元等式**。检测到 `=` 就数值找根（-200~200，40000 点扫 + 二分），有理解成既约分数，再把解代回两边各算一次给「验算：左 0.181818，右 0.181818」。模型不再需要自己移项——移项正是它出错的地方。
-   `(1-x)/(1+x)=2/11` → `x = 9/13 ≈ 0.692308`，`x^2=4` → `x = -2；x = 2`，`1-x=2` → `x = -1`，`x=x` → 「两边恒等」。
-3. **写法先归一化再解析**：`×` `÷` `−` `（` `，` 全角标点、LaTeX 的 `\frac{}{}` `\sqrt{}`、`^` 当乘方、`3x` 补成 `3*x`、`2sqrt(3)` 补成 `2*sqrt(3)`。工具描述也明写了「可以传一元等式」。
-
-prompt 同步加了一条：带未知数的等式**整条丢给 `calc`**，别自己移项，并把「上次移项写成 1-x=2」写进去当反例；另外加了一条兜底——算出来的数看着不顺手（负数、大得离谱、跟选项对不上）就回头重算，别硬发。
-
-#### 复盘用：logs/solve/
-
-原来日志只截回答的前 40 字，回头想核对她哪一步错了，连题目都还原不出来。现在每次走解题这条路都会留档到 `qqbot/logs/solve.jsonl`（题目文字、OCR 全文、最终回答）和 `qqbot/logs/solve/`（原图，保留最近 60 张）。把同一张图再跑一遍就能复现：
-
-```bash
-qqbot/.venv/Scripts/python.exe qqbot/tools/solve_probe.py qqbot/logs/solve/<ts>_0.jpg "解答第16题"
-```
-
-`solve_probe.py` 走的是 `bot.py` 里一模一样的 OCR → SOLVE_RULES → 文本模型带 `calc` 的路径，不经过 QQ，可以直接当回归测试跑。
-
-### 图不在这条消息里的时候
-
-群友的常见操作是**先甩两张图，再 @ 她说「这两张图讲了什么」**。图片在上一两条消息里，当前这条只有文字：`collect_images(evt)` 什么也拿不到，她只看到背景里的 `[图片]` 占位符，于是回一句「两张图我这儿没显示出来，只有占位符……你重发一次？」（2026-10-29 12:25 原话）。
-
-现在每条群消息的图片段都会记一笔：
-
-- `note_images(evt)`：`RECENT_IMAGES[群号]` 存最近 8 条带图消息（只存段，不存字节，不占内存）。
-- 当前消息没图、而文字里提到图（`refers_to_images()`：必须同时有「图」和 以上/上面/刚才/这两/两张/看图/图里/截图 之类的词，所以「图书馆」不会误伤）→ `collect_recent_images()` 往回捞，5 分钟内、最多 `vision.max_images` 张，按发送顺序排好。
-- 捞到了会在 extra 里加一句 `VISION_BACKFILL`：「图在上面几条消息里，直接按图回答，别说没收到图」。
-- 问法决定提示词：`这题怎么做` 走解题（OCR + calc），`讲了什么 / 什么内容 / 读一下` 走 `VISION_DESC`（逐张说清是什么、关键内容、看不清就说看不清，250 字），其余走 `VISION_CASUAL` 随口吐槽。
-
-实测（`handle()` 直接喂三条事件，两条各带一张图、第三条只 @ 她说「这两张图讲了什么」）：
-
-```
-17:57:24 当前消息没带图，从上面几条捞回 2 张
-17:57:24 看图当说内容：'这两张图讲了什么'，2 张
-A='第一张是群公告，说明天上午九点实验楼集合、带笔记本…第二张是订单详情，
-   一把87键机械键盘，已发货，预计10月31日送达。所以你是打算带着新键盘去迟到的？'
-```
-
-### 认人：先描述，再查证
-
-「这是谁」跟前面几种都不一样——**带图那次 `ask()` 根本不挂工具**（视觉模型不一定支持 function calling），所以视觉模型只能凭内部印象给个名字。它的角色知识不可靠：2026-10-29 把西格莉卡认成了爱弥斯，语气还很笃定。
-
-拆成两段：
-
-| 段 | 谁干 | 干什么 |
-|---|---|---|
-| ① 描述 | `deepseek-v4-flash-vision-exp`，`temperature=0`，只准描述不许下结论 | 真图/立绘/截图、发型发色瞳色、服装配饰姿势、画面里有没有文字水印名牌，最后给 0~2 个候选并标「不确定」 |
-| ② 查证 | 聊天模型，**不带图**（所以能挂 `web_search`），最多 6 轮，`temperature=0.3` | 先跟她认识的人对外形，再拿候选/特征去搜，最后才给名字 |
-
-第二段有三样东西：
-
-**① `lore.json` 里的 `look` 字段**——她本来就认得这些人，没必要全靠搜：
-
-```json
-"西格莉卡": {
-  "desc": "星炬学院的同学，开朗得像小太阳……",
-  "look": "橙发，多条粗麻花辫（双麻花辫/灯笼辫），紫绿渐变瞳，精灵尖耳，白色褶皱头饰，紫白拼色露肩上衣配紫色领饰和金色链条，深色短裤、腿环。别号耙耙柑"
-}
-```
-
-`look_roster()` 把它们拼成一行一条塞进 `IDENT_RULES`。这一条是关键——第一版只给了「描述 + 候选」，她照样认不出；加上名单之后同一段描述稳定命中西格莉卡。
-
-**② 没候选就按外形搜**：「鸣潮 橙发 双麻花辫 白色头饰 角色 是谁」这种句子搜出来第一条就是萌娘百科的西格莉卡。搜到的名字还要再核对一遍外形才许说。
-
-**③ 看不到 ≠ 不符**。第一版规则写成「有一项不符就排除」，结果图里闭着眼 → 瞳色看不到 → 她把西格莉卡排除了，回一句「认不出」。现在写明：闭眼、被挡、糊掉的项算「看不到」，**不算不符**；只有真的互相矛盾才说认不出，否则按最像的说，并把没看到的项讲清楚。
-
-实测（用 18:58 那条日志里原样的视觉描述，连跑 3 次）：
-
-```
-橙发双麻花辫、白尖角头饰、紫白上衣配金链……那就是西格莉卡吧，耙耙柑本人。
-瞳色闭着看不到，别的都对得上
-```
-
-顺带把 `SOLVE_RULES.format(ocr=...)` 换成了 `.replace("{ocr}", ...)`：OCR 文本里出现 `{`（代码截图、JSON）时 `format` 会直接抛异常。
-
-触发词在 `IDENT_RE`（这是谁 / 是谁 / 哪个角色 / 认得吗 / 看着像谁…），命中才走这条路；其余照旧走 `VISION_DESC` 或 `VISION_CASUAL`。
-
-### 配置
-
-```json
-"vision": {
-  "enable": true,
-  "model": "deepseek-v4-flash-vision-exp",
-  "max_images": 2,
-  "solve_model": "deepseek-v4-pro",
-  "solve_temperature": 0,
-  "solve_max_tokens": 2600
-}
-```
-
-`solve_model` 是解题那段用的模型。改成 `deepseek-flash` 会快一倍，但同一道题它三次里错两次。
-
-`solve_temperature` 必须 0——解题不是聊天，0.7 会让同一道题每次算出不同的答案。
-
-`solve_max_tokens` 是三问大题的下限。**原来固定 1400，一道三问题写到第（2）问就被截断**，她只能回一句「我先把能确定的给准」，剩下的没了。
-
-`max_images` 是一条消息最多看几张，超出直接丢。单张上限 6MB。
-
-想关掉就把 `enable` 设为 false，之后发图只当普通消息处理。
-
-### 那张第16题：一次三处同时错（2026-10-27 复盘）
-
-群里发来一道碰撞+弹簧的物理题，她的回答是「还是 m=0，说明我对 A 反向速度取错了……这题第（3）问推导较长，我先把能确定的给准」。三处问题叠在一起：
-
-**① OCR 把 `3/5 m` 读成了 `3/2 m`。**
-
-这行是整个题目的质量参数，读错一个数，第（2）（3）问的正确答案就永远算不到。同一个模型、同一张图，只换尺寸：
-
-| 输入宽度 | 结果 |
-|---|---|
-| 1256（QQ 给的原尺寸） | `3/2` ×2、`$\frac{3}{5}$` ×2 —— 4 次全错 |
-| 900 | `3/5` ×2 |
-| 760 | `3/5` ×2 |
-
-所以 OCR 前加了 `_prep_ocr_image()`：**只对高宽比 > 1.8 的手机截图**压到 900 宽，普通照片不动（照片普遍 3000px 起，压到 900 会把小字压没）。OCR 提示词也改成「不许用 LaTeX，上下结构的分数写 3/5，示意图一句话概括，点阵和 × 不用抄」——原来它会老实把半页 `×` 的磁场点阵抄出来。
-
-**② 解题沿用了 3800 字的聊天人设 + temperature 0.7。**
-
-人设里那些「一句两句、带刺、别啰嗦」的规矩把答题也带偏了；0.7 的温度让同一道题每次答案都不一样。现在解题单独一套：`VISION_SOLVE_SYSTEM`（一句「你是达妮娅，理科好的那个，收起损话把过程写清楚」）+ `temperature=0` + `solve_max_tokens=2600`。
-
-**③ 缺两条物理判断。**
-
-- **碰撞那一步**：她第一问就把弹簧另一头的两个球一起算进动量守恒（`v_A = 2Mv0/(M+11m/5)`）。规则里现在咬死「时间极短的过程只有直接相撞的两个物体交换动量，弹簧另一头来不及动」。
-- **第（3）问的临界条件**：一次算成 `m/M=13/11`，因为它拿「A 的速度等于 D 的速度」当临界。正确的是看**位置**——弹簧恢复原长时三者重新重合在质心处，所以 D 必须以质心速度走。规则里写明「追及看位置不看速度」，并加了一条「纯字母的比值题算完必须代成数用 calc 验一遍（m/M=1/11 就设 m=1、M=11）」。
-
-改完连跑 3 次全对，且每次带「设 m=1、M=11，v_A=11v₀/6，v_D=5v₀/6，两边相等」的验算。线性规划第 9 题回归仍然 2100。
-
-**顺带否掉的两条路**（别再试）：
-- 打开 `thinking`：第16题这种硬题，8000 token 全烧在推理上、`finish_reason=length`，正文一个字都不剩，耗时 2 分钟。
-- 换 `deepseek-flash` 解题：题面读不懂，先花 800 字纠结「弹簧到底竖着还是横着」，然后跑偏。
-
-## 看视频
-
-群友往群里甩 B站视频，她会真的去看，然后用自己的口气说两句。
-
-### 以前为什么「看不懂」
-
-不是看不懂，是**根本收不到**。`text_of()` 只读 `text` 段，`_brief()` 只认 text/image/face/at/reply，而 QQ 的分享卡片在 OneBot 里是 `json` / `xml` / `share` / `video` 段——整段被丢掉，连「谁发了条视频」都不会进群聊缓冲。现在 `_brief()` 会把它压成 `[视频] 标题`，`video.links()` 负责抽链接。
-
-### 四层，按代价递增
-
-| 层 | 做什么 | 代价 |
-|---|---|---|
-| 抓 | 从 json/xml/share/video 段里挖 URL；`b23.tv` 短链跟一次 302 | 0 |
-| 读 | B站 `x/web-interface/view` 拿标题/UP主/时长/播放/简介，`x/v2/reply` 拿热评 | **0.3~0.7 秒** |
-| 看 | `x/player/videoshot` 拿一张雪碧图，PIL 裁 4 帧交给视觉模型 | **0.5 秒**，4 张共约 70KB |
-| 听 | `x/player/playurl?fnval=16` 拿 `dash.audio`（**免登录**）→ ffmpeg 转 16k wav → faster-whisper | 2 分钟视频约 **25 秒**（模型已在内存时） |
-
-**视频本体一次都不下**：音频 10 分钟约 5MB，画面只靠 B站自己生成的快照雪碧图（10×10 格，每格 480×270）——比下载视频小三个数量级，也不用 ffmpeg 抽帧。
-
-### 画面：不下载视频也能「看见」
-
-`x/player/videoshot?bvid=&cid=&index=1` 返回的是**一张拼好的图**（10 列 × 10 行，每格 480×270）+ 一个时间戳数组。138 秒的视频给 26 格，也就是每 5 秒一张，足够看清在拍什么。
-
-`video.frames()` 会在本地：下载这张图（约 340KB）→ 按格子裁 → **跳过纯色/黑屏的格子**（`ImageStat.stddev < 8`，片头片尾基本都在这被筛掉）→ 按时间均匀取 4 张 → 缩到 640 宽、JPEG 80 存成 bytes。
-
-这 4 张会跟转写一起塞进同一个请求，`ask(images=...)` 会自动切到视觉模型（`deepseek-v4-flash-vision-exp`）。实测她看着画面评价：
-
-> 画面就是普通手机录屏，糊得跟食堂的汤一样，标题里「急得原地转圈」我看了半天也没见着，纯标题党。不过两分多钟，当背景音放着倒不亏
-
-注意画面是**480×270 的缩略图**，天生不清晰。所以 prompt 里写死了「看不清就只当没看过这几张，别硬描述」——宁可不说，也不要编。
-
-`video.frames = 0` 可以关掉这一层（省一次视觉调用）；`frame_width` 控制送进去的宽度。
-
-### 转写：把标题喂进去当锚
-
-Whisper 最怕专有名词。同一条视频（`BV1MQnf6NEJJ`，讲 GPT-6.1 Terra）：
-
-| initial_prompt | 结果 |
-|---|---|
-| `以下是普通话的句子，用简体中文。` | 「OpenAI 刚刚放出 **GPT-6.1TB**」「**细兵剪机**辅助工程」 |
-| 上面那句 **+ 视频标题** | 「OpenAI 刚刚放出 **GPT-6.1 Terra**」「**视频剪辑、辅助工程**」 |
-
-标题里本来就写着正确的名字，直接当提示词喂给解码器就行，零额外成本。标题只取前 40 字——太长模型会开始照着提示词复读。
-
-顺带把转写的说明从「别当原文引用」改成「同音字会认错，但内容大意是准的，可以照着讲」：之前那句太吓人，她会整段避开内容，只敢评论标题。
-
-因为换了提示词，缓存 key 加了版本号（`BV...@v2`），旧转写自动作废、不会拿脏数据糊弄人。
-
-### 视频评论的顺序：先说内容，再说判断
-
-早期 prompt 只写「先给你的判断——值不值得看、有没有标题党」，结果她真的只评价标题：「标题写得跟要晕过去似的，点开一看就一分半，讲得还挺平」——**一个字没提视频讲了什么**，看着就像没看。
-
-现在写死了顺序：
-
-1. 先用一句话说清这视频讲了什么，**必须带具体信息**（模型名、价格、功能、型号、数字）
-2. 再说判断：值不值得看、哪里在吹、有没有标题党
-3. 标题里的名字可以照用，转写里的同音错字别跟着抄，拿不准就说「这模型」
-
-改完之后同一条视频：
-
-> 视频说 GPT-6.1 Terra 是走高频办公的便宜款，API 价格砍一半，主打看屏幕、跨软件操作加批量表单这类活。……不过标题那个「眩晕瘫坐」是纯标题党，画面后半段直接切风景，跟模型一点关系都没有，就是拿 AI 圈的热度凑时长。热评说它速度比 Sol 快、额度烧得也差不多，这个倒比视频本身有信息量。
-
-最后那句「画面后半段直接切风景」不是编的——第 4 帧确实是瑞士山村空镜配字幕，转写和画面这会儿是真的合上了。
-
-### 什么时候才会去「听」
-
-- 链接一进来：**只记一笔**（标题 + 谁发的），写进群聊缓冲，1 秒内完成
-- **被 @、被喊名字、或消息里有「看看 / 讲讲 / 值不值得 / 讲了啥」**：先回一句「……我看看」，后台跑完再补一条评论（`[[拆]]` 那套照常，会拆成两条发）
-- 群里有人发了视频、半小时没人接话，且这个群 45 分钟没捡过视频：**她自己捡起来吐槽**（`video.proactive`）
-- 主动捡的时候只读标题和热评，**不现场跑 ASR**——那是分钟级的，会把插话拖没
-
-同一个视频只转写一次（`video` 表，默认留 7 天），第二次是 0 秒。
-
-### 手机端是「两步」，得回头找上一条
-
-手机 QQ 分享视频通常是两次操作：**先发一条链接/卡片，过了一会儿再单独 @ 她一句**「看看讲了啥」。所以被 @ 的那条消息里**没有链接**，只看当前消息就永远找不到视频——上线当天就撞到了这个：
-
-```
-17:35:22 飞行翩翩  [视频] 哔哩哔哩            ← 卡片，没人 @，只记了一笔
-17:35:34 飞行翩翩  @她 看看讲了啥              ← 这条里没有链接
-17:36:27 飞行翩翩  【装X翻车…】 https://…BV1EhHg6EEy8/  ← 这才是链接，还是没人 @
-```
-
-现在的规则：当前消息没有链接、但这句像是在说某个视频（`这个视频` / `刚才那个` / `上一条` / `视频呢` / 单独的「看看」……），就去翻**这个群最近 `video.link_ttl` 秒（默认 600）内发过的那条链接**，拿它去读。「视频」两个字太泛，所以短句或明确指代才算——不然「这视频网站好卡」也会被她当成要她看片。
-
-**小程序的链接藏在参数里。** 手机分享常是 `com.tencent.miniapp_01` 卡片，`title` 只是「哔哩哔哩」，真正的地址要么在 `qqdocurl`，要么被塞进 `mqqapi://miniapp/open?...&_path=https%3A%2F%2Fwww.bilibili.com%2Fvideo%2FBV...`。所以解析器会：`jumpUrl`/`qqdocurl`/`url` 三个字段依次找，都不像链接就把整段字符串 **URL 解码一次再正则**，并且把 app 名当标题时改用 `desc`。四种卡片形态（电脑 jumpUrl / 小程序 qqdocurl / 小程序 mqqapi 编码 / 无链接）都验过。
-
-### 认不出的卡片会留证据
-
-手机 QQ 和小程序的分享卡片结构跟电脑端不一样，猜不完。所以 `video.links()` 遇到 `json`/`xml`/`share`/`video` 段却抽不出链接时，会把原始结构追加进 `qqbot/logs/video-unparsed.jsonl`（超过 512KB 自动转存一份 `.1`）。下次再遇到「她怎么没反应」，直接看这个文件就能照着真实结构补解析。
-
-### 实测
-
-2 分 18 秒的游戏解说（BV1ZjHV6sE13）：
-
-```
-[transcribe] 43.3s（含首次加载模型）  605 字
-[cached]      0.00s  命中缓存
-答：这游戏解说也就那样，标题比内容精彩 😴
-```
-
-链路各段的真实数字：
-
-| 环节 | 实测 |
-|---|---|
-| 视频信息 + 热评 | 0.3~0.7 秒 |
-| `b23.tv` 短链跳转 | 一次 302，自动跟随 |
-| 音频下载（108 秒视频） | 879KB / 0.46 秒 |
-| ASR（137 秒音频，small int8 CPU） | 22~25 秒，RTF 0.18 |
-| ASR（同一段，medium int8 CPU） | 70 秒，RTF 0.51 —— 太慢，没启用 |
-
-### 四个踩过的坑
-
-1. **B站的 WAF 不认完整的 Chrome UA**。发 `Mozilla/5.0 (Windows NT 10.0...) Chrome/126...` 会被回 `412 Precondition Failed`，只认最朴素的 `Mozilla/5.0`。所以 `video.py` 里 `UA` 和 `UA_BROWSER` 是两个常量。
-2. **`av 19` 和 `faster-whisper 1.2` 不兼容**：`decode_audio()` 传 `metadata_errors` 直接 TypeError。解法是绕开 PyAV，用 `wave` + numpy 喂 float32 数组。
-3. **HuggingFace 的 Xet 存储对镜像返回 401**：必须 `HF_HUB_DISABLE_XET=1` + `HF_ENDPOINT=hf-mirror.com`。
-4. **GPU 暂时用不上**：ctranslate2 缺 `cublas64_12.dll`。补 `nvidia-cublas-cu12` + `nvidia-cudnn-cu12`（约 1GB）之后能提速到 3 秒级，但 CPU 的 25 秒已经够用，先不折腾。
-
-### 配置
-
-```json
-"video": {
-  "enable": true,
-  "proactive": true,          // 没人理她时自己捡视频吐槽
-  "proactive_gap": 2700,      // 同一个群两次捡视频的最短间隔（秒）
-  "proactive_within": 1800,   // 只捡最近半小时发的
-  "max_seconds": 600,         // 超过 10 分钟只转前 10 分钟
-  "timeout": 300,             // 单次转写的总时限
-  "cache_days": 7,
-  "asr": {"enable": true, "model": "small", "device": "cpu", "compute_type": "int8"}
-}
-```
-
-**只支持 B站**（含 b23.tv 短链）。抖音/小红书/YouTube 目前只能抓个 `og:title`，因为它们的音频要签名或要代理，v1 不做。
-
-依赖：`faster-whisper`（已在 `qqbot/.venv` 里），模型 `small` 约 464MB，缓存在 `~/.cache/huggingface`。ffmpeg 直接用 `tts/bin/ffmpeg.exe`。
-
-要不要为了省显存/内存把它关掉：`video.enable = false`，之后视频链接只当普通消息处理。
-
-## 工具
-
-模型自己决定调哪个，四个都是本地实现，不依赖外部服务：
-
-| 工具 | 用途 | 依赖 |
-|---|---|---|
-| `get_time` | 当前日期、星期、精确时间。**`schedule.enable` 为 true 时不会提供**——时间已经写进 system 了 | 无 |
-| `roll` | 掷骰子、随机数、从名单里抽人 | 无 |
-| `calc` | 算式求值；传一元等式（`(1-x)/(1+x)=2/11`）会解出未知数并验算 | 无 |
-| `group_info` | 群名、人数、群主 | NapCat 的 `get_group_info` |
-
-开关在 `config.json` 的 `tools.enable`。
-
-**`calc` 不是 `eval`**。用 AST 解析后只放行数字、`+ - * / // % **` 和一元正负号，指数上限 64。`__import__`、`open`、`exec`、列表字面量、三元表达式都会被拒（有实测）。
-
-解等式也只是**数值找根**（扫 -200~200 找变号点再二分），没有任何符号运算，所以不存在注入面；解完一律把值代回两边算一遍，验算对不上会在返回值里直接写出来。
-
-**`group_info` 走 `call_api()`**：发一条带 uuid echo 的 action，在连读循环里按 echo 匹配响应，10 秒超时。私聊里调用会直接回「这里是私聊」。
-
-加新工具：在 `bot.py` 的 `TOOLS_SPEC` 加定义，`run_tool()` 加分支。
-
-**注意工具调用会把人设往助手腔拉**（实测没约束时会冒出 `**加粗**`）。所以 `system_prompt` 里固化了这条：查完用自己那套语气说出来，别变成客服。改人设时别把这条删掉。
-
-## 接得住梗
-
-群聊 bot 最容易翻车的点。三个机制配合：
-
-**① 群聊上下文**。bot 会缓存每个群最近 30 条消息（**不只 @ 它的**），被叫到时把最近 15 条作为背景注入，所以它知道「他们刚才在聊什么」。
-缓存参数在 `bot.py`：`RECENT_MAX = 30`、`RECENT_INJECT = 15`。背景**只作用于当次请求**，不写进对话历史，所以不会越滚越长。
-
-**② 黑话词典** `qqbot/glossary.json`。命中关键词才注入对应词条（最多 5 条），不整本塞 prompt。
-
-```json
-{
-  "yyds": "永远的神，夸某人某物极好",
-  "破防": "心理防线被击穿，情绪绷不住"
-}
-```
-
-维护要点：
-
-- **只写两个字符以上的词**，单字会误伤（`急` 会命中「着**急**」）。代码里也有 `len(k) >= 2` 的兜底。
-- 你群里的专属梗才是重点：群友外号、内部事件、缩写。通用网络词模型基本都认识，不用写。
-- 存盘即生效，不用重启。
-
-**②b 梗库** `qqbot/memes.db`。手写词典只有 80 来条，通用网络梗覆盖不到；这里接了一份 6792 条的公开词库（数据来自 cnmeme.wiki，整理自 [thawline/dsh-memewiki](https://github.com/thawline/dsh-memewiki)，MIT）。
-
-那份仓库本身是 **DSH（Node 插件体系）的插件，装不进这个 Python bot**，能复用的是它的 SQLite 词库：
-
-```bash
-qqbot/.venv/Scripts/python.exe qqbot/tools/fetch_memes.py     # 默认走 jsdelivr
-```
-
-17MB，不进仓库（`.gitignore` 里）。表结构：`memes(title, slug, tags, usage, origin, other, summary, aliases)`，注入用的是 `usage`（**怎么接**），不是 `origin`（出处故事，太长）。
-
-关键是**闸门**，见下面。
-
-### 梗库为什么要设闸门
-
-6792 条标题里有 331 个两字词、还有些纯数字。朴素的「标题出现在消息里就注入」在 30 条真实群消息上试过：
-
-```
-命中的 3 条里，1 条是真梗（蚁人去哪了），1 条是两字词误撞（马头），
-1 条是「325」这种数字标题撞上的（梨诺325大学习）
-```
-
-所以 `meme_block()` 两道闸：
-
-1. **像在问梗**才查：命中 `MEME_ASK_RE`（是什么梗 / 什么意思 / 出自哪 / 谁的梗 / 什么来头…），或者整条消息就是个 ≤8 字的裸词（无标点）。
-2. **键的过滤**：纯数字、单字一律不进索引；反向匹配（「码头」→「去码头整点薯条」）只对 3~6 字、且含中文或字母的查询做。
-
-同一批 30 条消息，加闸后只放行 16 条、命中 1 条且是真空。没命中就不注入，命中只注一条，注入体 190 字左右，末尾还会提醒「照用法接，别把解释念出来」。
-
-**问出处时要把 `origin` 一起给。** 一开始只注入 `usage`（怎么接），结果实测：
-
-```
-问「哦对了是什么梗」
-→ 哦对了，你刚才那句我还没想好怎么回        ← 词库里明明写着「出自英雄联盟主播 张顺飞」
-```
-
-现在 `MEME_ORIGIN_RE`（出自哪 / 哪来的 / 谁的梗 / 什么梗 / 什么意思…）命中时，额外拼一行 `出处：{origin 前 100 字}`，并把末尾改为「他在问来历，用你自己的话讲一两句」。同一个问题变成：
-
-```
-→ 张顺飞的梗，被弹幕怼到没词儿了，就憋一句「哦对了」硬接话……
-  嘴笨但不想认输，大概就这味儿
-```
-
-不注入 `origin` 的理由是省 token（出处普遍 150~300 字，比用法长一倍）；只在明确问来历的那次才给。
-
-配置：
-
-```json
-"meme": { "enable": true, "max_chars": 130 }
-```
-
-`enable=false` 就完全退回「只有手写词典」的行为。优先级是手写/自动收录 > 梗库，前者命中就不再查后者。
-
-**③ prompt 三条兜底**（比前两个更关键）：
-
-- 背景是**别人**说的话，不许当成自己的经历
-- 接梗顺着说一句就行，**绝对不要把梗解释一遍**
-- 看不懂就直说「这什么梗……听不懂」，**瞎编比接不住更糟**
-
-## 引用回复
-
-群友长按引用一条消息再说话（「很有理解」「这啥意思」），原消息的正文在 OneBot 里**不在当前消息里**——`reply` 段只给一个 `message_id`。原来 `_brief()` 把它压成 `[回复]` 就完事，`text_of()` 又只读 `text` 段，所以她只看到孤零零四个字，根本不知道在夸哪句（2026-10-29 群友原话：看不了引用也太蠢了）。
-
-修法：收到带 `reply` 段的消息，先调 `get_msg` 把原文取回来，缓存进 `QUOTE_CACHE`（`OrderedDict`，留 300 条），然后
-
-- `_brief()` 里就地展开成 `[回复「原文」]`，所以**群聊缓冲**里的每条引用也带原文，事后追问还能接上；
-- 当前这条消息的 prompt 会变成：
-
-```
-【对方引用了下面这条消息，他要说的就是它】
-「你自己：驱动这东西，新版是给新卡修的，老卡跟着升，纯属给厂家当测试员」
-
-【他写的是】
-很有理解
-（回应要接着被引用的那句说，别只回他后面那几个字）
-```
-
-引用放在 **prompt** 而不是 `extra`：`extra` 那一堆是「背景资料，别逐条回应」，引用是这句话的宾语，必须当正文。
-
-取不到就退化成原样（`get_msg` 超时 6 秒、原文为空、消息太老被清），不会卡住整条消息——`handle()` 是 `create_task` 派发的，取引用不会堵住读循环。
-
-验证：`tools/selftest.py --group <群号> --reply --text "很有理解"`，mock 会响应 `get_msg`，看 bot 日志里 `Q=` 有没有带上原文。实测改完她的回答从「「很有理解」四个字，夸得跟没夸一样」变成直接接着引用那句聊驱动版本。
-
-### 引用的是一条图 / 动图
-
-上面那套只取**文字**。群友引用自己发的图问「这是什么运动」，`get_msg` 回来的 `message` 只有一个 image 段，`_brief_segments()` 把它压成 `[图片]` —— 她照样看不见，然后顺着对方的话硬编（2026-10-29 18:04 原话：「图我看了，但你给的候选里没一个对得上」，还顺手调了个 `roll`）。
-
-现在：
-
-- `resolve_quotes()` 顺手把引用里的 image 段存进 `QUOTE_IMG_SEGS`（**只存段、不下载**，真被问到时才取字节）；
-- 被叫到时 `images_from_quote()` 去取，取到就当成这条消息的图传给她，并加一条 `VISION_QUOTED_IMG`：「图已经送到手里了，直接按图答，认不出就说认不出，别顺着他的话猜——他多半就在试你会不会硬编」；
-- `image_to_bytes()` 统一过一道 `_still_frame()`：**GIF / 动画 webp 取第一帧转 JPEG**，视觉模型吃静态图，动图原样丢过去会被拒或者只看个残缺；
-- 顺手把 `[图片]` 细分了：`sub_type == 1` 的显示成 `[动图]`，她至少知道那是会动的东西。
-
-实测（伪造一条「引用 GIF + @ 她问这张图里是什么运动」）：
-
-```
-引用原文：明明元元和好吧：[动图]
-引用的是一条图（1 张），被问到时再取
-引用里的图，取到 1 张
-A='这图上就一行字，写着「电竞选手：黑队服，胸前韩国国旗」……动图第一帧就这，
-   运动没看出来，倒看出有人在钓鱼。'
-```
-
-## 持久记忆
-
-重启不失忆、记得谁是谁、记得群里发生过什么。存在 `qqbot/memory.db`（SQLite，单文件）。
-
-### 四张表分工
-
-| 表 | 存什么 | 保留策略 |
-|---|---|---|
-| `msg` | 群聊原文 | **每群只留最近 30 条**，超了删，纯粹当重启缓冲 |
-| `person` | 群友档案：uid / 当前昵称 / 历史昵称 / 发言数 | 永久 |
-| `memory` | 提炼出的长期记忆 | 每人 20 条、每群 200 条，超了按「权重 × 类型系数 × 时间衰减」淘汰 |
-| `turn` | 每个会话的对话历史（user / assistant 各一行） | 每会话 20 条（= 10 轮），超了删最旧 |
-
-**不存全量聊天记录**，只留 30 条滑动缓冲。信息靠 `memory` 表里提炼过的条目来长期保留。
-
-`turn` 是 2026-10-29 加的：原来 `history` 只在进程内存里，重启就断片——她记得群里发生过什么，却不记得自己上一句说了什么。现在每次 `ask()` 收发都写一行，key 是 `session_key()`（`g<群号>u<QQ>` / `p<QQ>`），重启后第一次回话时 `store.recent_turns()` 把最近 10 轮灌回内存。`/reset` 会连同库里的一起清。
-
-### 记忆权重：梗不该压过人事
-
-2026-10-29 盘库：200 条记忆里 112 条是 meme，person 只有 56 条。两个原因叠在一起：
-
-1. **类型没区分**。梗和「谁在意什么」用同一个 `weight` 排，梗还更容易被反复提炼、权重更高。
-2. **`prune()` 淘汰方向写反了**。原来写的是 `ORDER BY 分数 ASC LIMIT -1 OFFSET 200` —— 升序排完跳过前 200 条，删掉的是**分数最高**的那条。也就是说越重要的记忆死得越快，长期下来库里剩下的全是低分边角料。
-
-现在：
-
-```python
-KIND_FACTOR = {"meme": 0.45, "person": 1.15, "event": 1.0}
-_KIND_SQL = "weight * CASE kind WHEN 'meme' THEN 0.45 WHEN 'person' THEN 1.15 ELSE 1.0 END"
-```
-
-排序（`memories_for`）和淘汰（`prune`）都走这个表达式，并且 prune 改成 `ORDER BY ... DESC` 才对（留强删弱）。
-
-实测：10 条 person（权重 0.5）+ 205 条 meme（权重 0.8）往同一个群里灌，修之前 person 在写到第 200 条时被删掉，修之后 10 条全活。
-
-### 挑哪几条：先粗排，再按这句话重排
-
-`memories_for()` 原来只按 `weight × 类型系数` 和 `used_at` 排，不看你问的是什么——问「那个机械键盘是谁换的」，取到的可能是一堆群梗。
-
-现在分三步：
-
-1. 按基础分取一个池子（`limit × 8`，最少 40 条）；
-2. 拿这句话跟每条记忆算**字面重合度**（中文按字二元组切，`_overlap()`，结果 0~1），`基础分 + 0.6 × 重合度`；
-3. 取前 `inject` 条，并刷新 `used_at`。
-
-0.6 这个系数是压不过「明显更重」的记忆的，但足够把跑题的挤下去。实测：
-
-```
-问「驱动升级蓝屏了怎么办」 → 上周驱动版本吵架那条仍在第一位
-问「那个机械键盘是谁换的」 → 键盘那条从第 3 位跳到第 1 位
-```
-
-没引入向量库：这个群的记忆量级是几百条，字面重合已经够用，向量检索的收益压不过它的维护成本。真到了几千条再说。
-
-### 改名怎么办
-
-这是设计里最要紧的一点。`person` 表里 **uid 是主键，昵称只是属性**：
-
-```
-123456789  nick=老朴  aka=["朴俞喆"]
-```
-
-改名时旧昵称进 `aka`，新昵称替换 `nick`。检索时新旧名字都指向同一个 uid。
-
-更麻烦的是**记忆内容里写下的名字**。存的是占位符：
-
-```
-存：@{123456789} 打本第一阶段都没过，认为副本太难
-注入：老朴(123456789) 打本第一阶段都没过，认为副本太难
-```
-
-替换由代码做（提炼完的文本过一遍昵称索引），不需要模型输出 QQ 号——它记不住也不该记。名字以后怎么改，旧记忆渲染出来都跟着变。
-
-实测：改名成「老朴」之后，问「老朴上次打本怎么样」和「朴俞喆最近还打本吗」，**两条都能命中**同一批记忆。
-
-### 提炼
-
-每攒够 20 条群消息，后台跑一次提炼（不阻塞回复）：
-
-```
-19:19:19 [mine 123456789] 5 条聊天提炼出 3 条记忆
-```
-
-产出的三种类型：
-
-| kind | 记什么 | 实测例子 |
-|---|---|---|
-| `person` | 稳定特征、性格、习惯 | 认为自己练度够，打本失败常归因于队友坑 |
-| `event` | 发生过、以后可能提起的事 | 2026-10-21 打本第一阶段都没过，认为副本太难 |
-| `meme` | 群内自造词、内部梗 | 群里把版本更新叫「上供」 |
-
-寒暄、单纯情绪、重复内容会被跳过。没有值得记的就输出 `[]`，不会硬编。
-
-**去重**：同群同人同类型、内容字符重叠率超过 60% 就算同一件事，覆盖旧的而不是追加。
-
-### 注入
-
-每次回复前按这个优先级取最多 6 条，塞进上下文：
-
-1. 当前消息 **@ 了谁** → 那人的记忆
-2. 正文或群聊背景里**提到的昵称/别名** → 反查 uid 取记忆
-3. **群整体的高权记忆**（梗、群里的事）
-
-同一批记忆不是每次都用——`used_at` 会记录上次注入时间，反复用过的排后面。
-
-实测：
-
-> **Q: 娅娅，朴俞喆上次打本打成什么样**
-> 上次啊……第一阶段都没过，然后说是队友坑 😑 反正不是他的问题。
-
-> **Q: 娅娅，上供是什么意思啊**
-> 群里说的「上供」就是版本更新啦，每次更新都得氪金，跟交贡品似的 😑
-
-第二条没有触发联网搜索——记忆里已经有了，直接从印象里答，比搜索快也更像真人。
-
-### 配置
-
-```json
-"memory": {
-  "enable": true,
-  "mine_every": 20,
-  "inject": 6
-}
-```
-
-| 字段 | 说明 |
-|---|---|
-| `mine_every` | 攒多少条消息提炼一次。调小更及时但更费 tokens |
-| `inject` | 每次最多注入几条记忆。调大会占上下文，一般 4~8 |
-
-**私聊完全不记**，只有白名单里的群会写库。
-
-`enable: false` 关掉后不再写库，但已有的 `memory.db` 不会删，重新打开还能用。
-
-### 成本
-
-每 20 条消息一次调用，输入约 800 tokens、输出 200 tokens。一天 1000 条消息的话，大概 50 次调用，几分钱。
-
-### 想看看存了什么
-
-```bash
-cd D:/code/deepseek/qqbot
-.venv/Scripts/python.exe -c "
-import sqlite3
-db = sqlite3.connect('memory.db'); db.row_factory = sqlite3.Row
-for r in db.execute('SELECT kind, uid, content FROM memory ORDER BY ts DESC LIMIT 20'):
-    print(f'[{r[\"kind\"]}] {r[\"uid\"]}  {r[\"content\"]}')
-"
-```
-
-想清空某人的记忆：
-
-```bash
-.venv/Scripts/python.exe -c "
-import sqlite3
-db = sqlite3.connect('memory.db')
-db.execute('DELETE FROM memory WHERE uid=?', (123456789,))
-db.commit()
-"
-```
-
-⚠️ **这个库会存群友的聊天内容**（虽然只有 30 条缓冲 + 提炼条目）。群里都是熟人的话，提前说一声比较妥当。
-
-## 日报
-
-两种触发：每天定时发一次，或者在群里 @她 说「日报」。
-
-### 内容从哪来
-
-不做订阅，直接搜。四个查询并发跑，把标题和摘要喂给模型整理：
-
-```
-{昨天日期} AI 大模型 重要新闻
-{昨天日期} 人工智能 行业 发布
-{昨天日期} 国内 国际 重要新闻
-{昨天日期} 科技 财经 要闻
-```
-
-实测能搜到前一天的真实新闻（央视 10-21 的报道、英伟达 GTC 演讲、MiniMax 发新模型这类），不是那种泛泛的综述。
-
-生成出来的样子：
-
-```
-10月21日 早报
-
-AI 圈
-· 国内简牍领域垂域大模型"简问"发布，以AI破解简牍研究行业难题
-· 英伟达推出面向AI智能体的OpenShell参考架构，并宣布扩大产能加速AI基建
-· 央视曝光AI大模型付费权益"低价共享"乱象，专家称卖家部分行为已触法律红线
-
-其他
-· 中办、国办发文推动科技创新和产业创新融合，部署"人工智能+"行动
-· 谷神星一号火箭发射成功，全球低纬度高频遥感观测网络启动组网
-```
-
-约 200 字，一条消息发完，不需要分块。
-
-### 提几点刻意的约束
-
-**只说材料里有的事。** prompt 里写死「材料里没有的不要补，宁可少写一条」——新闻编造比漏报严重得多。
-
-**同一件事合并。** 四个查询会搜到重复报道，代码按标题去重，模型再合并一次。
-
-**某一栏没料就省略。** 搜不到像样的「其他」新闻时，整栏不写，而不是硬凑两条。
-
-**不用 Markdown。** QQ 不渲染 `#` 和 `**`，日报是纯文本。
-
-### 定时
-
-```json
-"daily": {
-  "enable": true,
-  "time": "08:30",
-  "group": 0
-}
-```
-
-启动时算下一次触发时间，日志会打：
-
-```
-下次日报：10-23 08:30（13.0 小时后）
-```
-
-**先决条件是 NapCat 连着**。定时器到点时如果没有活动连接（比如 NapCat 掉线了），这次就发不出去，只在日志留一条 warning。想补发就在群里 @她说「日报」。
-
-### 命令 + 缓存
-
-群里 @她 说「日报」「/日报」「早报」都可以。她会先回一句「……等着，我翻一下，别催」，然后单独发日报——生成要十几秒，先给个回音比干等强。
-
-**同一天只真搜一次。** 生成结果缓存在内存里，当天再要就直接重发，不重新搜也不花钱。重启后缓存清空，会重新生成。
-
-### 成本
-
-一次日报 = 4 次搜索 + 1 次模型调用，约 0.02 元。一天一次，一个月几毛钱。
-
-### 一个易被忽略的坑
-
-`send_group_text` 用的是 `ACTIVE_WS`（NapCat 当前连接），因为定时任务没有原始消息可依附。这意味着**日报只能发到 NapCat 正连着的那个号**——如果换了账号登录，连接会重建，`ACTIVE_WS` 跟着更新，不用管。
-
-但如果 NapCat 和 Bot 之间刚好断线重连（5 秒窗口），正好落在这一刻就会失败。概率很低，失败时日志有记录。
-
-## 指令与菜单
-
-### @ 她不说话就会收到菜单
-
-群里 @ 她但一个字都不写，她会回一张：
-
-```
-……叫我干嘛？现在会这些：
-· 日报 —— 昨天的 AI 和科技新闻
-· 总结 —— 把刚才群里的聊天捋一遍
-· 查 某人 —— 我记得的关于他
-· 帮助 —— 就是这张表
-不用记命令也行，直接跟我说人话。
-```
-
-这是**能做到的最接近「命令提示」的东西**了。
-
-### 为什么不能像官方机器人那样弹出候选框
-
-「@ 之后在输入框上方浮出指令列表」是 **QQ 客户端的 UI**：客户端发现你 @ 的是官方注册机器人，就去服务器拉该机器人的指令配置，然后渲染浮层。
-
-它需要两个前提，NapCat 一个都不满足：
-
-1. 账号在 QQ 开放平台注册过，有 appid 和指令元数据
-2. 客户端认得它是「机器人账号」
-
-扫 `napcat.mjs` 确认过，`Menu` / `suggestion` / `SlashCommand` 全是 0 命中，协议端没有任何命令菜单相关的接口。`get_robot_uin_range` 那个名字很唬人，其实只是查官方机器人的号段。
-
-**这是硬限制，不是工作量问题。** 换官方机器人能做，但要企业认证，而且只能被动回复、读不到群消息，整个玩法就废了。
-
-### 现有指令
-
-| 指令 | 效果 |
-|---|---|
-| `日报` | 昨天的 AI 和科技新闻（也可以说「早报」） |
-| `总结` | 把最近 30 条群聊用她的口吻概括成三句 |
-| `查 某人` | 档案卡：发言数、最近活跃时间、我记得关于他的事 |
-| `重置` | 清空当前会话的上下文 |
-| `状态` | 查看当前配置（仅私聊） |
-
-`查` 后面的名字支持模糊匹配——`查 蕾缪` 能匹配到「蕾缪·千早·爱弥斯」，旧昵称也能查到（因为 `person.aka` 留着）。
-
-**必须带空格或冒号**。`查 朴俞喆` ✓，`查朴俞喆` ✗。不加这个限制的话，「查到问题了」会被当成人名去查。
-
-### 档案卡长这样
-
-```
-某群友（1234567890）｜说过 12 句，最近 今天 19:23
-· 爱刷炉石，输了就怪队友
-· 2026-10-21 打本连第一阶段都没过
-```
-
-数据全来自 `person` + `memory` 两张表，**只显示这个人自己的记忆**，不会把群整体的梗混进来。
-
-找不到人时她会说「「张三」……没印象，这人在群里说过话吗？」——不会瞎编。
-
-### 加新指令
-
-三处要同步改，少一处就留个坑：
-
-1. `COMMANDS` 列表（决定菜单里显示什么）
-2. `CMD_WORDS` 集合（决定这条消息会不会进聊天缓冲）
-3. `handle()` 里的指令分支（实际执行）
-
-第 2 步容易忘。忘了的后果是：指令会留在 `GROUP_RECENT` 里，重启后灌回背景，模型看到就容易被带偏——之前「@她 日报」被存进缓冲，导致后来问她一个陌生名字，她编了一段日报来应付。
-
-## 语音
-
-`@她 说 困死了` → 她用**达妮娅本人的音色**说一遍。本地跑 GPT-SoVITS，不联网、不花钱。
-
-### 链路
-
-```
-文字 → bot → POST http://127.0.0.1:9880/tts（本地 GPT-SoVITS）
-     → 32kHz wav（内存里的 bytes，不落盘）
-     → record 段 base64:// → NapCat
-     → addon 转 SILK → QQ
-```
-
-本地服务没起时**自动回退 edge-tts**，这时声音是微软的、不是她，但至少不会变哑巴。想彻底只在本地成功时才发，把 `voice.engine` 设成 `"local"`。
-
-### 启动
-
-双击 `start-voice.bat`，然后才是 `start-all.bat`。脚本干三件事：
-
-- `cd` 到 `tts/GPT-SoVITS`
-- 设 `FFMPEG_BIN` 指向 `tts/bin/ffmpeg.exe`
-- 起 `api_v2.py`，监听 `127.0.0.1:9880`
-
-模型加载约 60 秒，显存占 **1.7GB**（8GB 的 4070 很宽松）。这个窗口必须一直开着，关了语音就退化成 edge-tts。
-
-### 音频素材：不用自己录
-
-HuggingFace 上有个公开 bucket `huanx/daniya-gptsovits-trainer-storage`，里面是完整的训练工程：
-
-| 内容 | 说明 |
-|---|---|
-| 数据集 | 85 段 wav，48kHz 单声道，**9.56 分钟** |
-| 标注 | `metadata.csv`：`file,text,language,speaker` |
-| SoVITS 权重 | `logs_s2_v2/G_164.pth`，训了 164 epoch |
-| hps 配置 | `logs/daniya/config.json` |
-| 缺失 | GPT 权重（`logs_s1_v2` 里只有 TensorBoard 日志） |
-
-**录屏、分离人声、切片、标注全免。** 授权是「仅限二创、不得商用、不得二次配布」。
-
-下载走 `hf-mirror.com`，bucket 的路径**没有 `/main/`**：
-
-```
-https://hf-mirror.com/buckets/huanx/daniya-gptsovits-trainer-storage/resolve/daniya_trainer/dataset/metadata.csv
-```
-
-### 权重格式要转一次
-
-`G_164.pth` 是训练中间产物，只有 `model / iteration / optimizer / learning_rate`；推理要的是 `{"weight", "config", "info"}`。直接扔进去会报 `KeyError: 'config'`。
-
-用训练时的 `logs/daniya/config.json` 当 hps 拼一下就行，产出 `SoVITS_weights_v2/daniya_e164.pth`（推理配置里指向这个）。
-
-### 音色验证
-
-`tts/batch_test.py` 生成三条不同情绪的句子，用 `librosa.pyin` 提基频做对比：
-
-```
-参考音频  9.7s  F0 中位 295 Hz  P10-P90 229-375
-生成 01   7.9s  F0 中位 296 Hz
-生成 02   8.3s  F0 中位 273 Hz
-生成 03   9.4s  F0 中位 291 Hz
-偏差 9 Hz —— 音高分布基本重合
-```
-
-基频只是可量化的那部分，最终还是要人耳判断语气像不像。用 GPT 权重是官方的，所以**音色像、韵律偏平**；想让语气也有她那种有气无力的感觉，得用这 9.5 分钟数据补训 GPT（8G 显存约 30 分钟）。
-
-### 环境搭建踩的坑
-
-这套依赖是 2024 年的，直接按 requirements 装会连环失败。按顺序记录：
-
-| 坑 | 现象 | 解法 |
-|---|---|---|
-| **Python 版本** | `numba==0.56.4` 要 `llvmlite` 只支持 <3.11 | 用 **Python 3.10**，不能 3.11+ |
-| **torch wheel** | cp310 和 cp311 是不同 wheel | 换版本后 2.4GB 要重下，选版本前先看 numba |
-| **源码编译** | `jieba` / `distance` 只有 sdist，构建触发沙箱拦 `reg.exe` | 下 sdist 解压，纯 Python 直接放进 site-packages，再补 `dist-info` 让 pip 认 |
-| **jieba_fast** | C 扩展，镜像上 404 | 写兼容层转发给 `jieba`（API 一致，慢一点不影响音质） |
-| **transformers** | 没约束版本 → 装了 5.x → 提示 `PyTorch >= 2.6 is required`，直接禁用 torch | 钉 `transformers==4.44.2` |
-| **LangSegment** | 0.2.0 的 `__init__.py` 导出 `setLangfilters`，但模块里只有 `setfilters`，包自身不一致 | 改 `__init__.py` 的导出列表 |
-| **g2pw 模型** | 官方 paddlespeech 链接 404 | 从 `iqt-voice/G2PWModel` 下 7 个文件到 `GPT_SoVITS/text/G2PWModel/` |
-| **gradio** | `tools/my_utils.py` 顶层 `import gradio`，但 `load_audio` 根本不用它 | 改成函数内惰性导入（否则为了个 UI 库还得装 gradio，还会把 numpy 拽到 2.x） |
-| **ffmpeg** | 系统没有，`load_audio` 报 `WinError 2` | 装 `imageio-ffmpeg`，把自带的 exe 复制到 `tts/bin/`，用 `FFMPEG_BIN` 显式指定 |
-| **ffmpeg 路径** | Git Bash 导出的 PATH 是 POSIX 格式，Windows 子进程不认 | 不能靠 PATH，必须传绝对路径 |
-
-另外砍掉了 `funasr` / `Faster_Whisper` / `modelscope` / 韩粤语包——推理路径用不到，`oss2` 的编译还会卡住。
-
-### 为什么不用自己转 SILK
-
-NapCat 的 `native/ffmpeg/ffmpegAddon.win32.x64.node`（6.8MB）里带着完整 FFmpeg 和 SILK 编码器：
-
-```
-AVConvertToNTSilkTctWorker
-SILK_V3
-NTSilk
-```
-
-收到非 SILK 音频时它自己跑：
-
-```js
-语音文件${t}需要转换成silk
-await Ni.convertToNTSilkTct(t, i)   // -c:a ntsilk_s16le -ar 24000 -ac 1
-```
-
-所以 Python 侧只要给出标准音频流。另一条路（Python 直接编 SILK）也试过：`pysilk` 在 PyPI 上是空包，`pilk` 要编译 C 源码、本机过不了。都不如让 NapCat 干活。
-
-### 配置
-
-```json
-"voice": {
-  "enable": true,
-  "engine": "auto",
-  "local_url": "http://127.0.0.1:9880/tts",
-  "ref_audio": "../tts/ref/ref_010.wav",
-  "ref_text": "每天都能睡个好觉，吃到美味的东西，还有就是……和朋友们在一起。",
-  "speed": 1.0,
-  "timeout": 120,
-  "name": "zh-CN-XiaoyiNeural",
-  "max_chars": 60
-}
-```
-
-- `engine`：`auto` = 先本地、失败回退 edge-tts；`local` = 只用本地；`edge` = 只用微软
-- `ref_audio` / `ref_text`：参考音频和它**逐字对应**的文本，GPT-SoVITS 靠这个定音色。换一句就得两个一起换
-- `ref_audio` 支持相对路径（相对 `qqbot/`），换机器不用改绝对路径
-- `speed` 大于 1 更快
-- `max_chars` 硬截断：QQ 语音 60 秒上限，60 个中文字约 15 秒
-
-`ref_text` 必须和音频内容一字不差，多一个标点都会让音色发飘。当前用的 `010.wav` 是「每天都能睡个好觉，吃到美味的东西，还有就是……和朋友们在一起。」——语气本身是慵懒的，正好合人设。
-
-### 耗时
-
-单句约 10~20 秒（8 秒音频），首句有预热会更久。所以 `tts_local` 跑在 `asyncio.to_thread` 里，不阻塞事件循环——否则这段时间整群消息都处理不了。
-
-### ⚠️ QQ 端未验证
-
-`200 OK` ✓、wav 8.04 秒 32kHz ✓、`record` 段正常发出 ✓、NapCat 转码链路已知 ✓——但**QQ 客户端能不能播，只有真发一次才知道**。
-
-发出去如果是「语音加载失败」或者干脆不显示，看 `napcat/logs/*.log` 里有没有 `语音文件已就绪` 和 `时长` 两行：有「时长」说明转码成功、问题在 QQ 端（可能是风控拦非真人录音）；没有说明卡在转码。
-
-## 联网搜索
-
-用 **DeepSeek 自带的 Search API**，不需要接第三方：
-
-```
-POST https://api.deepseek.com/v1/tools/search   {"query": "..."}
-```
-
-同一个 key、同一个 base_url。返回结果带 `rerank_score`（0~3 的相关度）。
-
-**计费**：每 1000 次成功请求 5 元（约 0.005 元/次），2026-11-01 起收费；搜索无结果或超时不计费。开关在 `config.json` 的 `search.enable`。
-
-### 触发：先查，查不到再说不知道
-
-最早做得很保守——只在明确问句时强制查。实测有两个漏网：
-
-- **陈述句里抛生词**：「这波操作太滋溜咔了」没有任何疑问词，不触发
-- **模型用反问掩饰不懂**：「滋溜咔是什么新型饮料吗」——既不查，也不说「不知道」，`不知道` 这类关键词一个都匹配不上
-
-现在改成四层，从主动到兜底：
-
-| 层 | 机制 |
-|---|---|
-| 1. prompt | 写死「顺序永远是：先查 → 查不到再说不知道」，并明确「哪怕你觉得自己好像知道，只要不是百分百确定，也先查」 |
-| 2. 关键词硬引导 | 命中 `_ASK_RE` 且本地词典没命中 → 塞一条「必须先调 web_search 查，不许让对方自己去查」 |
-| 3. **事后补救** | 回复里露出「不知道 / 听不懂 / **查不到 / 搜不到 / 查不出来**」这类信号，或者**嘴上说「我查一下」却一次工具都没调**，且这轮没调过搜索 → 自动追加一句「你刚才没查就说不知道，现在查」，**再跑一轮** |
-| 4. **查到了要说完** | 这轮确实调过 `web_search`，但回复短于 `search.expand_below`（默认 45 字）→ 追加一句「你查到了却只回一句，等于白查，把时间/价格/数字/版本/结论说全」，**再跑一轮** |
-
-第三层是关键，因为它不依赖模型自觉：**只要她露出「不懂」，就一定会被逼着查一次**。补搜之后如果确实搜不到，她会说「查了一圈，网上也没有」，而不是敷衍。
-
-第四层解决的是另一半浪费：**查了却只说半句**。人设里"100 字以内、两句话"的约束会把她压得太短，所以专门开了口子——查资料时允许到 200 字、允许 `[[拆]]` 两条。实测「达妮娅是几星」从 22 字（"五星，热熔，音感仪"）变成 87 字，补上了版本、配套武器、饰品。
-
-| 问题 | 改前 | 改后 |
-|---|---|---|
-| 达妮娅是几星角色 | 22 字 | 87 字（+3.3 版本、配套音感仪、饰品） |
-| 黑神话钟馗什么时候发售 | 52 字 | 93 字（推算日期 + 可能的官宣时间点） |
-| iPhone 17 多少钱 | 62 字 | 77 字（官网价 + 立减 + 国补 + 京东价） |
-
-> 注意 `查不到 / 搜不到` 这几个词必须算进补救信号里。实测她会用「查不到这个」当免死金牌——压根没调工具，张口就说查不到。没这几个词，事后补救就漏掉最常见的一种敷衍。
->
-> 同类还有**空头支票**：23:36 那次回「Tibo……我查一下，别急。」然后没有下文，工具一次没调。这种比直接说不知道更糟——用户会以为马上有答案，永远等不到。所以 `PROMISE_RE`（查一下 / 查查 / 搜一下 / 等我查 / 稍等 …）单独走一条提示：「说要查就得现在查，查完直接说结果，别再回『我查一下』」。
-
-`_ASK_RE` 也从 11 个句式扩到 22 个，加了 `是不是`、`啥意思`、`哪来的`、`干嘛的`、`谁的`、`真的假的`、`靠不靠谱`。
-
-被提到「搜索倾向变低了」时，先量一遍再改：
-
-```bat
-qqbot\.venv\Scripts\python.exe qqbot\tools\search_probe.py
-qqbot\.venv\Scripts\python.exe qqbot\tools\search_probe.py 候选人设.txt
-```
-
-12 个固定问题（7 个该查 / 5 个不该查），把 `run_tool` 换成桩，只记录有没有调 `web_search`，不碰真实网络。当前是 **12/12**。改人设、改 `_ASK_RE` 之后都该跑一次——"倾向变低"这种感知，不量就只能瞎改。
-
-`_ASK_RE` 也从 11 个句式扩到 30 多个，加了三类实测会漏的问法：**时间**（什么时候/啥时候/多久）、**比较**（哪个好/哪个强/对比/比较/区别）、**量化**（多少/几个/流水/销量/排名/价格/热度/口碑）。
-
-实测：
-
-| 输入 | 行为 |
-|---|---|
-| 「娅娅，这波操作太滋溜咔了」 | 直接调 `web_search`，回「查了一圈，网上只有猫舔冰淇淋的拟声词……这说法真没有」 |
-| 「娅娅，卡提希娅是谁」 | 调搜索，答对 |
-| 「娅娅我好困啊」 | **不搜**，正常闲聊 |
-| 「娅娅今天几号」 | **不搜**，直接答「今天 22 号，周四」（时间在 system 里） |
-
-4 条里 2 条搜索、2 条不搜——**该查的查，闲聊不浪费**。
-
-自己的外貌、口味这类信息直接写在 `system_prompt` 里（「白发，发尾渐变成粉色再到浅紫，内层夹着蓝色，头顶一根呆毛」），所以问发色不会浪费一次搜索。
-
-### 噪音怎么处理
-
-搜索引擎**永远不会说"不知道"**——实测编造的词、甚至乱码，都照样返回 10 条结果。所以：
-
-| 措施 | 说明 |
-|---|---|
-| 分数标注 | 每条结果带 `[2.1]` 这样的相关度，并在开头说明「低于 1.6 多半只是字面撞词」 |
-| 自动收录阈值 | `rerank_score < 1.6` 的结果不会被写进词典 |
-| 免责声明 | 结果前缀「来自网络搜索，不一定适用于本群」 |
-
-实测分数分布：真实词条 1.77~2.09，编造词 1.52，无关乱码 0.18。**阈值只能挡住明显无关的，挡不住"字面相似但语义不同"**，所以把分数交给模型判断，而不是硬卡。
-
-### 自动积累词典
-
-每次搜到高相关度结果，会自动写进 `glossary_auto.json`：
-
-```json
-{
-  "不烧心": "（网上搜的，未必准）“烧心”原指胃酸反流……近期 AI 短剧中“吃了不烧心”变成评价食材靠谱、不掺假"
-}
-```
-
-下次群里再出现这个词，直接从词典命中，不再搜、不再花钱。跑几周会自动长成你群的语言环境。
-
-- 上限 200 条，超出按新旧裁剪
-- 条目带「（网上搜的，未必准）」前缀，和手写词条区分开
-- **手写 `glossary.json` 优先**，同名词条以手写为准
-- 觉得脏了就直接删掉整个文件
-
-## 已知坑
-
-### 改 bat 文件的两个死规矩
-
-自己动手改 `.bat` 时，这两条不满足就会「双击没反应」或「一堆乱码报错」：
-
-**① 必须是 CRLF 换行。** 很多编辑器（包括代码编辑工具）默认存成 LF。LF 的 bat 里 `if (...)` 多行块会被 cmd 解析乱，表现为脚本跑到一半就退出、或者把块里的某行当命令执行。检查：
-
-```bash
-python -c "raw=open('start-all.bat','rb').read(); print('CRLF', raw.count(b'\r\n'), 'bare LF', raw.count(b'\n')-raw.count(b'\r\n'))"
-```
-
-两个数字应该是 `CRLF=N 裸LF=0`。
-
-**② 必须纯 ASCII。** 别在 bat 里写中文，注释也不行。`chcp 65001` 不解决这个问题——cmd 读取 UTF-8 多字节字符时会错位，实测把 `rem 快速登录：告诉 NapCat ...` 解析成了三行，其中 `NapCat` 被当命令执行，紧接着 `set "QQEXE=..."` 失效，`%QQEXE%` 变空，脚本报「QQ.exe not found at」后退出。
-
-**③ 延时别用 `timeout`。** 两个坑：Git 装过「Unix 工具」的用户，PATH 里的 `timeout` 是 GNU 版，`/t` 参数不认；输出被重定向时 Windows `timeout.exe` 会报 `Input redirection is not supported` 直接退出。用绝对路径的 ping 最稳：
-
-```bat
-"%SystemRoot%\System32\ping.exe" -n 16 127.0.0.1 >nul
-```
-
-### 其他
-
-- **别用主号**。协议端是模拟客户端登录，风控针对高频消息和新号。同一 QQ 号不能两处同时登录——用主号扫码会把你正在用的客户端踢下线。
-- **NapCat 窗口必须一直开着**，关掉机器人就断了。不需要 BOT 时可以只关 Bot 窗口。
-- 群聊一定保留 `at` 触发，否则每条都回，很快被踢。
-- 上下文在内存里，进程重启清空；要持久化得自己接 sqlite。
-- 同一个反向 WS 地址只能连一个实例，两个 Bot 抢同一端口会互相顶掉。
-- NapCat 重启后二维码会变，旧 `qrcode.png` 立即失效。
+## 已知坑与死规矩
+
+### 修改 `.bat` 文件的三条死规矩
+1. **必须是 CRLF 换行**：LF 会导致 cmd 解析多行 `if (...)` 块错乱、脚本半途退出。
+2. **必须纯 ASCII（连中文注释都不能写）**：即便写了 `chcp 65001`，cmd 读取 UTF-8 多字节字符仍会解析错位，导致后续 `set` 变量失效。
+3. **延时别用 `timeout`**：Git Bash 带的 GNU `timeout` 不认 `/t`，重定向时 Windows `timeout.exe` 也会报错退出。统一用：
+   ```bat
+   "%SystemRoot%\System32\ping.exe" -n 16 127.0.0.1 >nul
+   ```
+
+### 账号与运行注意事项
+- **绝对不要登录主号**：协议端会顶掉正在用的官方 QQ 客户端，且高频群消息有风控风险；务必使用独立小号与独立 profile。
+- **群聊保持 `mention` 触发**：切勿在活跃大群把 `trigger.mode` 设为 `all`，刷屏极易触发风控。
+- **同一个反向 WS 端口（`8080`）不要同时起两个 Bot 实例**，会互相顶掉连接。
+- **隐私提醒**：`memory.db` 会保存近期消息缓冲与提炼的群友记忆；Google Lens 临时图床中转（`serpapi_upload_fallback`）会在 SauceNAO 未命中时将图片上传至 1~3 小时自动销毁的公共临时图床，若群内常发隐私照片可在 `config.json` 中将其设为 `false`。

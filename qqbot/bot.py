@@ -2233,27 +2233,27 @@ VISION_FALLBACK = "deepseek-v4-flash-vision-exp"
 # 爱弥斯，就是因为带图那次连 web_search 都没有（ask() 里 images 分支不挂
 # 工具），视觉模型只能凭内部印象硬给一个名字。改成两段：先描述取舍，再查证。
 IDENT_RE = re.compile(
-    r"(这是谁|是谁|谁啊|这人|这角色|哪个角色|什么角色|出自哪|哪部|哪款游戏"
+    r"(这是谁|是谁|谁啊|都有谁|有谁|都是谁|分别是谁|哪些角色|哪些人|叫什么|叫啥"
+    r"|这人|这角色|哪个角色|什么角色|出自哪|哪部|哪款游戏"
     r"|认得吗|认识吗|认不认识|猜猜这是|看着像谁)")
 
 IDENT_VISION_SYSTEM = (
-    "你只做识别描述，不下结论。按顺序说：\n"
-    "① 这是真人照片、二次元立绘、动画截图还是表情包；\n"
-    "② 头发颜色和发型、瞳色、服装、配饰、姿势、表情；\n"
-    "③ 画面里有没有文字、logo、水印、角色名牌——有就逐字抄下来；\n"
-    "④ 最后给 0~2 个候选角色名，按像的程度排，每个后面标「不确定」。\n"
-    "你并不认识所有角色：不认识就写「不认识」，宁可空着也别填个名字凑数。")
+    "你只做严格客观的视觉特征描述，**绝不猜测角色名（避免给出错误名字误导后续核对）**。按顺序说：\n"
+    "① 这是真人照片、二次元立绘、多人同人合照、动画截图还是表情包；如果图中有多个角色，**先数清总人数**，再按方位（左上/右上/中间/左下/右下，或从左到右）**逐一**列出每一个人，绝不漏人；\n"
+    "② 逐个如实描述每个人的头发颜色和发型、瞳色、标志性发饰/发夹/头花/蝴蝶结/兽耳（注意分清头发蝴蝶结/发饰和真正的兽耳，没看见的绝不编造）、服装配色与配件（如手套/领结）、表情；\n"
+    "③ 画面里有没有文字、logo、水印、角色名牌——有就逐字抄下来。")
 
 IDENT_VISION_TOOL_SYSTEM = (
     "你是具备实时联网查证能力的视觉识图专家，你现在同时【看得到原图】且【能直接调 web_search 核对】。\n"
     "请严格遵守以下核对规程，彻底杜绝把新二游角色/同人图强行认成老角色（如中野二乃、三月七、爱莉希雅、符玄、釉瑚等）：\n"
-    "1. 如果用户输入里给了【以图搜图结果】（Google Lens / SauceNAO / IQDB / trace.moe）：\n"
+    "1. 【先数人数，多人合照逐个认】如果原图中有多名角色（如跨作品主角合照），先数清一共几个人，再按方位（左上/右上/中间/左下/右下）逐一核对每个人的特征与身份，绝不能只挑 1~2 个人回答或漏人！\n"
+    "2. 如果用户输入里给了【以图搜图结果】（Google Lens / SauceNAO / IQDB / trace.moe）：\n"
     "   - SauceNAO / IQDB / trace.moe 高相似度命中时，优先对照原图核对；\n"
-    "   - Google Lens 结果里常混有无关相似图，请重点抓明确带有角色名/作品名标签（如英文/日文/韩文名、`#角色名`、`r/xxx_Mains`、Pixiv/X/Wiki 标题）的高置信线索，必要时调 web_search 核对其中文译名与外貌特征。\n"
-    "2. 如果没有以图搜图结果，仔细观察原图最具辨识度的特征（发色与挑染、发型、发饰形状、瞳色瞳纹、眼下装饰、服装细节与图上文字），用独特特征组合调 web_search 核对。\n"
-    "3. 【强制反向核验 & 禁止无证脑补】只要你打算给出一个未被 SauceNAO/trace.moe 直接确认的角色名，必须先调 web_search 查清「该作品+该角色名的真实外貌（发色、发型、发饰）」，回头逐项比对原图！如果搜不到该角色的外貌实证、或全部搜索结果里从未出现过这个角色，**严禁凭内部记忆强行硬猜一个角色名交差**，必须如实写「无法确认」。\n"
-    "4. 【一票否决硬规矩】只要候选角色的官方/真实外貌与原图存在任何核心特征矛盾（如发色不对、发饰不对、眼下泪痣/装饰不对、瞳色不对、标志性服装/画风明显不符），**立刻排除该候选**，绝不找「可能是改色皮肤/同人改画」这种借口硬圆！\n"
-    "5. 最后输出简洁明确的核对报告：① 结论（确认是谁+出处，或明确写「无法确认，已排除 XX 因为……」） ② 关键视觉特征与核对依据。不要闲聊。"
+    "   - Google Lens 结果里常混有无关相似图（多人合照时往往只沾到其中一个作品的零散帖子），请**以原图里实际画了谁为准**，只采信和原图外貌吻合的线索，必要时调 web_search 核对译名与外貌特征。\n"
+    "3. 如果没有以图搜图结果，仔细观察原图最具辨识度的特征（发色与挑染、发型、发饰/头花/兽耳、瞳色瞳纹、眼下装饰、服装细节与图上文字），用独特特征组合调 web_search 核对。\n"
+    "4. 【强制反向核验 & 禁止无证脑补】只要你打算给出一个未被 SauceNAO/trace.moe 直接确认、且你自己并不十拿九稳的角色名，必须先调 web_search 查清「该作品+该角色名的真实外貌（发色、发型、发饰）」，回头逐项比对原图！如果搜不到外貌实证且你也不认识，**严禁硬猜一个角色名交差**，必须如实写「无法确认」。\n"
+    "5. 【一票否决硬规矩】只要候选角色的官方/真实外貌与原图存在任何核心特征矛盾（如发色不对、发饰/耳朵不对、眼下泪痣不对、瞳色不对、标志性服装明显不符），**立刻排除该候选**，绝不找「可能是改色/同人改画」这种借口硬圆！\n"
+    "6. 最后输出简洁明确的核对报告：① 结论（单人写是谁+出处；多人按方位逐一列出全部角色+出处，认不出的标「无法确认」） ② 关键视觉特征与核对依据。不要闲聊。"
 )
 IDENT_LOCKED_VISION_SYSTEM = (
     "你正在帮群友描述一张已经由以图搜图高相似度确认角色与作品的二次元/游戏插画。\n"
@@ -2268,8 +2268,9 @@ IDENT_RULES = (
     "【怎么回答】\n"
     "0. 每次群友发新图问「这是谁」都是**独立的新图**，**严禁把前几轮聊天里提过的旧角色名（如釉瑚、二乃、达妮娅等）套到当前新图上**。\n"
     "1. 如果上面【以图搜图结果】里 SauceNAO / IQDB / trace.moe 已经以 85% 以上相似度给出了角色名与作品名，**以此为准、严禁推翻或改名**；结合【官方中文资料核实】里的官方中文名和画面特征，用大肥鱼的口语自然回答。\n"
-    "2. 如果没有高相似度以图搜图命中，且核对报告明确写了「无法确认」或排除了某候选，**绝不要再强行硬套角色名或自己编借口圆回来**，干脆说认不出并把看到的独特细节和排除了谁说清楚。\n"
-    "3. 如确实有必要补充某条背景信息，可再调一次 web_search；答完别解释这套流程，也别提「视觉模型」「以图搜图」「核对报告」「工具」这些词，像你自己亲眼看的一样自然。"
+    "2. 如果是**多人合照**，按方位（左上/右上/中间/左下/右下等）把图里的每一个人都点清，不要漏人。若某些角色上面只给了外貌特征或标了「不确定」，请结合【以图搜图结果】里提到的作品线索（如原神、星穹铁道、鸣潮、明日方舟、终末地等）和每个人的发色/瞳色/发饰，**主动调用 web_search 核对这些角色身份**，外貌完全吻合的直接认出，确实核不准的才坦白说认不出。\n"
+    "3. 如果上面明确写了「无法确认」或已用原图特征排除了某候选，**绝不要强行硬套被排除的名字或自己编借口圆回来**，干脆说认不出并把看到的独特细节说清楚。\n"
+    "4. 答完别解释这套流程，也别提「视觉模型」「以图搜图」「核对报告」「工具」这些词，像你自己亲眼看的一样自然。"
 )
 
 VISION_CASUAL = (
@@ -2517,6 +2518,17 @@ async def _vision_complete(messages: list[dict], *, want_thinking: bool = True,
         text = (resp.choices[0].message.content or "").strip()
         if text:
             return text
+        # DeepSeek 思考模式偶尔会把全部 token 耗在 reasoning_content 导致正文为空：直接关思考补一次
+        if is_ds and use_think:
+            log.info("%s思考模式正文为空（model=%s），关思考重试", label, model)
+            retry_kw = _vision_call_kwargs(vc, enable_thinking=False, max_tokens=max_tokens,
+                                           temperature=temperature, is_deepseek=True)
+            resp2 = await asyncio.wait_for(
+                vclient.chat.completions.create(model=model, messages=messages, **retry_kw),
+                timeout=call_timeout)
+            text2 = (resp2.choices[0].message.content or "").strip()
+            if text2:
+                return text2
         raise ValueError("视觉模型返回空内容")
     except Exception as exc:
         log.warning("%s失败（model=%s）：%s", label, model, exc)
@@ -2534,9 +2546,8 @@ async def _vision_complete(messages: list[dict], *, want_thinking: bool = True,
                 text = (resp.choices[0].message.content or "").strip()
                 if text:
                     return text
-                # DeepSeek 思考模式偶尔会把 token 耗在 reasoning_content 导致 content 为空，关思考补一次
                 if fb_think:
-                    log.debug("%s降级思考模式正文为空，关思考重试", label)
+                    log.info("%s降级思考模式正文为空，关思考重试", label)
                     fb_kw2 = _vision_call_kwargs(vc, enable_thinking=False, max_tokens=max_tokens,
                                                  temperature=temperature, is_deepseek=True)
                     resp2 = await asyncio.wait_for(
@@ -4900,15 +4911,19 @@ async def handle(ws, evt: dict) -> None:
             vc = cfg().get("vision") or {}
             rev = await _reverse_search_image(images[0], vc, include_tracemoe=True)
             desc = await identify_image(images, rev_hint=rev, user_text=text)
-            if rev and rev not in (desc or ""):
-                desc = f"【以图搜图结果】\n{rev}\n\n【视觉核对】\n{desc}" if desc else f"【以图搜图结果】\n{rev}"
+            hi_char, _ = image_search.extract_high_conf_subject(rev)
+            # 视觉描述失败时，绝不能把杂乱的 Google Lens 标题单独喂给主模型盲猜；只有高置信搜图才可单独使用
+            if desc and rev and rev not in desc:
+                desc = f"【以图搜图结果】\n{rev}\n\n【视觉核对】\n{desc}"
+            elif not desc and hi_char and rev:
+                desc = f"【以图搜图结果】\n{rev}"
             if desc:
                 # 视觉模型已经看着原图核对完，交给主模型用大肥鱼口吻自然答复
                 extra = (extra + "\n\n" if extra else "") + IDENT_RULES.replace("{desc}", desc)
                 log.info("识图认人：%r，核对报告 %d 字（以图搜图=%s）：%r",
                          (text or "")[:24], len(desc), bool(rev), desc[:120])
                 images = []
-                rounds = 4
+                rounds = 5
                 solve_kw = {"temperature": 0.35}
             else:
                 extra = (extra + "\n\n" if extra else "") + VISION_CASUAL
@@ -4920,8 +4935,9 @@ async def handle(ws, evt: dict) -> None:
                     read_image(images, text, detailed=True),
                     _reverse_search_image(images[0], vc, include_tracemoe=True),
                 )
-                if rev:
-                    obs = f"【以图搜图结果】\n{rev}\n\n{obs}" if obs else f"【以图搜图结果】\n{rev}"
+                # 视觉提取失败时不单喂 Google Lens，让下面走原图兜底
+                if obs and rev:
+                    obs = f"【以图搜图结果】\n{rev}\n\n{obs}"
             else:
                 obs = ""
             if obs:
@@ -4942,8 +4958,8 @@ async def handle(ws, evt: dict) -> None:
                         read_image(images, text, detailed=True),
                         _reverse_search_image(images[0], vc, include_tracemoe=True),
                     )
-                    if rev:
-                        obs = f"【以图搜图结果】\n{rev}\n\n{obs}" if obs else f"【以图搜图结果】\n{rev}"
+                    if obs and rev:
+                        obs = f"【以图搜图结果】\n{rev}\n\n{obs}"
                 else:
                     obs = await read_image(images, text, detailed=False)
             else:
