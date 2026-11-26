@@ -30,6 +30,7 @@ from openai import AsyncOpenAI
 
 import dialogue_style
 import group_memes
+import image_search
 import semantic
 import store
 import mailer
@@ -430,13 +431,14 @@ def strip_prefix(text: str) -> str | None:
 # ---------- DeepSeek ----------
 
 async def _chat_loop(msgs: list[dict], params: dict, ctx: dict,
-                     rounds: int = 4) -> tuple[str, set[str]]:
+                     rounds: int = 4, api_client=None) -> tuple[str, set[str]]:
     """跑工具调用循环，返回 (最终回答, 这次用过哪些工具)。"""
     used: set[str] = set()
     last_text = ""
+    cli = api_client or client
     for _ in range(rounds):
         resp = await asyncio.wait_for(
-            client.chat.completions.create(messages=msgs, **params), timeout=90
+            cli.chat.completions.create(messages=msgs, **params), timeout=90
         )
         msg = resp.choices[0].message
         if msg.content:
@@ -731,10 +733,16 @@ async def ask(key: str, prompt: str, ctx: dict | None = None,
         params["temperature"] = float(temperature if temperature is not None
                                       else c.get("temperature", 0.7))
 
+    api_client = client
     if images:
         # 视觉模型不一定支持 function calling，带图那次干脆不给工具
-        params["model"] = ((c.get("vision") or {}).get("model")
-                           or VISION_FALLBACK)
+        api_client, v_model, is_ds_vision = _vision_target(c.get("vision") or {})
+        params["model"] = v_model
+        if not is_ds_vision:
+            params.pop("extra_body", None)
+            if "temperature" not in params:
+                params["temperature"] = float(temperature if temperature is not None
+                                              else c.get("temperature", 0.7))
         # 解题那次要写步骤，1024 token 不够 400 字
         params["max_tokens"] = max(int(params["max_tokens"]), 1400)
     elif not topic and (c.get("tools") or {}).get("enable", True):
@@ -749,7 +757,7 @@ async def ask(key: str, prompt: str, ctx: dict | None = None,
 
     draft_context = msgs.copy() if casual_context is not None or retort else []
     try:
-        answer, used = await _chat_loop(msgs, params, ctx or {}, rounds)
+        answer, used = await _chat_loop(msgs, params, ctx or {}, rounds, api_client=api_client)
     except Exception as exc:
         if not retort:
             raise
@@ -1415,8 +1423,8 @@ AVATAR_VISION_SYSTEM = (
     "你在帮群友看一个 QQ 头像，给出简洁客观的视觉描述，不要下武断结论、不要编造。\n"
     "按顺序用 2~4 句说清：\n"
     "① 类型（二次元角色/游戏立绘/真人照片/宠物/风景/表情包/抽象图/纯文字等）；\n"
-    "② 画面核心特征（人物发色瞳色服饰动作、表情、道具、背景色调、图上可见文字）；\n"
-    "③ 如果明显像某个知名动漫/游戏/主播角色或表情包出处，给出 1~2 个最可能的候选并标明把握程度；认不出就直说认不出。"
+    "② 画面核心特征（人物发色与挑染、瞳色瞳纹、眼下贴纸/泪痣、发饰形状、服饰动作、表情、背景色调、图上可见文字）；\n"
+    "③ 二次元/二游角色极易撞脸（尤其近年新角色），除非图上直接写着角色名，否则绝不要写「把握极高/肯定是某角色」；最多给 0~2 个「待核实」候选，拿不准就直接写「不确定」。"
 )
 PROFILE_ASK_RE = re.compile(
     r"头像|个性签名|签[名儿]|QQ主页|qq主页|主页|资料卡|Q龄|q龄|QQ等级|qq等级|群头衔|专属头衔"
@@ -1447,24 +1455,23 @@ async def _describe_avatar(uid: int) -> str:
     if cached and cached[1] == digest and now - cached[0] < _AVATAR_TTL:
         return cached[2]
 
-    model = vc.get("model") or VISION_FALLBACK
     parts = [
         {"type": "text", "text": "描述这个 QQ 头像的内容和特征"},
         {"type": "image_url", "image_url": {
             "url": f"data:{mime};base64,{base64.b64encode(data).decode()}"}},
     ]
-    try:
-        resp = await asyncio.wait_for(
-            client.chat.completions.create(
-                model=model,
-                messages=[{"role": "system", "content": AVATAR_VISION_SYSTEM},
-                          {"role": "user", "content": parts}],
-                max_tokens=360, temperature=0.2,
-                extra_body={"thinking": {"type": "disabled"}}),
-            timeout=45)
-        desc = (resp.choices[0].message.content or "").strip()
-    except Exception as exc:
-        log.warning("识别 QQ 头像失败（uid=%s）：%s", uid, exc)
+    desc, rev = await asyncio.gather(
+        _vision_complete(
+            [{"role": "system", "content": AVATAR_VISION_SYSTEM},
+             {"role": "user", "content": parts}],
+            want_thinking=True, max_tokens=500, temperature=0.2, timeout=50,
+            label=f"头像识别(uid={uid})",
+        ),
+        image_search.search(data, vc.get("reverse_search"), include_tracemoe=False, image_url=url),
+    )
+    if rev:
+        desc = f"{desc}\n【以图搜图结果（优先参考）】\n{rev}" if desc else f"【以图搜图结果】\n{rev}"
+    if not desc:
         return "（视觉识别超时或失败）"
     if desc:
         _AVATAR_CACHE[uid] = (now, digest, desc)
@@ -1708,25 +1715,17 @@ async def _describe_qzone_image(url: str) -> str:
     mime = _sniff_mime(data)
     if not data or not mime:
         return ""
-    model = vc.get("model") or VISION_FALLBACK
     parts = [
         {"type": "text", "text": "用 1~2 句话简洁描述这张 QQ 空间说说配图的内容（画面主体、可见文字或梗）"},
         {"type": "image_url", "image_url": {
             "url": f"data:{mime};base64,{base64.b64encode(data).decode()}"}},
     ]
-    try:
-        resp = await asyncio.wait_for(
-            client.chat.completions.create(
-                model=model,
-                messages=[{"role": "system", "content": "客观简洁描述图片内容，不要编造看不到的细节。"},
-                          {"role": "user", "content": parts}],
-                max_tokens=180, temperature=0.2,
-                extra_body={"thinking": {"type": "disabled"}}),
-            timeout=35)
-        return (resp.choices[0].message.content or "").strip()
-    except Exception as exc:
-        log.debug("识别空间配图失败：%s", exc)
-        return ""
+    return await _vision_complete(
+        [{"role": "system", "content": "客观简洁描述图片内容，不要编造看不到的细节。"},
+         {"role": "user", "content": parts}],
+        want_thinking=False, max_tokens=220, temperature=0.2, timeout=35,
+        label="空间配图识别",
+    )
 
 
 async def tool_qq_qzone(args: dict, ctx: dict) -> str:
@@ -2245,22 +2244,33 @@ IDENT_VISION_SYSTEM = (
     "④ 最后给 0~2 个候选角色名，按像的程度排，每个后面标「不确定」。\n"
     "你并不认识所有角色：不认识就写「不认识」，宁可空着也别填个名字凑数。")
 
+IDENT_VISION_TOOL_SYSTEM = (
+    "你是具备实时联网查证能力的视觉识图专家，你现在同时【看得到原图】且【能直接调 web_search 核对】。\n"
+    "请严格遵守以下核对规程，彻底杜绝把新二游角色/同人图强行认成老角色（如中野二乃、三月七、爱莉希雅、符玄、釉瑚等）：\n"
+    "1. 如果用户输入里给了【以图搜图结果】（Google Lens / SauceNAO / IQDB / trace.moe）：\n"
+    "   - SauceNAO / IQDB / trace.moe 高相似度命中时，优先对照原图核对；\n"
+    "   - Google Lens 结果里常混有无关相似图，请重点抓明确带有角色名/作品名标签（如英文/日文/韩文名、`#角色名`、`r/xxx_Mains`、Pixiv/X/Wiki 标题）的高置信线索，必要时调 web_search 核对其中文译名与外貌特征。\n"
+    "2. 如果没有以图搜图结果，仔细观察原图最具辨识度的特征（发色与挑染、发型、发饰形状、瞳色瞳纹、眼下装饰、服装细节与图上文字），用独特特征组合调 web_search 核对。\n"
+    "3. 【强制反向核验 & 禁止无证脑补】只要你打算给出一个未被 SauceNAO/trace.moe 直接确认的角色名，必须先调 web_search 查清「该作品+该角色名的真实外貌（发色、发型、发饰）」，回头逐项比对原图！如果搜不到该角色的外貌实证、或全部搜索结果里从未出现过这个角色，**严禁凭内部记忆强行硬猜一个角色名交差**，必须如实写「无法确认」。\n"
+    "4. 【一票否决硬规矩】只要候选角色的官方/真实外貌与原图存在任何核心特征矛盾（如发色不对、发饰不对、眼下泪痣/装饰不对、瞳色不对、标志性服装/画风明显不符），**立刻排除该候选**，绝不找「可能是改色皮肤/同人改画」这种借口硬圆！\n"
+    "5. 最后输出简洁明确的核对报告：① 结论（确认是谁+出处，或明确写「无法确认，已排除 XX 因为……」） ② 关键视觉特征与核对依据。不要闲聊。"
+)
+IDENT_LOCKED_VISION_SYSTEM = (
+    "你正在帮群友描述一张已经由以图搜图高相似度确认角色与作品的二次元/游戏插画。\n"
+    "请只客观描述你亲眼看到的画面细节（发色与渐变、发型、瞳色与眼下特征、头饰发饰、服装配件、姿态表情、背景元素），"
+    "用 3~5 句话写清即可。\n"
+    "【硬规矩】\n"
+    "1. 以图搜图（SauceNAO/IQDB/trace.moe）已高相似度锁定了该角色与作品，你只需描述画面，**严禁质疑该角色是否存在、严禁说它是假情报/辟谣/OC，更严禁把它改成别的旧角色**。\n"
+    "2. 看不清的细节不要编造。"
+)
 IDENT_RULES = (
-    "【图已经看过了，视觉那边看到的是下面这些】\n{desc}\n\n"
+    "【图已经对照原图并联网核对过了，结果如下】\n{desc}\n\n"
     "【怎么回答】\n"
-    "1. 用可见的发色、发型、配饰、文字和标志核对候选，明显不符的排除。"
-    "图里闭着眼、被挡住、糊掉的项算「看不到」，**不算不符**——别因为看不到瞳色就把人对掉。\n"
-    "2. 有候选名就先 web_search 查「名字 + 作品 + 外貌」；一个候选都没有、"
-    "或者全被排除掉，就用外形去搜：作品 + 发色 + 发型 + 最显眼的配饰，"
-    "比如「鸣潮 橙发 双麻花辫 白色头饰 角色 是谁」。搜出来的名字同样要再核对一遍。\n"
-    "3. 至少查一次再决定说认不出——除非一眼就是真人照片、聊天截图，"
-    "或者糊得什么都看不清。\n"
-    "4. 只有出现**互相矛盾**的证据才说认不出（比如发色就跟人对不上）。"
-    "只是没看全，就按最像的那个说，把没看到的项讲清楚——"
-    "「橙发双麻花辫白尖角头饰，瞳色看不到但别的都对得上」这样，"
-    "比干巴巴一句「认不出」有用。真拿不准再加半句留余地。\n"
-    "5. 同款造型的角色一大把，光凭「橙发双辫、比个耶」下不了结论。\n"
-    "6. 答完别解释这套流程，也别提「视觉模型」「工具」这些词。")
+    "0. 每次群友发新图问「这是谁」都是**独立的新图**，**严禁把前几轮聊天里提过的旧角色名（如釉瑚、二乃、达妮娅等）套到当前新图上**。\n"
+    "1. 如果上面【以图搜图结果】里 SauceNAO / IQDB / trace.moe 已经以 85% 以上相似度给出了角色名与作品名，**以此为准、严禁推翻或改名**；结合【官方中文资料核实】里的官方中文名和画面特征，用大肥鱼的口语自然回答。\n"
+    "2. 如果没有高相似度以图搜图命中，且核对报告明确写了「无法确认」或排除了某候选，**绝不要再强行硬套角色名或自己编借口圆回来**，干脆说认不出并把看到的独特细节和排除了谁说清楚。\n"
+    "3. 如确实有必要补充某条背景信息，可再调一次 web_search；答完别解释这套流程，也别提「视觉模型」「以图搜图」「核对报告」「工具」这些词，像你自己亲眼看的一样自然。"
+)
 
 VISION_CASUAL = (
     "【图就在这条消息里】直接说你看到了什么、什么反应，"
@@ -2282,9 +2292,36 @@ VISION_BACKFILL = (
     "所以只看得到图、看不到他配的文字。直接按图回答，别说「没收到图」「显示不出来」。")
 # 引用那条本身就是图/动图：图已经给了，别再顺杆编
 VISION_QUOTED_IMG = (
-    "【注意】他引用的是他自己发过的一张图，图已经送到你手里了（动图只给了第一帧）。"
+    "【注意】他引用的是他自己发过的一张图，图已经送到你手里了（动图已抽首/中/尾三帧拼成横图）。"
     "直接按图回答，别说「看不到图」。图里是什么就说什么，认不出就直说认不出，"
     "别顺着他的话猜——他多半就在试你会不会硬编。")
+
+VISION_READ_SYSTEM = (
+    "你是客观、细致的视觉读图器，只负责把图片里的所有有效信息准确提取成文字，供后续对话使用。\n"
+    "注意：如果看到横向拼接的 2~3 格画面，那是同一张动图按时间顺序抽出的「起手/中间/结尾」帧；"
+    "如果收到多张纵向接续的截图，那是同一张超长图从上到下切开的片段，请合并理解。\n"
+    "请按以下结构简明输出（不寒暄、不评价、不编造）：\n"
+    "1. 类型：聊天截图 / 游戏界面 / 梗图表情包 / 二次元立绘或同人 / 网页新闻 / 现实照片 / 动图 等。\n"
+    "2. 图上文字：把标题、聊天气泡、梗图配字、关键数字、ID、按钮或水印尽量原样抄清（看不清的字直接写「看不清」）。\n"
+    "3. 画面细节：主体人物/角色的外貌发色挑染、眼部特征（瞳纹/泪痣/眼下贴纸）、发饰服饰与动作表情、核心事件、笑点/槽点或反差所在。\n"
+    "4. 作品/角色/出处线索：二次元/二游角色极易撞脸（尤其近年新角色，如粉发蓝饰、白发红瞳等高频配色），"
+    "除非图上直接写着角色名，否则严禁写「把握极高/肯定是某角色」，一律标「待核实」并列出 2~3 个最独特的可搜索外貌特征词；拿不准就写「不确定」，绝不硬编。"
+)
+VISION_READ_DESC_RULES = (
+    "【图已经仔细看过了，下面是图里的客观内容】\n{obs}\n\n"
+    "【怎么回答】\n"
+    "1. 对方想知道图里是什么内容，按上面看到的事实用你平时的口语讲清楚：先说是什么图，再把关键文字、数字、结论或对话脉络说透。\n"
+    "2. 如果上面附带了【以图搜图结果】，角色/作品/出处优先信它；如果图里出现你不熟的专有名词、角色、版本号、新瓜或缩写，直接调 web_search 查清再一起答，别嘴硬猜。\n"
+    "3. 看不清的地方直接说看不清；别提「视觉模型」「读图器」「以图搜图」「文字描述」这类幕后字眼，像你自己亲眼看的一样自然。"
+)
+VISION_READ_CASUAL_RULES = (
+    "【图已经仔细看过了，下面是你看到的画面内容】\n{obs}\n\n"
+    "【怎么回答】\n"
+    "1. 像真人瞄了一眼群友发来的图一样，抓住图里真正的笑点、文字细节或槽点自然接话、吐槽或接本群梗。\n"
+    "2. 如果上面附带了【以图搜图结果】，角色和出处优先信它；没有以图搜图结果且图上没写角色名时，**不要盲信上面「待核实」的角色猜测**（视觉很容易把新二游角色误认成旧热门角色）。"
+    "对方问「这是谁」或你要点名角色时，必须先用最独特的外貌特征（如发色挑染、眼下装饰、发饰）调 web_search 核对；实在核不准就直说「看着像某几个但不敢乱认」，重点聊画面本身，绝不强行乱报名字。\n"
+    "3. 别用「这张图片显示」「根据描述」这类机械腔，也别提「视觉模型」「以图搜图」「工具」，就像你亲眼看到这张图一样说话。"
+)
 VISION_SOLVE = (
     "【图里是题目/试卷/代码报错这类要被解决的东西，按这个来】\n"
     "① 先把题目条件读出来：数字、公式、区间、选项，一个都别漏；"
@@ -2373,56 +2410,314 @@ def _download(url: str, timeout: float = 15.0) -> bytes:
         return resp.read(IMG_MAX_BYTES + 1)
 
 
-def _still_frame(data: bytes) -> bytes:
-    """动图只取第一帧。
+_VISION_CLIENT_CACHE: dict[tuple[str, str], AsyncOpenAI] = {}
+# 外部视觉 API 触发每日/长期 429 配额耗尽时暂时冷却，避免每次看图都反复撞 429 白等重试
+_VISION_EXT_COOLDOWN_UNTIL: float = 0.0
 
-    视觉模型吃的是静态图，群里的 GIF / 动画表情直接丢过去要么被拒、
-    要么只看个残缺。PIL 读首帧转 JPEG，动图也能看出是什么。
+
+def _mark_vision_quota_cooldown(exc: Exception) -> None:
+    global _VISION_EXT_COOLDOWN_UNTIL
+    msg = str(exc)
+    if "429" in msg and any(k in msg for k in ("RESOURCE_EXHAUSTED", "PerDay", "free_tier_requests", "QuotaFailure")):
+        _VISION_EXT_COOLDOWN_UNTIL = max(_VISION_EXT_COOLDOWN_UNTIL, time.monotonic() + 600.0)
+        log.warning("独立视觉 API 触发配额上限，未来 10 分钟直接走 DeepSeek 视觉降级")
+
+
+def _vision_target(vc: dict) -> tuple[AsyncOpenAI, str, bool]:
+    """解析视觉接口客户端：(client, model, is_deepseek_vision)。
+
+    支持通过 config.json 的 vision.base_url + (.env 的 VISION_API_KEY 或 vision.api_key)
+    外挂任意 OpenAI 兼容旗舰多模态模型（Qwen-VL / Gemini / GPT-4o / Doubao / GLM-4V 等）；
+    未配置独立视觉接口或处于配额冷却期时自动回退到 DeepSeek 主客户端与内置视觉模型。
+    """
+    base_url = str(vc.get("base_url") or "").strip().rstrip("/")
+    api_key = str(vc.get("api_key") or "").strip()
+    if not api_key:
+        env_name = str(vc.get("api_key_env") or "VISION_API_KEY").strip()
+        if env_name:
+            api_key = os.environ.get(env_name, "").strip()
+    model = str(vc.get("model") or "").strip() or VISION_FALLBACK
+    fallback = str(vc.get("fallback_model") or "").strip() or VISION_FALLBACK
+
+    if base_url and api_key:
+        if "deepseek.com" not in base_url.lower() and time.monotonic() < _VISION_EXT_COOLDOWN_UNTIL:
+            return client, fallback, True
+        key = (base_url, api_key)
+        cli = _VISION_CLIENT_CACHE.get(key)
+        if cli is None:
+            cli = AsyncOpenAI(api_key=api_key, base_url=base_url, max_retries=1)
+            _VISION_CLIENT_CACHE[key] = cli
+            log.info("独立视觉接口已启用：%s ｜ model=%s", base_url, model)
+        return cli, model, ("deepseek.com" in base_url.lower())
+
+    if base_url and not api_key:
+        log.warning("vision.base_url 已填但未找到视觉密钥（VISION_API_KEY / vision.api_key），回退至 %s", fallback)
+        return client, fallback, True
+    # 未配外部 base_url 但 model 填了非 deepseek 模型名时，安全回退到 DeepSeek 视觉模型
+    if not base_url and model and not model.lower().startswith("deepseek"):
+        log.warning("未配置 vision.base_url，无法调用外部模型 %s，回退至 %s", model, fallback)
+        return client, fallback, True
+    return client, model, True
+
+
+def _use_vision_thinking(vc: dict, *, want: bool = True) -> bool:
+    mode = vc.get("thinking", "auto")
+    if mode is True or str(mode).lower() in ("always", "on", "true", "enabled"):
+        return True
+    if mode is False or str(mode).lower() in ("off", "false", "disabled"):
+        return False
+    return bool(want)
+
+
+def _vision_call_kwargs(vc: dict, *, enable_thinking: bool, max_tokens: int,
+                        temperature: float | None = 0.1,
+                        is_deepseek: bool = True) -> dict:
+    if is_deepseek:
+        if enable_thinking:
+            # DeepSeek 思考模式会占用较多 reasoning token，给足上限避免正文被截空
+            return {
+                "max_tokens": max(int(max_tokens), 1600),
+                "extra_body": {"thinking": {"type": "enabled"}},
+            }
+        kw: dict = {
+            "max_tokens": int(max_tokens),
+            "extra_body": {"thinking": {"type": "disabled"}},
+        }
+        if temperature is not None:
+            kw["temperature"] = float(temperature)
+        return kw
+    # 外部 OpenAI 兼容多模态模型（Gemini 3.x / Qwen-VL / GPT-4o / Doubao / GLM 等）：不传 DeepSeek 专属参数
+    effort = str(vc.get("reasoning_effort") or "").strip().lower()
+    out_tokens = max(int(max_tokens), 1800) if effort and effort != "none" else int(max_tokens)
+    kw = {"max_tokens": out_tokens}
+    if effort:
+        kw["reasoning_effort"] = effort
+    if temperature is not None:
+        kw["temperature"] = float(temperature)
+    extra_body = vc.get("extra_body")
+    if isinstance(extra_body, dict) and extra_body:
+        kw["extra_body"] = extra_body
+    return kw
+
+
+async def _vision_complete(messages: list[dict], *, want_thinking: bool = True,
+                           max_tokens: int = 1000, temperature: float | None = 0.1,
+                           timeout: float = 60.0, label: str = "识图") -> str:
+    """统一视觉调用入口：优先走独立旗舰视觉 API，失败时自动降级回 DeepSeek 视觉模型。"""
+    vc = cfg().get("vision") or {}
+    vclient, model, is_ds = _vision_target(vc)
+    use_think = _use_vision_thinking(vc, want=want_thinking) if is_ds else False
+    call_kw = _vision_call_kwargs(vc, enable_thinking=use_think, max_tokens=max_tokens,
+                                  temperature=temperature, is_deepseek=is_ds)
+    call_timeout = float(vc.get("timeout") or timeout) if not is_ds else timeout
+    try:
+        resp = await asyncio.wait_for(
+            vclient.chat.completions.create(model=model, messages=messages, **call_kw),
+            timeout=call_timeout)
+        text = (resp.choices[0].message.content or "").strip()
+        if text:
+            return text
+        raise ValueError("视觉模型返回空内容")
+    except Exception as exc:
+        log.warning("%s失败（model=%s）：%s", label, model, exc)
+        if vclient is not client:
+            _mark_vision_quota_cooldown(exc)
+            fb_model = str(vc.get("fallback_model") or "").strip() or VISION_FALLBACK
+            fb_think = _use_vision_thinking(vc, want=want_thinking)
+            fb_kw = _vision_call_kwargs(vc, enable_thinking=fb_think, max_tokens=max_tokens,
+                                        temperature=temperature, is_deepseek=True)
+            log.info("%s自动降级至 DeepSeek 视觉模型：%s", label, fb_model)
+            try:
+                resp = await asyncio.wait_for(
+                    client.chat.completions.create(model=fb_model, messages=messages, **fb_kw),
+                    timeout=timeout)
+                text = (resp.choices[0].message.content or "").strip()
+                if text:
+                    return text
+                # DeepSeek 思考模式偶尔会把 token 耗在 reasoning_content 导致 content 为空，关思考补一次
+                if fb_think:
+                    log.debug("%s降级思考模式正文为空，关思考重试", label)
+                    fb_kw2 = _vision_call_kwargs(vc, enable_thinking=False, max_tokens=max_tokens,
+                                                 temperature=temperature, is_deepseek=True)
+                    resp2 = await asyncio.wait_for(
+                        client.chat.completions.create(model=fb_model, messages=messages, **fb_kw2),
+                        timeout=timeout)
+                    return (resp2.choices[0].message.content or "").strip()
+            except Exception as fb_exc:
+                log.warning("%s降级调用仍失败：%s", label, fb_exc)
+        return ""
+
+
+# 以图搜图元信息缓存：vision 字节哈希 -> (适合搜图的单帧字节, 原始公网 URL)
+# 解决两个问题：① 多帧动图看图用 3 帧横拼，但搜图必须用单帧；② 保留 URL 供 Google Lens 使用。
+_IMG_SEARCH_META: OrderedDict[str, tuple[bytes, str]] = OrderedDict()
+_IMG_SEARCH_META_MAX = 64
+
+
+def _remember_image_meta(vision_data: bytes, search_data: bytes, url: str) -> None:
+    key = hashlib.sha1(vision_data).hexdigest()[:20]
+    _IMG_SEARCH_META[key] = (search_data, url)
+    _IMG_SEARCH_META.move_to_end(key)
+    while len(_IMG_SEARCH_META) > _IMG_SEARCH_META_MAX:
+        _IMG_SEARCH_META.popitem(last=False)
+
+
+async def _reverse_search_image(vision_data: bytes, vc: dict, *,
+                                include_tracemoe: bool = True) -> str:
+    """对已采集的图片做以图搜图：自动取出原始单帧（动图）与公网 URL（Google Lens）。"""
+    key = hashlib.sha1(vision_data).hexdigest()[:20]
+    meta = _IMG_SEARCH_META.get(key)
+    search_data, img_url = meta if meta else (vision_data, "")
+    return await image_search.search(
+        search_data, vc.get("reverse_search"),
+        include_tracemoe=include_tracemoe, image_url=img_url,
+    )
+
+
+def _still_frame_pair(data: bytes) -> tuple[bytes, bytes]:
+    """返回 (喂给视觉模型的图, 适合以图搜图的单帧图)。
+
+    多帧动图：视觉模型看首/中/尾 3 帧横拼，以图搜图用中间单帧（避免 3 格拼接导致搜图失真）。
+    单帧动图转静态 JPEG；静态图片原样返回。
     """
     mime = _sniff_mime(data) or ""
     if mime not in ("image/gif", "image/webp"):
-        return data
+        return data, data
     try:
         from PIL import Image
     except ImportError:
-        return data
+        return data, data
     import io
     try:
         im = Image.open(io.BytesIO(data))
-        im.seek(0)
-        buf = io.BytesIO()
-        im.convert("RGB").save(buf, "JPEG", quality=90)
-        return buf.getvalue()
+        n_frames = max(1, int(getattr(im, "n_frames", 1) or 1))
+        if n_frames == 1:
+            im.seek(0)
+            rgba = im.convert("RGBA")
+            bg = Image.new("RGBA", rgba.size, (242, 242, 242, 255))
+            out = Image.alpha_composite(bg, rgba).convert("RGB")
+            buf = io.BytesIO()
+            out.save(buf, "JPEG", quality=90)
+            single = buf.getvalue()
+            return single, single
+
+        indices = [0, n_frames - 1] if n_frames == 2 else [0, n_frames // 2, n_frames - 1]
+        frames = []
+        for idx in indices:
+            im.seek(idx)
+            rgba = im.convert("RGBA")
+            bg = Image.new("RGBA", rgba.size, (242, 242, 242, 255))
+            frames.append(Image.alpha_composite(bg, rgba).convert("RGB"))
+
+        # 以图搜图取中间代表帧（2 帧时取首帧），避开常见片头黑屏且保留原始构图
+        rep = frames[1] if len(frames) >= 3 else frames[0]
+        sbuf = io.BytesIO()
+        rep.save(sbuf, "JPEG", quality=90)
+        search_bytes = sbuf.getvalue()
+
+        target_h = min(max(f.height for f in frames), 420)
+        resized = []
+        for f in frames:
+            if f.height != target_h and f.height > 0:
+                nw = max(1, int(round(f.width * target_h / f.height)))
+                f = f.resize((nw, target_h), Image.LANCZOS)
+            resized.append(f)
+        gap = 6
+        total_w = sum(f.width for f in resized) + gap * (len(resized) - 1)
+        canvas = Image.new("RGB", (total_w, target_h), (48, 48, 48))
+        x = 0
+        for f in resized:
+            canvas.paste(f, (x, 0))
+            x += f.width + gap
+        vbuf = io.BytesIO()
+        canvas.save(vbuf, "JPEG", quality=90)
+        return vbuf.getvalue(), search_bytes
     except Exception as exc:
-        log.debug("动图取首帧失败：%s", exc)
-        return data
+        log.debug("动图抽帧拼图失败：%s", exc)
+        return data, data
+
+
+def _still_frame(data: bytes) -> bytes:
+    """动图抽首/中/尾 3 帧横拼成静态图；单帧动图转 JPEG。"""
+    return _still_frame_pair(data)[0]
+
+
+def _slice_tall_images(images: list[bytes], max_total: int = 4) -> tuple[list[bytes], bool]:
+    """超长手机截图（高宽比 >= 2.5 且高度 >= 1800）纵向切 2~3 段，防小字被压糊。"""
+    try:
+        from PIL import Image
+    except ImportError:
+        return images, False
+    import io
+    out: list[bytes] = []
+    sliced = False
+    for data in images:
+        if len(out) >= max_total:
+            break
+        try:
+            im = Image.open(io.BytesIO(data))
+            w, h = im.size
+        except Exception:
+            out.append(data)
+            continue
+        ratio = h / max(w, 1)
+        remaining = max_total - len(out)
+        if ratio >= 2.5 and h >= 1800 and remaining >= 2:
+            n = min(remaining, 3, max(2, int(round(ratio / 1.4))))
+            step = h / n
+            overlap = int(step * 0.08)
+            rgb = im.convert("RGB")
+            for i in range(n):
+                top = max(0, int(round(i * step)) - (overlap if i > 0 else 0))
+                bottom = min(h, int(round((i + 1) * step)) + (overlap if i < n - 1 else 0))
+                crop = rgb.crop((0, top, w, bottom))
+                if crop.width > 1080:
+                    nh = max(1, int(round(crop.height * 1080 / crop.width)))
+                    crop = crop.resize((1080, nh), Image.LANCZOS)
+                buf = io.BytesIO()
+                crop.save(buf, "JPEG", quality=92)
+                out.append(buf.getvalue())
+            sliced = True
+        else:
+            out.append(data)
+    return out, sliced
 
 
 async def image_to_bytes(ws, seg: dict) -> bytes | None:
     """一个 image 段 -> 可以直接喂模型的字节。三级兜底，哪级通就用哪级。"""
-    data = await _image_to_bytes_raw(ws, seg)
-    return _still_frame(data) if data else None
+    raw, url = await _image_to_bytes_raw_with_url(ws, seg)
+    if not raw:
+        return None
+    vision_data, search_data = _still_frame_pair(raw)
+    _remember_image_meta(vision_data, search_data, url)
+    return vision_data
 
 
 async def _image_to_bytes_raw(ws, seg: dict) -> bytes | None:
     """一个 image 段 -> 原始字节。三级兜底，哪级通就用哪级。"""
+    raw, _ = await _image_to_bytes_raw_with_url(ws, seg)
+    return raw
+
+
+async def _image_to_bytes_raw_with_url(ws, seg: dict) -> tuple[bytes | None, str]:
+    """一个 image 段 -> (原始字节, 原始 http URL)。三级兜底，哪级通就用哪级。"""
     d = seg.get("data") or {}
+    seg_url = d.get("url") if isinstance(d.get("url"), str) and d.get("url", "").startswith("http") else ""
 
     raw = d.get("base64")
     if isinstance(raw, str) and raw:
         try:
             data = base64.b64decode(raw)
             if _sniff_mime(data):
-                return data
+                return data, seg_url
         except (ValueError, TypeError):
             pass
 
-    url = d.get("url")
-    if isinstance(url, str) and url.startswith("http"):
+    if seg_url:
         try:
-            data = await asyncio.to_thread(_download, url)
+            data = await asyncio.to_thread(_download, seg_url)
             if _sniff_mime(data):
-                return data
+                return data, seg_url
         except Exception as exc:
             log.debug("图片 URL 下载失败：%s", exc)
 
@@ -2432,21 +2727,22 @@ async def _image_to_bytes_raw(ws, seg: dict) -> bytes | None:
             resp = await call_api(ws, "get_image", {"file": f})
             info = resp.get("data") if isinstance(resp, dict) else None
             info = info if isinstance(info, dict) else {}
+            u = info.get("url") if isinstance(info.get("url"), str) and info.get("url", "").startswith("http") else ""
+            best_url = u or seg_url
             path = info.get("file")
             if isinstance(path, str) and path:
                 p = Path(path)
                 if p.is_file():
                     data = p.read_bytes()
                     if _sniff_mime(data):
-                        return data
-            u = info.get("url")
-            if isinstance(u, str) and u.startswith("http"):
+                        return data, best_url
+            if u:
                 data = await asyncio.to_thread(_download, u)
                 if _sniff_mime(data):
-                    return data
+                    return data, u
         except Exception as exc:
             log.debug("get_image 失败：%s", exc)
-    return None
+    return None, ""
 
 
 def _prep_ocr_image(data: bytes) -> bytes:
@@ -2482,56 +2778,180 @@ async def ocr_image(images: list[bytes]) -> str:
     """只做 OCR：把图里的文字抄成文本，不做任何解答。"""
     if not images:
         return ""
-    c = cfg()
-    model = ((c.get("vision") or {}).get("model")) or VISION_FALLBACK
+    expanded, was_sliced = _slice_tall_images(images)
     parts: list[dict] = [{"type": "text", "text": "把图里的文字抄下来"}]
-    for b in images:
-        b = _prep_ocr_image(b)
+    for b in expanded:
+        b = b if was_sliced else _prep_ocr_image(b)
         mime = _sniff_mime(b) or "image/jpeg"
         parts.append({"type": "image_url", "image_url": {
             "url": f"data:{mime};base64,{base64.b64encode(b).decode()}"}})
+    return await _vision_complete(
+        [{"role": "system", "content": VISION_OCR_SYSTEM},
+         {"role": "user", "content": parts}],
+        want_thinking=True, max_tokens=1600, temperature=0, timeout=65, label="OCR",
+    )
+
+
+async def _vision_complete_with_search(messages: list[dict], *,
+                                       max_tokens: int = 1200,
+                                       temperature: float = 0.2,
+                                       rounds: int = 3,
+                                       label: str = "边看边搜") -> str:
+    """让独立视觉模型（如 Gemini 3 Flash）在保留原图的同时直接调 web_search 核对，终结盲人摸象。"""
+    vc = cfg().get("vision") or {}
+    vclient, model, is_ds = _vision_target(vc)
+    search_on = bool((cfg().get("search") or {}).get("enable", True)
+                     and (cfg().get("tools") or {}).get("enable", True))
+    if is_ds or not search_on:
+        fb_msgs = list(messages)
+        if fb_msgs and fb_msgs[0].get("role") == "system":
+            fb_msgs[0] = {"role": "system", "content": IDENT_VISION_SYSTEM}
+        return await _vision_complete(fb_msgs, want_thinking=False, max_tokens=max_tokens,
+                                      temperature=temperature, label=label)
+
+    web_spec = [t for t in TOOLS_SPEC if t["function"]["name"] == "web_search"]
+    call_kw = _vision_call_kwargs(vc, enable_thinking=False, max_tokens=max_tokens,
+                                  temperature=temperature, is_deepseek=False)
+    call_timeout = float(vc.get("timeout") or 25.0)
+    work = list(messages)
+    used_search = False
     try:
-        resp = await asyncio.wait_for(
-            client.chat.completions.create(
-                model=model,
-                messages=[{"role": "system", "content": VISION_OCR_SYSTEM},
-                          {"role": "user", "content": parts}],
-                max_tokens=1200, temperature=0,
-                extra_body={"thinking": {"type": "disabled"}}),
-            timeout=60)
-        return (resp.choices[0].message.content or "").strip()
+        for step in range(rounds):
+            step_kw = dict(call_kw)
+            # 最后一轮撤掉工具，确保模型输出最终核对报告
+            if step < rounds - 1 and web_spec:
+                step_kw["tools"] = web_spec
+            resp = await asyncio.wait_for(
+                vclient.chat.completions.create(model=model, messages=work, **step_kw),
+                timeout=call_timeout,
+            )
+            msg = resp.choices[0].message
+            tcalls = msg.tool_calls or []
+            if not tcalls:
+                text = (msg.content or "").strip()
+                if text:
+                    if used_search:
+                        log.info("%s完成（视觉模型亲自联网核对，model=%s）", label, model)
+                    return text
+                break
+            used_search = True
+            # 保留 Gemini 3.x 的 extra_content / thought_signature
+            work.append(msg.model_dump(exclude_none=True))
+            for tc in tcalls[:2]:
+                try:
+                    targs = json.loads(tc.function.arguments or "{}")
+                except json.JSONDecodeError:
+                    targs = {}
+                log.info("%s调用 web_search：%r", label, targs.get("query", ""))
+                res = await tool_web_search(targs, {})
+                work.append({"role": "tool", "tool_call_id": tc.id, "content": res})
+            for extra_tc in tcalls[2:]:
+                work.append({"role": "tool", "tool_call_id": extra_tc.id, "content": "（单轮搜索已达上限，请先对照原图核对已有结果）"})
     except Exception as exc:
-        log.warning("OCR 失败：%s", exc)
-        return ""
+        log.warning("%s失败（model=%s）：%s，退回单次视觉提取", label, model, exc)
+        _mark_vision_quota_cooldown(exc)
+    fb_msgs = list(messages)
+    if fb_msgs and fb_msgs[0].get("role") == "system":
+        fb_msgs[0] = {"role": "system", "content": IDENT_VISION_SYSTEM}
+    return await _vision_complete(fb_msgs, want_thinking=False, max_tokens=max_tokens,
+                                  temperature=temperature, label=label)
 
 
-async def identify_image(images: list[bytes]) -> str:
-    """识人第一段：只要外形描述和候选，不让它下结论。
-
-    尺寸不做处理——认人要细节，压缩只会更认不出。
+async def identify_image(images: list[bytes], *, rev_hint: str = "", user_text: str = "") -> str:
+    """识人第一段：
+    - 若 SauceNAO / IQDB / trace.moe 已以 >=85% 高相似度锁定角色与作品：
+      跳过视觉多轮“辟谣”式胡搜（省 3~4 倍视觉额度，且不质疑 Danbooru 铁证），
+      并发做「单次视觉细节描述」+「按不含画师名的干净关键词查官方中文名与设定」。
+    - 否则：让视觉模型看着原图直接调 web_search 核对并一票否决矛盾候选。
     """
     if not images:
         return ""
-    c = cfg()
-    model = ((c.get("vision") or {}).get("model")) or VISION_FALLBACK
-    parts: list[dict] = [{"type": "text", "text": "描述图里这个人/角色，给候选"}]
+
+    hi_char, hi_work = image_search.extract_high_conf_subject(rev_hint)
+    if hi_char:
+        parts: list[dict] = [{
+            "type": "text",
+            "text": (
+                f"以图搜图已高相似度锁定角色：{hi_char}"
+                + (f"（作品：{hi_work}）" if hi_work else "")
+                + "。请只客观描述你看到的画面与人物外貌细节，不要质疑该角色是否存在。"
+            ),
+        }]
+        for b in images:
+            mime = _sniff_mime(b) or "image/jpeg"
+            parts.append({"type": "image_url", "image_url": {
+                "url": f"data:{mime};base64,{base64.b64encode(b).decode()}"}})
+
+        search_on = bool((cfg().get("search") or {}).get("enable", True)
+                         and (cfg().get("tools") or {}).get("enable", True))
+        clean_q = image_search.build_official_query(hi_char, hi_work) if search_on else ""
+
+        async def _lookup_official() -> str:
+            if not clean_q:
+                return ""
+            try:
+                log.info("识图认人（高置信命中）查官方中文名：%r", clean_q)
+                return await tool_web_search({"query": clean_q}, {})
+            except Exception as exc:
+                log.debug("官方中文名查询失败：%s", exc)
+                return ""
+
+        vis_desc, official_info = await asyncio.gather(
+            _vision_complete(
+                [{"role": "system", "content": IDENT_LOCKED_VISION_SYSTEM},
+                 {"role": "user", "content": parts}],
+                want_thinking=False, max_tokens=500, temperature=0.1, timeout=45,
+                label="识图认人(高置信快速描图)",
+            ),
+            _lookup_official(),
+        )
+        blocks: list[str] = [
+            f"【高置信锁定结论】角色={hi_char}" + (f"｜作品={hi_work}" if hi_work else "")
+        ]
+        if official_info:
+            blocks.append(f"【官方中文资料核实（请用这里的官方中文名）】\n{official_info}")
+        if vis_desc:
+            blocks.append(f"【原图视觉细节】\n{vis_desc}")
+        return "\n\n".join(blocks)
+
+    lead = "请仔细看这张图并识别图中的人物/角色与出处。"
+    if user_text:
+        lead += f"群友问的是：「{user_text[:100]}」。"
+    if rev_hint:
+        lead += f"\n\n【以图搜图结果（优先对照原图核对）】\n{rev_hint}"
+    parts = [{"type": "text", "text": lead}]
     for b in images:
         mime = _sniff_mime(b) or "image/jpeg"
         parts.append({"type": "image_url", "image_url": {
             "url": f"data:{mime};base64,{base64.b64encode(b).decode()}"}})
-    try:
-        resp = await asyncio.wait_for(
-            client.chat.completions.create(
-                model=model,
-                messages=[{"role": "system", "content": IDENT_VISION_SYSTEM},
-                          {"role": "user", "content": parts}],
-                max_tokens=600, temperature=0,
-                extra_body={"thinking": {"type": "disabled"}}),
-            timeout=45)
-        return (resp.choices[0].message.content or "").strip()
-    except Exception as exc:
-        log.warning("识图描述失败：%s", exc)
+    return await _vision_complete_with_search(
+        [{"role": "system", "content": IDENT_VISION_TOOL_SYSTEM},
+         {"role": "user", "content": parts}],
+        max_tokens=1000, temperature=0.2, rounds=3, label="识图认人",
+    )
+
+
+async def read_image(images: list[bytes], user_text: str = "", *, detailed: bool = False) -> str:
+    """通用两段式看图第一段：用干净无群聊噪音的提示词提取图里全部文字与视觉细节。"""
+    if not images:
         return ""
+    expanded, was_sliced = _slice_tall_images(images)
+    focus = (user_text or "").strip()[:120]
+    lead = f"请仔细读取图片内容。群友附带的问题/话是：「{focus}」（请重点看清与此相关的文字和画面细节）。" if focus else "请仔细读取图片里的文字、主体、细节和笑点/槽点。"
+    if was_sliced:
+        lead += f"（共 {len(expanded)} 张，是从同一张超长图由上到下切开的片段）"
+    parts: list[dict] = [{"type": "text", "text": lead}]
+    for b in expanded:
+        mime = _sniff_mime(b) or "image/jpeg"
+        parts.append({"type": "image_url", "image_url": {
+            "url": f"data:{mime};base64,{base64.b64encode(b).decode()}"}})
+    return await _vision_complete(
+        [{"role": "system", "content": VISION_READ_SYSTEM},
+         {"role": "user", "content": parts}],
+        want_thinking=detailed or was_sliced or len(expanded) > 1,
+        max_tokens=1200 if detailed or was_sliced else 800,
+        temperature=0.1, timeout=60, label="通用读图",
+    )
 
 
 SOLVE_LOG = LOG_DIR / "solve.jsonl"
@@ -2548,8 +2968,8 @@ def _note_solve(q: str, ocr: str, answer: str, images: list[bytes]) -> None:
     try:
         SOLVE_DIR.mkdir(exist_ok=True)
         ts = int(time.time())
-        ext = {b"image/png": ".png", b"image/gif": ".gif",
-               b"image/webp": ".webp", b"image/bmp": ".bmp"}
+        ext = {"image/png": ".png", "image/gif": ".gif",
+               "image/webp": ".webp", "image/bmp": ".bmp"}
         names = []
         for i, b in enumerate(images):
             name = f"{ts}_{i}{ext.get(_sniff_mime(b) or '', '.jpg')}"
@@ -4477,23 +4897,65 @@ async def handle(ws, evt: dict) -> None:
                 extra = (extra + "\n\n" if extra else "") + VISION_SOLVE
                 log.info("OCR 没抄出东西，退回单次看图解题")
         elif IDENT_RE.search(text):
-            desc = await identify_image(images)
+            vc = cfg().get("vision") or {}
+            rev = await _reverse_search_image(images[0], vc, include_tracemoe=True)
+            desc = await identify_image(images, rev_hint=rev, user_text=text)
+            if rev and rev not in (desc or ""):
+                desc = f"【以图搜图结果】\n{rev}\n\n【视觉核对】\n{desc}" if desc else f"【以图搜图结果】\n{rev}"
             if desc:
-                # 描述拿到就把图撤掉：这一段不带图，才能挂上 web_search 查证
+                # 视觉模型已经看着原图核对完，交给主模型用大肥鱼口吻自然答复
                 extra = (extra + "\n\n" if extra else "") + IDENT_RULES.replace("{desc}", desc)
-                log.info("识图认人：%r，视觉描述 %d 字：%r",
-                         (text or "")[:24], len(desc), desc[:120])
+                log.info("识图认人：%r，核对报告 %d 字（以图搜图=%s）：%r",
+                         (text or "")[:24], len(desc), bool(rev), desc[:120])
                 images = []
-                rounds = 6
-                solve_kw = {"temperature": 0.3}   # 认人要稳，别每次给个不同的名字
+                rounds = 4
+                solve_kw = {"temperature": 0.35}
             else:
                 extra = (extra + "\n\n" if extra else "") + VISION_CASUAL
                 log.info("识图描述没出来，退回单次看图")
         elif IMG_DESC_RE.search(text):
-            extra = (extra + "\n\n" if extra else "") + VISION_DESC
-            log.info("看图当说内容：%r，%d 张", (text or "")[:24], len(images))
+            vc = cfg().get("vision") or {}
+            if vc.get("two_stage", True):
+                obs, rev = await asyncio.gather(
+                    read_image(images, text, detailed=True),
+                    _reverse_search_image(images[0], vc, include_tracemoe=True),
+                )
+                if rev:
+                    obs = f"【以图搜图结果】\n{rev}\n\n{obs}" if obs else f"【以图搜图结果】\n{rev}"
+            else:
+                obs = ""
+            if obs:
+                extra = (extra + "\n\n" if extra else "") + VISION_READ_DESC_RULES.replace("{obs}", obs)
+                log.info("两段式读图（内容）：%r，提取 %d 字，转主模型+工具回答",
+                         (text or "")[:24], len(obs))
+                images = []
+                rounds = 6
+            else:
+                extra = (extra + "\n\n" if extra else "") + VISION_DESC
+                log.info("看图当说内容：%r，%d 张", (text or "")[:24], len(images))
         else:
-            extra = (extra + "\n\n" if extra else "") + VISION_CASUAL
+            vc = cfg().get("vision") or {}
+            want_detail = bool(re.search(r"[?？]|什么|啥|哪|谁|怎么|为什么|细说|评价|分析|看懂", text or ""))
+            if vc.get("two_stage", True):
+                if want_detail:
+                    obs, rev = await asyncio.gather(
+                        read_image(images, text, detailed=True),
+                        _reverse_search_image(images[0], vc, include_tracemoe=True),
+                    )
+                    if rev:
+                        obs = f"【以图搜图结果】\n{rev}\n\n{obs}" if obs else f"【以图搜图结果】\n{rev}"
+                else:
+                    obs = await read_image(images, text, detailed=False)
+            else:
+                obs = ""
+            if obs:
+                extra = (extra + "\n\n" if extra else "") + VISION_READ_CASUAL_RULES.replace("{obs}", obs)
+                log.info("两段式读图（闲聊/吃瓜）：%r，提取 %d 字，转主模型+工具回答",
+                         (text or "")[:24], len(obs))
+                images = []
+                rounds = 5
+            else:
+                extra = (extra + "\n\n" if extra else "") + VISION_CASUAL
 
     lock = locks.setdefault(key, asyncio.Lock())
     async with lock:
