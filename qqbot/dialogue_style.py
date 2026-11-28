@@ -75,6 +75,17 @@ REPLY_PATTERNS = (
     re.compile(r"^(?:你这|这)?不是.{2,24}[，,]?\s*(?:是|叫|算)"),
     re.compile(r"^.{2,18}都快给你发.{2,12}(?:了|[。！？]|$)"),
 )
+# DeepSeek 常见「鱼八股」口癖：我认/认了/认栽/我接/再接/不接/接不住/这锅我/磕一个/跪了
+# 严格避开正常词汇：认识/认出/认得/认真/默认/直接/接着/链接/接口/接触/接收/接受/连接
+FISH_CLICHE = re.compile(
+    r"(?:我认(?:栽|输|怂)|认栽|认认认|你认[我你]也认|你认我就认|我也认(?:了|栽)?|"
+    r"我再接|我接(?:不住|得住|不下|不着|不了|这茬|这招)|接不住|接不下|"
+    r"不接(?:这茬|这招|这锅)|这茬我|这锅我(?:不背|背不动|背了|可不背)|我可不背这锅|"
+    r"磕一个|跪就跪吧|这跪是磕定了)"
+    r"|(?:(?:^|[，,。！？!?\s、：:「“\"])(?:认|我认(?:了)?|认了|我接(?:了|着)?|我不接|你不接|再接(?:吧|啊)?)"
+    r"|我认(?:了)?|(?:我|你)(?:不|再)接)"
+    r"(?=$|[，,。！？!?\s、：:」”\"😂😅👀🍿🤡🫠🙏])"
+)
 QUOTED_WORDS = re.compile(r'「[^」]*」|“[^”]*”|"[^"]*"|‘[^’]*’')
 BANTER_EXCHANGE = re.compile(
     r"骂.{0,6}(?:赢|输|不过|像撒娇)|精神胜利法|软柿子|怎么这么糯|你才.{0,5}[菜怂]|"
@@ -125,6 +136,17 @@ def direct_insult(text: str, *, addressed: bool, names: list[str]) -> bool:
 def stale_callback(answer: str, current: str) -> bool:
     return any(joke.search(answer) and not anchor.search(current)
                for joke, anchor in CALLBACK_TOPICS)
+
+
+def has_fish_cliche(answer: str, incoming: str = "") -> bool:
+    """检测回复中是否混入「我认 / 我接 / 认栽 / 磕一个」等鱼八股口癖。"""
+    if not answer:
+        return False
+    # 群友专门在问这个词本身时放行
+    if incoming and INSULT_META_ASK.search(incoming) and re.search(r"我认|我接|认栽|鱼八股", incoming):
+        return False
+    plain = REPLY_MARKERS.sub("\n", answer).strip()
+    return bool(FISH_CLICHE.search(plain))
 
 
 def repeats_reply(answer: str, recent: list[str]) -> bool:

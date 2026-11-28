@@ -250,6 +250,8 @@ QUOTE_CACHE_MAX = 300
 # 图片段单独存一份，真的被叫到时再去取字节（不预先下载，省流量）。
 QUOTE_IMG_SEGS: "OrderedDict[str, list]" = OrderedDict()
 QUOTE_IMG_MAX = 200
+QUOTE_VIDEO_LINKS: "OrderedDict[str, list[dict]]" = OrderedDict()
+QUOTE_VIDEO_MAX = 120
 
 
 def quote_ids(evt: dict) -> list[str]:
@@ -340,6 +342,13 @@ async def _resolve_quote(ws, mid: str, self_id, gid=None) -> QuotedMessage | Non
         log.info("引用的是一条图（%d 张），被问到时再取", len(imgs))
         while len(QUOTE_IMG_SEGS) > QUOTE_IMG_MAX:
             QUOTE_IMG_SEGS.popitem(last=False)
+    vlinks = [lk for lk in video.links({"message": segs}) if video.is_video_link(lk)]
+    if vlinks:
+        QUOTE_VIDEO_LINKS[mid] = vlinks
+        log.info("引用的是一条视频（%s），被问到时再看",
+                 (vlinks[0].get("title") or vlinks[0].get("url") or "")[:40])
+        while len(QUOTE_VIDEO_LINKS) > QUOTE_VIDEO_MAX:
+            QUOTE_VIDEO_LINKS.popitem(last=False)
     return entry
 
 
@@ -351,6 +360,19 @@ async def resolve_quotes(ws, evt: dict) -> dict[str, QuotedMessage]:
         if entry:
             resolved[mid] = entry
     return resolved
+
+
+def videos_from_quote(evt: dict) -> list[dict]:
+    """引用的那条消息本身是视频卡片/直传视频 -> 精准取出，避免依赖 10 分钟盲捞。"""
+    gid = evt.get("group_id")
+    for mid in quote_ids(evt):
+        entry = QUOTE_CACHE.get(mid)
+        if entry and not _quote_in_group(entry, gid):
+            continue
+        vlinks = QUOTE_VIDEO_LINKS.get(mid)
+        if vlinks:
+            return list(vlinks)
+    return []
 
 
 async def images_from_quote(ws, evt: dict) -> list[bytes]:
@@ -512,6 +534,7 @@ GROUP_BANTER_PROMPT = (
     "【群里闲聊状态】像常驻群里的熟人毒舌乐子人一样随口接话，语气松弛接地气，百无禁忌。"
     "遇到吹牛、装逼、翻车、嘴硬或犯蠢直接贴脸补刀狠损，绝不端着说教；没槽点就直接顺着乐、附和或吃瓜追问，不用硬找茬。"
     "少用「复读对方原话＋？」开头，短句少打句号，别端着写工整比喻，也绝不主动提鲸鱼、海水、深潜、尾巴。"
+    "严禁使用「我认」「认了」「认栽」「我接」「我再接」「不接」「接不住」「这锅我」「磕一个」「跪就跪吧」这类鱼八股套话或顺坡认怂口癖，说话干脆利落。"
     "有合适的本群梗和互损词就顺手化进句子里，对方没提梗名也能接。"
     "如果对方其实在提具体新闻、新瓜、生词、版本号或正经问题，拿不准就先调 web_search 查清再聊，不要嘴硬敷衍。"
     "遇到实际求助或情绪低落，收起玩梗接住具体问题和情绪。"
@@ -755,7 +778,7 @@ async def ask(key: str, prompt: str, ctx: dict | None = None,
         if specs:
             params["tools"] = specs
 
-    draft_context = msgs.copy() if casual_context is not None or retort else []
+    draft_context = msgs.copy() if not continuation and not punctuation_reply else []
     try:
         answer, used = await _chat_loop(msgs, params, ctx or {}, rounds, api_client=api_client)
     except Exception as exc:
@@ -826,27 +849,33 @@ async def ask(key: str, prompt: str, ctx: dict | None = None,
     rewrite_casual = bool(answer and not continuation and not punctuation_reply
                           and casual_context is not None and not used)
     rewrite_retort = bool(answer and retort and not used and weak_retort(answer, incoming))
+    fish_cliche = bool(answer and not continuation and not punctuation_reply
+                       and draft_context and dialogue_style.has_fish_cliche(answer, incoming))
     if rewrite_casual or (retort and evt.get("group_id")):
         gid = evt["group_id"]
         try:
             recent_replies = store.recent_group_replies(gid, history_key(f"g{gid}", c))
         except sqlite3.Error as exc:
             log.debug("读近期群回复失败：%s", exc)
-    if rewrite_casual or rewrite_retort:
+    if rewrite_casual or rewrite_retort or fish_cliche:
         current = casual_context or incoming
-        stale = dialogue_style.stale_callback(answer, current)
-        repeated = dialogue_style.repeats_reply(answer, recent_replies)
-        shallow = rewrite_retort or (lively and dialogue_style.scene_of(current) in {"互损", "吐槽", "战报"}
+        stale = rewrite_casual and dialogue_style.stale_callback(answer, current)
+        repeated = rewrite_casual and dialogue_style.repeats_reply(answer, recent_replies)
+        shallow = rewrite_retort or (rewrite_casual and lively
+                                     and dialogue_style.scene_of(current) in {"互损", "吐槽", "战报"}
                                      and weak_retort(answer, incoming))
-        if stale or repeated or shallow:
-            if stale:
+        if stale or repeated or shallow or fish_cliche:
+            if fish_cliche:
+                hint = ("这段草稿带了「我认/认了/认栽/我接/再接/不接/接不住/这锅我/磕一个/跪了」这类鱼八股套话。"
+                        "彻底删掉这些口癖，换一句利落、自然、像真人群友随口回的话，别顺坡打转认怂。")
+            elif stale:
                 hint = "这段草稿翻出了当前发言没提的旧事。就着现在这句话重新回答。"
             elif repeated:
                 hint = "这段草稿的开头、收尾或包袱刚用过。换个接法。"
             else:
                 hint = "这段草稿太像套话了。换个像真人群友随口回的接法。"
             tone = ("干脆回敬一句，别说教也别堆骂词。" if retort else
-                    "口语、松弛、接地气，别用「原话＋？」开头，顺手能用本群梗就用。" if lively else "自然应声就行。")
+                    "口语、松弛、接地气，别用「原话＋？」开头，顺手能用本群梗就用。" if lively else "自然利落应声就行。")
             rewrite = draft_context + [
                 {"role": "assistant", "content": answer},
                 {"role": "user", "content": f"{hint} {tone}只输出要发的消息，保留必要信息。"},
@@ -859,11 +888,15 @@ async def ask(key: str, prompt: str, ctx: dict | None = None,
             except Exception as exc:
                 log.debug("去重复改写失败：%s", type(exc).__name__)
             else:
-                if (revised and not dialogue_style.stale_callback(revised, current)
-                        and not dialogue_style.repeats_reply(revised, recent_replies)
+                if (revised and not dialogue_style.has_fish_cliche(revised, incoming)
+                        and (not rewrite_casual or (
+                            not dialogue_style.stale_callback(revised, current)
+                            and not dialogue_style.repeats_reply(revised, recent_replies)
+                        ))
                         and (not (retort or shallow) or not weak_retort(revised, incoming))):
                     answer = revised
-                    log.info("群聊回复已改写（%s）", "带回旧话题" if stale else "措辞重复" if repeated else "回击空泛")
+                    log.info("群聊回复已改写（%s）",
+                             "鱼八股口癖" if fish_cliche else "带回旧话题" if stale else "措辞重复" if repeated else "回击空泛")
 
     if retort and weak_retort(answer, incoming):
         recent = recent_replies + [msg["content"] for msg in reversed(hist[-10:]) if msg["role"] == "assistant"]
@@ -3820,6 +3853,73 @@ def looks_about_video(text: str) -> bool:
     return bool(_VIDEO_BARE_RE.fullmatch(t))
 
 
+async def _summarize_video_transcript(info: dict, transcript: str) -> str:
+    """长视频（转写超过阈值）先用快模型压缩成保留时间点、关键数字与核心论点的要点，防止粗暴截断丢掉中段。"""
+    title = info.get("title") or ""
+    up = info.get("up") or ""
+    src = transcript[:12000]
+    prompt = (
+        f"视频标题：《{title}》" + (f"（UP主：{up}）" if up else "") + "\n"
+        "请把下面这段带时间戳的视频转写提炼成 500~750 字的高密度内容要点（纯文本，不用 Markdown）：\n"
+        "1. 按时间顺序保留关键分段（标明如 [02:30]）、核心论点、反转或槽点；\n"
+        "2. 务必保留具体的型号、价格、版本、数据、人名/角色名与结论；\n"
+        "3. 自动修正明显的同音错别字，不要编造转写里没有的内容。\n\n"
+        f"{src}"
+    )
+    try:
+        resp = await asyncio.wait_for(
+            client.chat.completions.create(
+                model=cfg().get("model", "deepseek-flash"),
+                messages=[
+                    {"role": "system", "content": "你是严谨客观的视频内容提炼器，只输出精炼纯文本要点。"},
+                    {"role": "user", "content": prompt},
+                ],
+                temperature=0.2,
+                max_tokens=900,
+                extra_body={"thinking": {"type": "disabled"}},
+            ),
+            timeout=25,
+        )
+        return (resp.choices[0].message.content or "").strip()
+    except Exception as exc:
+        log.warning("长视频转写要点提炼失败：%s", exc)
+        return ""
+
+
+VIDEO_VISION_SYSTEM = (
+    "你是客观、细致的视频画面读图器，负责把视频截图里的有效视觉信息准确提炼成文字，供后续吐槽和问答使用。\n"
+    "注意：如果附图是一张 2x2 或 1x2 拼图，每格左上角水印标着 COVER（视频封面）或 MM:SS（时间点，带 * 为弹幕高能时刻）。\n"
+    "请按以下结构简明输出（不寒暄、不编造）：\n"
+    "1. 封面与正片内容：封面（如有）在展示什么、各时间点画面分别在拍什么（游戏实机/真人出镜/动画二创/录屏/鬼畜换脸等）；\n"
+    "2. 画面可见文字：把画面里的字幕、界面数据、游戏名、角色名、水印或标题字样尽量抄清；\n"
+    "3. 关键视觉亮点或反差：比如封面是否夸张/标题党、高能时刻发生了什么离谱操作或笑点。"
+)
+
+
+async def _describe_video_frames(info: dict, shots: list[bytes], *, grid: bool = True) -> str:
+    """两段式视频看画面：统一走 _vision_complete()（吃满独立视觉 API + 429 冷却 + DeepSeek 自动降级）。"""
+    if not shots or not (cfg().get("vision") or {}).get("enable", True):
+        return ""
+    title = info.get("title") or ""
+    lead = (
+        f"这是视频《{title}》的"
+        + ("关键帧拼图（含 COVER 封面及带 MM:SS 时间水印的抽帧，带 * 为弹幕高能时刻）。"
+           if grid and len(shots) == 1 else f" {len(shots)} 张按时间顺序截取的画面。")
+        + "请客观描述每格画面在拍什么、有哪些可见字幕/文字、以及封面和正片有没有反差。"
+    )
+    parts: list[dict] = [{"type": "text", "text": lead}]
+    for b in shots:
+        mime = _sniff_mime(b) or "image/jpeg"
+        parts.append({"type": "image_url", "image_url": {
+            "url": f"data:{mime};base64,{base64.b64encode(b).decode()}"}})
+    return await _vision_complete(
+        [{"role": "system", "content": VIDEO_VISION_SYSTEM},
+         {"role": "user", "content": parts}],
+        want_thinking=False, max_tokens=700, temperature=0.1, timeout=45,
+        label="视频看画面",
+    )
+
+
 async def video_answer(ws, evt: dict, link: dict, question: str) -> None:
     """先应一声，再去读；读完补一条评论。
 
@@ -3845,52 +3945,104 @@ async def video_answer(ws, evt: dict, link: dict, question: str) -> None:
             await reply(ws, evt, "……这链接我打不开，你自己看吧。")
             return
 
-        transcript = ""
         asr = vc.get("asr") or {}
-        if info.get("audio") and asr.get("enable", True):
-            try:
-                transcript = await asyncio.wait_for(
-                    video.transcript_async(info, asr,
-                                           int(vc.get("max_seconds", 600))),
-                    timeout=float(vc.get("timeout", 300)))
-            except asyncio.TimeoutError:
-                log.warning("视频转写超时：%s", info.get("id"))
-            except Exception as exc:
-                log.warning("视频转写失败：%s", exc)
-        # 画面：B站自带的视频快照（一张雪碧图），裁几帧给视觉模型，不下载视频
-        shots: list[bytes] = []
         want_shots = int(vc.get("frames", 4) or 0)
-        if want_shots > 0:
-            try:
-                shots = await asyncio.wait_for(
-                    asyncio.to_thread(video.frames, info, want_shots,
-                                      int(vc.get("frame_width", 640))),
-                    timeout=25)
-            except Exception as exc:
-                log.warning("取视频画面失败：%s", exc)
-        log.info("[video %s] 《%s》转写 %d 字，画面 %d 帧",
-                 info.get("id"), (info.get("title") or "")[:28],
-                 len(transcript), len(shots))
+        use_grid = bool(vc.get("grid", True))
+        use_cover = bool(vc.get("cover", True))
 
-        body = video.describe(info, transcript)
+        if info.get("direct"):
+            # QQ 群直传 .mp4：一次下载同时完成画面抽帧 + 音频转写
+            try:
+                transcript, shots = await asyncio.wait_for(
+                    video.process_direct_async(
+                        info, asr,
+                        max_seconds=int(vc.get("max_seconds", 600)),
+                        want_shots=want_shots,
+                        width=int(vc.get("frame_width", 640)),
+                        grid=use_grid,
+                        asr_enable=bool(asr.get("enable", True)),
+                    ),
+                    timeout=float(vc.get("timeout", 300)),
+                )
+            except asyncio.TimeoutError:
+                log.warning("QQ直传视频处理超时：%s", info.get("id"))
+                transcript, shots = "", []
+            except Exception as exc:
+                log.warning("QQ直传视频处理失败：%s", exc)
+                transcript, shots = "", []
+        else:
+            async def _run_asr() -> str:
+                if not (info.get("audio") and asr.get("enable", True)):
+                    return ""
+                try:
+                    return await asyncio.wait_for(
+                        video.transcript_async(info, asr, int(vc.get("max_seconds", 600))),
+                        timeout=float(vc.get("timeout", 300)),
+                    )
+                except asyncio.TimeoutError:
+                    log.warning("视频转写超时：%s", info.get("id"))
+                    return ""
+                except Exception as exc:
+                    log.warning("视频转写失败：%s", exc)
+                    return ""
+
+            async def _run_frames() -> list[bytes]:
+                if want_shots <= 0:
+                    return []
+                try:
+                    return await asyncio.wait_for(
+                        asyncio.to_thread(
+                            video.frames, info, want_shots,
+                            int(vc.get("frame_width", 640)),
+                            grid=use_grid, include_cover=use_cover,
+                        ),
+                        timeout=25,
+                    )
+                except Exception as exc:
+                    log.warning("取视频画面失败：%s", exc)
+                    return []
+
+            # 音频转写（或直拉 B 站字幕）与雪碧图/封面抽帧并发跑
+            transcript, shots = await asyncio.gather(_run_asr(), _run_frames())
+
+        # 长视频转写提炼与两段式画面读图并发跑（画面走 _vision_complete 自动降级，不阻塞且不因 Gemini 429 崩）
+        sum_above = int(vc.get("summarize_above", 1600) or 1600)
+        summary_task = (
+            _summarize_video_transcript(info, transcript)
+            if (transcript and len(transcript) > sum_above)
+            else asyncio.sleep(0, result="")
+        )
+        visual_task = (
+            _describe_video_frames(info, shots, grid=use_grid)
+            if shots
+            else asyncio.sleep(0, result="")
+        )
+        summary, visual_obs = await asyncio.gather(summary_task, visual_task)
+
+        log.info("[video %s] 《%s》弹幕 %d，转写 %d 字%s，画面 %d 张→视觉描述 %d 字",
+                 info.get("id"), (info.get("title") or "")[:28],
+                 int(info.get("danmaku_count") or 0),
+                 len(transcript), f"→要点{len(summary)}字" if summary else "",
+                 len(shots), len(visual_obs))
+
+        body = video.describe(info, transcript, summary=summary)
+        if visual_obs:
+            body += f"\n\n【视频画面观察（你已亲眼看过这些画面）】\n{visual_obs}"
         extra = (
             f"{body}\n\n"
             "【这是群友刚发到群里的视频，你刚看完。用你自己的口气说两句，顺序是：\n"
             "① 先用一句话说清这视频到底讲了什么——带上具体信息（模型名、价格、功能、"
             "型号、数字这类），让人一听就知道你真看了；\n"
-            "② 再说你的判断：值不值得看、哪里在吹、有没有标题党。\n"
+            "② 再说你的判断：值不值得看、哪里在吹、有没有标题党或封面诈骗。\n"
             "标题里出现的名字是准确的，可以照用；转写里的同音错字别跟着抄，"
-            "拿不准就用「这模型」「这玩意儿」带过去。\n"
-            "可以吐槽 UP 主、标题和热评。别复述、别逐条总结、别说「视频中提到」。"
-            "这条可以稍长一点，两到三句、最多 200 字。】")
-        if shots:
-            extra += (f"\n\n【后面 {len(shots)} 张图是这个视频的画面截图（按时间顺序）。"
-                      "能看出在拍什么就用它说事，比如画面和标题对不上的地方；"
-                      "看不清就只当没看过这几张，别硬描述。】")
+            "拿不准就用「这模型」「这玩意儿」带过去；涉及不熟的新梗/版本可直接调 web_search 查清再吐槽。\n"
+            "可以结合画面、高能弹幕、UP 主、标题和热评一起吐槽。别复述、别逐条总结、别说「视频中提到」「视觉描述」。"
+            "这条可以稍长一点，两到三句、最多 220 字。】")
         ask_q = (question or "").strip() or "（他什么都没说，就甩了个链接过来）"
+        # 不再带 images 给 ask()：主模型 deepseek-flash 保持稳定人设 + 可调用 web_search，且彻底规避 429 崩溃
         answer = await ask(key, ask_q,
                            {"ws": ws, "evt": evt, "group_id": evt.get("group_id")},
-                           extra=extra, images=shots or None)
+                           extra=extra, images=None)
         log.info("[video %s] Q=%r A=%r", info.get("id"), ask_q[:30], answer[:40])
         video.mark_done(evt.get("group_id"), info.get("id") or tag)
         await reply_with_media(ws, evt, answer, quote=True)
@@ -4683,6 +4835,13 @@ async def handle(ws, evt: dict) -> None:
     if vc.get("enable", True):
         found = video.links(evt)
         reused = False
+        if not found:
+            quoted_vids = videos_from_quote(evt)
+            if quoted_vids:
+                found = quoted_vids
+                reused = True
+                log.info("引用消息含视频，精准读取：%s",
+                         (found[0].get("title") or found[0].get("url") or "")[:40])
         if not found and looks_about_video(text):
             # 手机 QQ 的两步操作：链接发在群里、@ 是另一条。
             # 这时回头找刚才那条分享，否则她只能干巴巴说一句「我又没点开看」。

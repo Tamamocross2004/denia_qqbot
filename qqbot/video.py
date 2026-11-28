@@ -32,6 +32,9 @@ import urllib.error
 import urllib.parse
 import urllib.request
 import wave
+import xml.etree.ElementTree as ET
+import zlib
+from collections import Counter
 from pathlib import Path
 
 import store
@@ -130,9 +133,35 @@ def _from_json_seg(raw: str) -> list[dict]:
         if url.startswith("http"):
             out.append({"url": _clean_url(url), "title": title[:120]})
     if not out:
+        # 过滤地图位置卡片等明确非视频小程序，不刷 video-unparsed.jsonl
+        app_id = str(obj.get("app") or "").lower()
+        if app_id in ("com.tencent.map", "com.tencent.mobileqq.reading", "com.tencent.structmsg"):
+            return []
         for u in _urls_in(raw):
             out.append({"url": u, "title": ""})
     return out
+
+
+_VIDEO_HOSTS = (
+    "bilibili.com", "b23.tv", "bili2233.cn", "bili22.cn",
+    "douyin.com", "v.douyin.com", "iesdouyin.com",
+    "youtube.com", "youtu.be", "kuaishou.com", "ixigua.com", "acfun.cn",
+)
+
+
+def is_video_link(item: dict) -> bool:
+    """判断 links() 抽出来的条目是不是明确的视频卡片/直传视频/视频站链接。"""
+    if not isinstance(item, dict):
+        return False
+    if item.get("direct"):
+        return True
+    url = str(item.get("url") or "")
+    if not url.startswith("http"):
+        return False
+    if video_id(url):
+        return True
+    host = urllib.parse.urlparse(url).netloc.lower()
+    return any(h in host for h in _VIDEO_HOSTS)
 
 
 def _from_xml_seg(raw: str) -> list[dict]:
@@ -329,6 +358,11 @@ def _bili_meta(url: str) -> dict:
             cid = pages[idx].get("cid") or cid
 
     stat = d.get("stat") or {}
+    cover = (d.get("pic") or "").strip()
+    if cover.startswith("//"):
+        cover = "https:" + cover
+    elif cover.startswith("http://"):
+        cover = "https://" + cover[len("http://"):]
     return {
         "platform": "bilibili",
         "id": d.get("bvid") or bvid,
@@ -339,8 +373,158 @@ def _bili_meta(url: str) -> dict:
         "seconds": int(d.get("duration") or 0),
         "views": int(stat.get("view") or 0),
         "desc": (d.get("desc") or "").strip(),
+        "cover": cover,
         "url": f"https://www.bilibili.com/video/{d.get('bvid') or bvid}",
     }
+
+
+# ---------- B 站弹幕（高能定位 + 笑点摘要） ----------
+
+_DM_NOISE_EXACT = {
+    "打卡", "第一", "前排", "来了", "来啦", "完结撒花", "撒花", "前方高能",
+    "高能预警", "弹幕护体", "下次一定", "已三连", "三连", "投币", "关注",
+    "求bgm", "bgm", "省流", "空降", "空降成功", "泪目", "破防了", "好活",
+    "哈哈", "哈哈哈", "233", "2333", "666", "？？？", "！！！", "。。。",
+    "牛逼", "nb", "yyds", "awsl", "草", "艹", "乐", "典", "急", "孝", "蚌",
+}
+_DM_NOISE_SUBSTR = (
+    "点点关注", "办卡", "房管", "超管", "粉丝牌", "礼物", "舰长", "上舰",
+    "充电", "一键三连", "求歌名", "背景音乐", "几点下播", "空降坐标", "指路",
+)
+_DM_PURE_REPEAT_RE = re.compile(r"^(?:[6hH23?？!！.。~～哈呵嘿啊呀哦草艹乐典急wW\s]+)$")
+_DM_COLLAPSE_RE = re.compile(r"(.)\1{3,}")
+
+
+def _fmt_ts(sec: float) -> str:
+    s = max(0, int(round(sec)))
+    return f"{s // 60:02d}:{s % 60:02d}"
+
+
+def _clean_danmaku(text: str) -> str:
+    t = " ".join((text or "").split()).strip()
+    t = _DM_COLLAPSE_RE.sub(r"\1\1\1", t)
+    if not (2 <= len(t) <= 45):
+        return ""
+    low = t.lower()
+    if low in _DM_NOISE_EXACT or _DM_PURE_REPEAT_RE.match(t):
+        return ""
+    if any(bad in low for bad in _DM_NOISE_SUBSTR):
+        return ""
+    if not re.search(r"[\u4e00-\u9fffA-Za-z]", t):
+        return ""
+    return t
+
+
+def fetch_danmaku(cid: int) -> list[tuple[float, str]]:
+    """免登录拉取 B 站视频时间轴弹幕 XML，返回按秒数排序的 [(sec, text), ...]。"""
+    if not cid:
+        return []
+    raw = b""
+    for u in (
+        f"https://comment.bilibili.com/{cid}.xml",
+        f"https://api.bilibili.com/x/v1/dm/list.so?oid={cid}",
+    ):
+        req = urllib.request.Request(
+            u, headers={"User-Agent": UA, "Referer": "https://www.bilibili.com/"}
+        )
+        try:
+            with _OPEN.open(req, timeout=10) as resp:
+                raw = resp.read(8 * 1024 * 1024)
+            if raw:
+                break
+        except Exception:
+            continue
+    if not raw:
+        return []
+
+    xml_bytes = raw
+    for wbits in (-zlib.MAX_WBITS, zlib.MAX_WBITS | 16, zlib.MAX_WBITS):
+        try:
+            xml_bytes = zlib.decompress(raw, wbits)
+            break
+        except zlib.error:
+            continue
+
+    try:
+        root = ET.fromstring(xml_bytes.decode("utf-8", "replace"))
+    except ET.ParseError:
+        return []
+
+    items: list[tuple[float, str]] = []
+    for d in root.findall("d"):
+        txt = (d.text or "").strip()
+        p_attr = d.attrib.get("p") or ""
+        if not txt or not p_attr:
+            continue
+        try:
+            sec = float(p_attr.split(",", 1)[0])
+        except ValueError:
+            continue
+        items.append((sec, txt))
+    items.sort(key=lambda x: x[0])
+    return items
+
+
+def analyze_danmaku(items: list[tuple[float, str]], duration: int = 0) -> dict:
+    """按自适应时间窗口找出弹幕密度峰值（高能时刻）与代表弹幕。"""
+    if not items:
+        return {"count": 0, "peaks": [], "highlights": []}
+
+    dur = max(int(duration or 0), int(items[-1][0]) + 1)
+    win = max(6, min(20, int(dur / 12) or 10))
+    buckets: dict[int, list[tuple[float, str]]] = {}
+    cleaned_all: list[str] = []
+    for sec, raw in items:
+        if dur > 0 and sec > dur + 5:
+            continue
+        cleaned = _clean_danmaku(raw)
+        if not cleaned:
+            continue
+        cleaned_all.append(cleaned)
+        bidx = int(sec // win)
+        buckets.setdefault(bidx, []).append((sec, cleaned))
+
+    if not buckets:
+        return {"count": len(items), "peaks": [], "highlights": []}
+
+    # 按窗口内有效弹幕数倒序挑最多 3 个彼此拉开的峰值，防全挤在同一段
+    ranked = sorted(buckets.items(), key=lambda kv: len(kv[1]), reverse=True)
+    min_gap = max(10.0, dur * 0.14)
+    chosen: list[tuple[float, list[tuple[float, str]]]] = []
+    for _bidx, group in ranked:
+        if len(group) < 2 and len(items) >= 15:
+            continue
+        center = group[len(group) // 2][0]
+        if any(abs(center - prev_t) < min_gap for prev_t, _ in chosen):
+            continue
+        chosen.append((center, group))
+        if len(chosen) >= 3:
+            break
+    chosen.sort(key=lambda x: x[0])
+
+    peaks: list[float] = []
+    highlights: list[str] = []
+    for center, group in chosen:
+        peaks.append(center)
+        # 挑该高能窗口内最有代表性的 3 条去重弹幕（高频优先，其次适中长度）
+        cnt = Counter(txt for _, txt in group)
+        top_msgs = [
+            msg for msg, _ in sorted(
+                cnt.items(),
+                key=lambda kv: (-kv[1], abs(len(kv[0]) - 10)),
+            )[:3]
+        ]
+        if top_msgs:
+            highlights.append(f"{_fmt_ts(center)}（{len(group)}条）：{' / '.join(top_msgs)}")
+
+    # 若未形成明显局部峰（如超短视频或弹幕稀疏），至少摘几条全片高频有效弹幕
+    if not highlights and cleaned_all:
+        cnt = Counter(cleaned_all)
+        top_all = [msg for msg, _ in cnt.most_common(4)]
+        if top_all:
+            highlights.append("全片弹幕：" + " / ".join(top_all))
+
+    return {"count": len(items), "peaks": peaks, "highlights": highlights}
 
 
 def _bili_hot(info: dict, limit: int = 3) -> list[str]:
@@ -383,6 +567,16 @@ def fetch(url: str, title: str = "", direct: bool = False) -> dict:
         info = _bili_meta(url)
         if info:
             info["hot"] = _bili_hot(info)
+            try:
+                dm = analyze_danmaku(fetch_danmaku(int(info.get("cid") or 0)),
+                                     int(info.get("seconds") or 0))
+                info["danmaku_count"] = dm["count"]
+                info["danmaku_peaks"] = dm["peaks"]
+                info["danmaku_highlights"] = dm["highlights"]
+            except Exception:
+                info["danmaku_count"] = 0
+                info["danmaku_peaks"] = []
+                info["danmaku_highlights"] = []
             info["audio"] = True
             return info
     title = _og_title(url)
@@ -474,29 +668,146 @@ def _whisper(asr: dict):
         return _model
 
 
-def _asr_file(wav: Path, asr: dict, hint: str = "") -> str:
-    """转写。hint 一般是视频标题——把专有名词先喂给解码器当锚。
+def _format_timed_chunks(segs: list[tuple[float, str]], block_sec: int = 30) -> str:
+    """把带时间戳的字幕/转写片段按每 ~30 秒归并成带 [MM:SS] 锚点的文本。
 
-    实测同一条 85 秒的视频：不带标题时「GPT-6.1 Terra」听成「GPT-6.1TB」，
-    带上标题就对了；「视频剪辑、辅助工程」也从「细兵剪机辅助」变回正确写法。
+    短于 45 秒的视频不加时间戳，保持紧凑。
     """
-    prompt = "以下是普通话的句子，用简体中文。"
+    clean = [(float(s), (t or "").strip()) for s, t in segs if (t or "").strip()]
+    if not clean:
+        return ""
+    max_sec = max(s for s, _ in clean)
+    if max_sec < 45:
+        return "".join(t for _, t in clean).strip()
+
+    out: list[str] = []
+    cur_mark = -1
+    cur_buf: list[str] = []
+    for sec, txt in clean:
+        mark = int(sec // block_sec) * block_sec
+        if mark != cur_mark:
+            if cur_buf:
+                out.append(f"[{_fmt_ts(cur_mark)}] " + "".join(cur_buf).strip())
+                cur_buf = []
+            cur_mark = mark
+        cur_buf.append(txt)
+    if cur_buf:
+        out.append(f"[{_fmt_ts(cur_mark)}] " + "".join(cur_buf).strip())
+    return "\n".join(out).strip()
+
+
+def _bili_subtitle(info: dict, max_seconds: int = 600) -> str:
+    """优先尝试拉取 B 站官方 CC / AI 字幕（1 秒出稿，免跑 CPU Whisper）。
+
+    免登录可抓公开 CC 字幕；若在 .env 配置了 BILI_SESSDATA 也可顺带拿到 AI 字幕。
+    拿不到则返回空串，自动回退本地 ASR。
+    """
+    if not info or info.get("platform") != "bilibili" or not info.get("cid"):
+        return ""
+    headers = {
+        "User-Agent": UA,
+        "Referer": info.get("url") or "https://www.bilibili.com/",
+        "Accept": "application/json",
+    }
+    sess = (os.environ.get("BILI_SESSDATA") or "").strip()
+    if sess:
+        headers["Cookie"] = f"SESSDATA={sess}"
+    try:
+        req = urllib.request.Request(
+            f"https://api.bilibili.com/x/player/v2?bvid={info['id']}&cid={info['cid']}",
+            headers=headers,
+        )
+        with _OPEN.open(req, timeout=10) as resp:
+            data = json.loads(resp.read().decode("utf-8", "replace"))
+    except Exception:
+        return ""
+    if data.get("code") != 0:
+        return ""
+    subs = ((data.get("data") or {}).get("subtitle") or {}).get("subtitles") or []
+    if not subs:
+        return ""
+
+    # 语言优先级：简体中文 > AI 中文 > 繁体中文 > 英语 > 日语 > 第一条
+    pref = ("zh-CN", "zh-Hans", "ai-zh", "zh-Hant", "zh", "en-US", "en", "ja")
+    def _rank(item: dict) -> int:
+        lan = str(item.get("lan") or "")
+        for i, p in enumerate(pref):
+            if lan.lower() == p.lower():
+                return i
+        return len(pref)
+
+    chosen = sorted(subs, key=_rank)[0]
+    sub_url = str(chosen.get("subtitle_url") or "").strip()
+    if not sub_url:
+        return ""
+    if sub_url.startswith("//"):
+        sub_url = "https:" + sub_url
+    try:
+        sub_json = _get_json(sub_url, referer=info.get("url") or "https://www.bilibili.com/", timeout=10)
+    except Exception:
+        return ""
+    body = sub_json.get("body") or []
+    segs: list[tuple[float, str]] = []
+    for item in body:
+        try:
+            start = float(item.get("from") or 0)
+        except (TypeError, ValueError):
+            start = 0.0
+        if max_seconds > 0 and start > max_seconds:
+            break
+        content = str(item.get("content") or "").strip()
+        if content:
+            segs.append((start, content + " "))
+    return _format_timed_chunks(segs)
+
+
+def _asr_file(wav: Path, asr: dict, hint: str = "") -> str:
+    """转写（自动语言检测 + 按 ~30s 保留时间戳）。
+
+    - 检测到中文时附带中文简体提示与视频标题当专有名词锚；
+    - 检测到日语/英语等外语时按原语种转写，不再强行套 language="zh" 导致乱码同音字。
+    """
     hint = (hint or "").strip()
-    if hint:
-        # 太长反而会让模型照着提示词复读，只取前 40 字
-        prompt += f"视频标题：{hint[:40]}。"
     with _asr_lock:
         model = _whisper(asr)
         audio = _read_wav(wav)
+
+        # 自动语言检测（仅编码前 30s，开销极低）
+        detected_lang = "zh"
+        detected_prob = 0.0
+        try:
+            if hasattr(model, "detect_language"):
+                detected_lang, detected_prob, _ = model.detect_language(audio)
+        except Exception:
+            detected_lang, detected_prob = "zh", 0.0
+
+        has_cn_title = bool(re.search(r"[\u4e00-\u9fff]", hint))
+        use_zh = (
+            detected_lang in ("zh", "yue")
+            or (detected_prob < 0.55 and has_cn_title)
+        )
+        if use_zh:
+            lang_arg = "zh"
+            prompt = "以下是普通话的句子，用简体中文。"
+            if hint:
+                prompt += f"视频标题：{hint[:40]}。"
+        else:
+            lang_arg = detected_lang or None
+            prompt = hint[:40] if hint else None
+
         segs, _info = model.transcribe(
-            audio, language="zh", vad_filter=True, beam_size=5,
+            audio, language=lang_arg, vad_filter=True, beam_size=5,
             initial_prompt=prompt)
-        return "".join(s.text for s in segs).strip()
+        timed = [(float(s.start), s.text) for s in segs if (s.text or "").strip()]
+        text = _format_timed_chunks(timed)
+        if text and not use_zh and detected_lang:
+            return f"[音频语言：{detected_lang}]\n{text}"
+        return text
 
 
 # 转写策略一改（提示词、模型），旧缓存就不该再用了：把它编进 key
-CACHE_VER = "v2"
-_TRANSCRIBE_VER_DOC = "v1 只有中文提示；v2 把标题喂进去当专有名词锚"
+CACHE_VER = "v3"
+_TRANSCRIBE_VER_DOC = "v3 优先B站字幕 + 自动语种检测 + 30s时间戳分段"
 
 
 def cache_key(info: dict) -> str:
@@ -514,7 +825,7 @@ def cached(info: dict) -> str:
 
 
 def transcribe(info: dict, asr: dict, max_seconds: int = 600) -> str:
-    """同步转写（线程里跑）。同一个视频只跑一次，结果进库。"""
+    """同步转写（线程里跑）。优先 B 站字幕，否则下载音频跑本地 ASR，结果落库缓存。"""
     vid = cache_key(info)
     if not vid:
         return ""
@@ -524,6 +835,14 @@ def transcribe(info: dict, asr: dict, max_seconds: int = 600) -> str:
     direct = bool(info.get("direct"))
     if not direct and (not info.get("audio") or not info.get("cid")):
         return ""
+
+    # B 站视频先试官方/AI 字幕（免下载、1 秒出稿）
+    if not direct and info.get("platform") == "bilibili":
+        sub_text = _bili_subtitle(info, max_seconds=max_seconds)
+        if sub_text:
+            store.save_video(vid, info.get("title") or "", info.get("up") or "",
+                             int(info.get("seconds") or 0), sub_text)
+            return sub_text
 
     url = info.get("url") if direct else _bili_audio_url(info)
     if not url:
@@ -556,74 +875,349 @@ def _get_bytes(url: str, referer: str = "https://www.bilibili.com/",
         return resp.read(limit)
 
 
-def frames(info: dict, count: int = 4, width: int = 640) -> list[bytes]:
-    """从 B站自带的「视频快照」里裁几帧，**不下载视频本体**。
+def _draw_badge(im, label: str) -> None:
+    """在缩略图左上角画黑底白字 ASCII 时间/封面水印（不依赖系统中文字体）。"""
+    if not label:
+        return
+    from PIL import ImageDraw
+    draw = ImageDraw.Draw(im)
+    pad_x, pad_y = 6, 4
+    try:
+        bbox = draw.textbbox((0, 0), label)
+        tw, th = bbox[2] - bbox[0], bbox[3] - bbox[1]
+    except Exception:
+        tw, th = len(label) * 7, 12
+    draw.rectangle((4, 4, 4 + tw + pad_x * 2, 4 + th + pad_y * 2), fill=(18, 18, 18))
+    draw.text((4 + pad_x, 4 + pad_y), label, fill=(255, 255, 255))
 
-    `x/player/videoshot` 给的是一张 10x10 的雪碧图，每格 480x270，
-    138 秒的视频有 26 格——足够看清在拍什么。纯色的格子（片头片尾黑屏）
-    会被跳掉，剩下的按时间均匀挑 count 张。
-    """
-    if not info or info.get("platform") != "bilibili" or not info.get("cid"):
+
+def _compose_grid(tiles: list[tuple[object, str]], tile_w: int = 480) -> bytes:
+    """把 1~4 张画面统一缩放到同比例并合成单张 2x2（或 1x2）带时间水印网格图。"""
+    import io
+    from PIL import Image
+
+    if not tiles:
+        return b""
+    tile_h = max(1, int(round(tile_w * 9 / 16)))
+    norm: list[Image.Image] = []
+    for im, label in tiles:
+        src = im.convert("RGB")
+        # 居中裁切到 16:9 或按比例缩进画布，保证 2x2 拼图严丝合缝
+        sw, sh = src.size
+        scale = min(tile_w / max(sw, 1), tile_h / max(sh, 1))
+        nw, nh = max(1, int(round(sw * scale))), max(1, int(round(sh * scale)))
+        resized = src.resize((nw, nh), Image.LANCZOS)
+        frame = Image.new("RGB", (tile_w, tile_h), (24, 24, 24))
+        frame.paste(resized, ((tile_w - nw) // 2, (tile_h - nh) // 2))
+        _draw_badge(frame, label)
+        norm.append(frame)
+
+    n = len(norm)
+    cols = 1 if n == 1 else 2
+    rows = 1 if n <= 2 else 2
+    gap = 6
+    canvas = Image.new("RGB", (cols * tile_w + (cols - 1) * gap,
+                               rows * tile_h + (rows - 1) * gap), (36, 36, 36))
+    for i, tile in enumerate(norm[:4]):
+        r, c = divmod(i, cols)
+        canvas.paste(tile, (c * (tile_w + gap), r * (tile_h + gap)))
+
+    buf = io.BytesIO()
+    canvas.save(buf, format="JPEG", quality=85)
+    return buf.getvalue()
+
+
+def _probe_duration(src: Path) -> float:
+    """用 ffmpeg 解析本地视频文件时长（秒），不依赖 ffprobe。"""
+    exe = _ffmpeg()
+    if not exe:
+        return 0.0
+    try:
+        r = subprocess.run(
+            [exe, "-hide_banner", "-i", str(src)],
+            capture_output=True, text=True,
+            creationflags=0x08000000, encoding="utf-8", errors="ignore",
+            timeout=15,
+        )
+        m = re.search(r"Duration:\s*(\d+):(\d+):(\d+(?:\.\d+)?)", r.stderr or "")
+        if m:
+            return int(m.group(1)) * 3600 + int(m.group(2)) * 60 + float(m.group(3))
+    except Exception:
+        pass
+    return 0.0
+
+
+def _extract_local_frames(src: Path, count: int = 4, width: int = 640, *,
+                          grid: bool = True) -> list[bytes]:
+    """用 ffmpeg 从本地直传视频文件（QQ 群 .mp4 等）均匀抽取关键帧并可选拼成 2x2 网格图。"""
+    exe = _ffmpeg()
+    if not exe or count <= 0 or not src.is_file():
         return []
+
+    import io
+    from PIL import Image, ImageStat
+
+    dur = _probe_duration(src)
+    n = max(1, min(4, int(count)))
+    if dur > 1.5:
+        ratios = [0.5] if n == 1 else [0.12 + 0.76 * i / (n - 1) for i in range(n)]
+        targets = [max(0.2, min(dur - 0.2, dur * r)) for r in ratios]
+    else:
+        targets = [0.2]
+
+    tiles: list[tuple[Image.Image, str]] = []
+    for idx, sec in enumerate(targets):
+        out_jpg = src.parent / f"frame_{idx}.jpg"
+        cmd = [
+            exe, "-hide_banner", "-loglevel", "error", "-y",
+            "-ss", f"{sec:.2f}", "-i", str(src),
+            "-frames:v", "1", "-q:v", "3", str(out_jpg),
+        ]
+        try:
+            r = subprocess.run(
+                cmd, capture_output=True, text=True,
+                creationflags=0x08000000, encoding="utf-8", errors="ignore",
+                timeout=15,
+            )
+            if r.returncode != 0 or not out_jpg.is_file():
+                continue
+            im = Image.open(out_jpg).convert("RGB")
+            if sum(ImageStat.Stat(im).stddev) / 3 < 6 and len(targets) > 1:
+                continue
+            tiles.append((im, _fmt_ts(sec)))
+        except Exception:
+            continue
+
+    if not tiles:
+        return []
+    if grid:
+        tile_w = min(max(360, int(width)), 520)
+        composed = _compose_grid(tiles[:4], tile_w=tile_w)
+        return [composed] if composed else []
+
+    out: list[bytes] = []
+    for im, _tag in tiles[:n]:
+        w = min(width, im.width)
+        h = max(1, int(im.height * w / im.width))
+        buf = io.BytesIO()
+        im.resize((w, h), Image.LANCZOS).save(buf, format="JPEG", quality=82)
+        out.append(buf.getvalue())
+    return out
+
+
+def process_direct(info: dict, asr: dict, *, max_seconds: int = 600,
+                   want_shots: int = 4, width: int = 640,
+                   grid: bool = True, asr_enable: bool = True) -> tuple[str, list[bytes]]:
+    """QQ 群直传小视频（direct=True）：一次下载同时完成音频转写 + 关键帧抽取。"""
+    url = str(info.get("url") or "")
+    vid = cache_key(info)
+    cached_text = ""
+    if vid:
+        row = store.get_video(vid)
+        if row and row.get("transcript"):
+            cached_text = row["transcript"]
+
+    if not url:
+        return cached_text, []
+
+    need_asr = bool(asr_enable and not cached_text)
+    need_frames = want_shots > 0
+    if not need_asr and not need_frames:
+        return cached_text, []
+
+    CACHE_DIR.mkdir(parents=True, exist_ok=True)
+    tmp = Path(tempfile.mkdtemp(prefix="qqvid_", dir=str(CACHE_DIR)))
+    transcript = cached_text
+    shots: list[bytes] = []
+    try:
+        raw = tmp / "v.mp4"
+        _download(url, raw, "")
+        if not raw.is_file() or raw.stat().st_size < 1024:
+            return transcript, shots
+
+        if not info.get("seconds"):
+            dur = _probe_duration(raw)
+            if dur > 0:
+                info["seconds"] = int(round(dur))
+
+        if need_frames:
+            shots = _extract_local_frames(raw, count=want_shots, width=width, grid=grid)
+
+        if need_asr:
+            wav = tmp / "a.wav"
+            if _to_wav(raw, wav, max_seconds):
+                transcript = _asr_file(wav, asr, info.get("title") or "")
+                if transcript and vid:
+                    store.save_video(vid, info.get("title") or "", info.get("up") or "",
+                                     int(info.get("seconds") or 0), transcript)
+    finally:
+        shutil.rmtree(tmp, ignore_errors=True)
+    return transcript, shots
+
+
+async def process_direct_async(info: dict, asr: dict, *, max_seconds: int = 600,
+                               want_shots: int = 4, width: int = 640,
+                               grid: bool = True, asr_enable: bool = True) -> tuple[str, list[bytes]]:
+    return await asyncio.to_thread(
+        process_direct, info, asr,
+        max_seconds=max_seconds, want_shots=want_shots, width=width,
+        grid=grid, asr_enable=asr_enable,
+    )
+
+
+def frames(info: dict, count: int = 4, width: int = 640, *,
+           grid: bool = True, include_cover: bool = True) -> list[bytes]:
+    """抽取视频关键画面（B 站封面+弹幕高能帧+多雪碧图；QQ 直传 .mp4 用 ffmpeg 抽帧），默认拼成单张 2x2 时间戳网格图。"""
+    if not info:
+        return []
+    if info.get("direct"):
+        _, shots = process_direct(info, {}, want_shots=count, width=width,
+                                  grid=grid, asr_enable=False)
+        return shots
+    if info.get("platform") != "bilibili" or not info.get("cid"):
+        return []
+
+    import io
+    from PIL import Image, ImageStat
+
+    tiles: list[tuple[Image.Image, str]] = []
+
+    # 1. 高清封面图（占 1 个名额，便于识别封面党/主视觉）
+    cover_url = str(info.get("cover") or "").strip()
+    if include_cover and cover_url.startswith("http") and count >= 2:
+        try:
+            craw = _get_bytes(cover_url, info.get("url") or "https://www.bilibili.com/", timeout=12)
+            cim = Image.open(io.BytesIO(craw)).convert("RGB")
+            tiles.append((cim, "COVER"))
+        except Exception:
+            pass
+
+    need_shots = max(1, count - len(tiles))
+
     try:
         data = _get_json("https://api.bilibili.com/x/player/videoshot"
                          f"?bvid={info['id']}&cid={info['cid']}&index=1",
                          referer=info.get("url") or "")
     except Exception:
-        return []
-    if data.get("code") != 0:
-        return []
-    d = data.get("data") or {}
-    imgs = d.get("image") or []
-    if not imgs:
+        data = {}
+
+    if data.get("code") == 0:
+        d = data.get("data") or {}
+        imgs = d.get("image") or []
+        xl = int(d.get("img_x_len") or 10)
+        yl = int(d.get("img_y_len") or 10)
+        per_sheet = max(1, xl * yl)
+        raw_index = d.get("index") or []
+        total_cells = min(len(raw_index), len(imgs) * per_sheet) if raw_index else len(imgs) * per_sheet
+        if imgs and total_cells > 0:
+            dur = int(info.get("seconds") or 0)
+            if raw_index and len(raw_index) >= total_cells:
+                times = [float(raw_index[k]) for k in range(total_cells)]
+            else:
+                step_s = (dur / max(total_cells, 1)) if dur > 0 else 5.0
+                times = [k * step_s for k in range(total_cells)]
+
+            # 2. 先按时间戳挑选目标格子索引（弹幕高能峰值优先，再全片均匀补齐）
+            picked_meta: list[tuple[int, float, bool]] = []  # (cell_k, sec, is_peak)
+            used_k: set[int] = set()
+            min_idx_gap = max(1, total_cells // (need_shots * 3))
+
+            for peak_sec in (info.get("danmaku_peaks") or []):
+                if len(picked_meta) >= need_shots:
+                    break
+                best_k = min(range(total_cells), key=lambda k: abs(times[k] - float(peak_sec)))
+                if any(abs(best_k - prev_k) < min_idx_gap for prev_k, _, _ in picked_meta):
+                    continue
+                used_k.add(best_k)
+                picked_meta.append((best_k, times[best_k], True))
+
+            # 均匀锚点补齐剩余名额（避开最开头 0s 黑屏与最末尾 2% 结尾黑屏）
+            if len(picked_meta) < need_shots:
+                lo = 1 if total_cells > 4 else 0
+                hi = max(lo, total_cells - (2 if total_cells > 6 else 1))
+                anchors = [
+                    lo + int(round((hi - lo) * (i + 1) / (need_shots + 1)))
+                    for i in range(need_shots)
+                ]
+                for cand_k in anchors:
+                    if len(picked_meta) >= need_shots:
+                        break
+                    if cand_k in used_k or any(abs(cand_k - pk) < min_idx_gap for pk, _, _ in picked_meta):
+                        continue
+                    used_k.add(cand_k)
+                    picked_meta.append((cand_k, times[cand_k], False))
+
+            # 兜底：名额还不够时放宽间距补齐
+            if len(picked_meta) < need_shots:
+                for k in range(total_cells):
+                    if len(picked_meta) >= need_shots:
+                        break
+                    if k not in used_k:
+                        used_k.add(k)
+                        picked_meta.append((k, times[k], False))
+
+            picked_meta.sort(key=lambda x: x[0])
+
+            # 3. 仅按需下载命中的那 1~2 张雪碧图
+            sheet_cache: dict[int, Image.Image] = {}
+            def _load_sheet(sidx: int) -> Image.Image | None:
+                if sidx in sheet_cache:
+                    return sheet_cache[sidx]
+                if not (0 <= sidx < len(imgs)):
+                    return None
+                su = str(imgs[sidx])
+                if su.startswith("//"):
+                    su = "https:" + su
+                try:
+                    raw = _get_bytes(su, info.get("url") or "", timeout=15)
+                    im = Image.open(io.BytesIO(raw)).convert("RGB")
+                    sheet_cache[sidx] = im
+                    return im
+                except Exception:
+                    return None
+
+            def _crop_cell(k: int) -> Image.Image | None:
+                sidx = k // per_sheet
+                local_k = k % per_sheet
+                sheet = _load_sheet(sidx)
+                if sheet is None:
+                    return None
+                cw, ch = sheet.width / xl, sheet.height / yl
+                col, row = local_k % xl, local_k // xl
+                cell = sheet.crop((col * cw, row * ch, (col + 1) * cw, (row + 1) * ch))
+                if sum(ImageStat.Stat(cell).stddev) / 3 < 8:
+                    return None   # 纯色/黑屏跳过
+                return cell
+
+            for k, sec, is_peak in picked_meta:
+                cell = _crop_cell(k)
+                # 恰好撞黑屏时顺移 ±1 格找有效画面
+                if cell is None:
+                    for delta in (1, -1, 2, -2):
+                        nk = k + delta
+                        if 0 <= nk < total_cells and nk not in used_k:
+                            cell = _crop_cell(nk)
+                            if cell is not None:
+                                sec = times[nk]
+                                break
+                if cell is not None:
+                    tag = f"{_fmt_ts(sec)} *" if is_peak else _fmt_ts(sec)
+                    tiles.append((cell, tag))
+
+    if not tiles:
         return []
 
-    xl = int(d.get("img_x_len") or 10)
-    yl = int(d.get("img_y_len") or 10)
-    try:
-        total = min(int(len(d.get("index") or [])), xl * yl)
-    except (TypeError, ValueError):
-        total = xl * yl
-    if total <= 0:
-        return []
-
-    url = str(imgs[0])
-    if url.startswith("//"):
-        url = "https:" + url
-    try:
-        raw = _get_bytes(url, info.get("url") or "")
-    except Exception:
-        return []
-
-    import io
-
-    from PIL import Image, ImageStat
-    try:
-        sheet = Image.open(io.BytesIO(raw)).convert("RGB")
-    except Exception:
-        return []
-
-    cw, ch = sheet.width / xl, sheet.height / yl
-    cells = []
-    for k in range(total):
-        col, row = k % xl, k // xl
-        cell = sheet.crop((col * cw, row * ch, (col + 1) * cw, (row + 1) * ch))
-        if sum(ImageStat.Stat(cell).stddev) / 3 < 8:
-            continue                      # 纯色/黑屏，没信息
-        cells.append(cell)
-    if not cells:
-        return []
-
-    if len(cells) > count:
-        step = len(cells) / count
-        cells = [cells[min(int(i * step), len(cells) - 1)] for i in range(count)]
+    if grid:
+        tile_w = min(max(360, int(width)), 520)
+        composed = _compose_grid(tiles[:4], tile_w=tile_w)
+        return [composed] if composed else []
 
     out: list[bytes] = []
-    for cell in cells:
+    for cell, _tag in tiles[:count]:
         w = min(width, cell.width)
         h = max(1, int(cell.height * w / cell.width))
         buf = io.BytesIO()
-        cell.resize((w, h)).save(buf, format="JPEG", quality=80)
+        cell.resize((w, h), Image.LANCZOS).save(buf, format="JPEG", quality=82)
         out.append(buf.getvalue())
     return out
 
@@ -638,7 +1232,7 @@ async def transcript_async(info: dict, asr: dict, max_seconds: int) -> str:
 
 # ---------- 给模型看的文本 ----------
 
-def describe(info: dict, transcript: str = "") -> str:
+def describe(info: dict, transcript: str = "", *, summary: str = "") -> str:
     if not info:
         return ""
     title = info.get("title") or "（没抓到标题）"
@@ -651,6 +1245,9 @@ def describe(info: dict, transcript: str = "") -> str:
         meta.append(f"时长 {secs // 60} 分 {secs % 60} 秒")
     if info.get("views"):
         meta.append(f"{info['views']} 播放")
+    dm_cnt = int(info.get("danmaku_count") or 0)
+    if dm_cnt:
+        meta.append(f"{dm_cnt} 条弹幕")
     if info.get("platform") and info["platform"] != "bilibili":
         meta.append(f"平台：{info['platform']}")
     if meta:
@@ -662,14 +1259,27 @@ def describe(info: dict, transcript: str = "") -> str:
     if hot:
         lines.append("【网友热评】")
         lines += [f"- {h}" for h in hot[:3]]
-    if transcript:
+    dm_hi = info.get("danmaku_highlights") or []
+    if dm_hi:
+        lines.append("【高能弹幕（观众实时反应/笑点）】")
+        lines += [f"- {h}" for h in dm_hi[:4]]
+    if summary:
+        lines.append("【长视频完整内容要点（由全片字幕/转写提炼）】")
+        lines.append(summary.strip())
+    elif transcript:
         body = transcript
-        if len(body) > 1400:
-            body = body[:1100] + "……（中间省略）……" + body[-250:]
-        lines.append("【音频转写（机器识别：同音字会认错，但内容大意是准的，可以照着讲）】")
+        if len(body) > 1600:
+            # 兜底三段采样（开头 + 中段 + 结尾），避免丢掉整个中段
+            mid = len(body) // 2
+            body = (body[:680]
+                    + "\n……（省略）……\n"
+                    + body[mid - 240:mid + 240]
+                    + "\n……（省略）……\n"
+                    + body[-360:])
+        lines.append("【音频转写/字幕（按时间分段；机器识别偶有同音错字，大意为准）】")
         lines.append(body)
     elif info.get("audio"):
-        lines.append("【音频还没转写，只有标题和热评】")
+        lines.append("【音频还没转写，只有标题、热评和弹幕】")
     return "\n".join(lines)
 
 
